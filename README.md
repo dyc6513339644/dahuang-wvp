@@ -25,6 +25,7 @@ Dahuang-WVP 致力于面向安防视频联网场景的统一视频接入与管�
 
 平台以标准国标协议为主干，同时兼容主流厂商私有协议，对外提供统一 API，服务于上层业务系统。数据库支持 MySQL、PostgreSQL、达梦，并提供 SQLite 版本用于开箱即用的快速验证。
 
+前端代码地址：https://gitee.com/yunluxianju/dahuang-wvp-web.git
 ## 协议支持
 
 | 协议 | 版本 | 状态 | 说明 |
