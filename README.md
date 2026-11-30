@@ -169,9 +169,7 @@ Dahuang-WVP 致力于面向安防视频联网场景的统一视频接入与管�
 | <img src="images/app-3.png" width="220"> | <img src="images/app-4.png" width="220"> |
 | <img src="images/app-5.png" width="220"> | <img src="images/app-6.png" width="220"> |
 
-## 前端源码
-
-加 QQ 群获取最新前端 Vue 代码。
+## 技术交流群
 
 <p align="center">
   <img src="images/qq.png" alt="QQ 群" width="360">
