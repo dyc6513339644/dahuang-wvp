@@ -136,6 +136,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 AND de.on_line = #{onLine}
             </if>
             <if test="manufacturer != null  and manufacturer != ''"> and manufacturer = #{manufacturer}</if>
+            <if test="platformId != null"> and de.platform_id = #{platformId}</if>
         </where>
         ORDER BY de.create_time DESC
     </select>
@@ -153,6 +154,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 AND de.on_line = #{reqVo.onLine}
             </if>
             <if test="reqVo.manufacturer != null  and reqVo.manufacturer != ''"> and manufacturer = #{reqVo.manufacturer}</if>
+            <if test="reqVo.platformId != null"> and de.platform_id = #{reqVo.platformId}</if>
             <if test="deviceIds != null and deviceIds.size() > 0">
                 AND de.device_id IN
                 <foreach collection="deviceIds" item="deviceId" open="(" separator="," close=")">

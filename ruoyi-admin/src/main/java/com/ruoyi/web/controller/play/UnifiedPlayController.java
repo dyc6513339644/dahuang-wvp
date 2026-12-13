@@ -6,6 +6,7 @@ import com.ruoyi.common.core.domain.R;
 import com.ruoyi.common.core.domain.RtpServerParam;
 import com.ruoyi.common.enums.ErrorCode;
 import com.ruoyi.common.exception.ControllerException;
+import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.isup.domain.HaiKangIsupPresetInfo;
 import com.ruoyi.isup.service.IDeviceIsupService;
 import com.ruoyi.isup.service.IDeviceIsupStreamService;
@@ -487,10 +488,22 @@ public class UnifiedPlayController extends BaseController {
             };
             deviceIsupStreamService.startPlay(rtpServerParam, callback);
         } catch (Exception e) {
-            log.error("[统一播放-ISUP] 开流异常 deviceId: {}, channelId: {}", device.getDeviceId(), channelId, e);
+            // 设备离线/未注册、未配置流媒体、开流中重复点击等属于业务可预期失败，
+            // 只记 warn 且不打堆栈，避免刷 ERROR 日志触发告警；真正的系统异常才按 error 记录。
+            String failMsg = e.getMessage();
+            if (e instanceof ServiceException) {
+                log.warn("[统一播放-ISUP] 开流失败 deviceId: {}, channelId: {}, 原因: {}",
+                        device.getDeviceId(), channelId, failMsg);
+                // 前端只需要一句可读的提示，详细 deviceId/IP 已记在上面的 warn 里
+                if (failMsg != null && failMsg.contains("未注册或已离线")) {
+                    failMsg = "设备离线，无法播放";
+                }
+            } else {
+                log.error("[统一播放-ISUP] 开流异常 deviceId: {}, channelId: {}", device.getDeviceId(), channelId, e);
+            }
             WVPResult<StreamContent> wvpResult = new WVPResult<>();
             wvpResult.setCode(ErrorCode.ERROR100.getCode());
-            wvpResult.setMsg(e.getMessage());
+            wvpResult.setMsg(failMsg != null ? failMsg : "开流失败");
             requestMessage.setData(wvpResult);
             resultHolder.invokeAllResult(requestMessage);
         }

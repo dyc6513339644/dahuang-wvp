@@ -9,4 +9,6 @@ public class DeviceReqVo {
     private Boolean onLine;
     private String manufacturer;
     private String protocolType;
+    /** 所属平台ID（wvp_device.platform_id）；开源未接入 hikisc，该字段保留为预留列，恒为 null */
+    private Long platformId;
 }

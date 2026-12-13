@@ -21,6 +21,17 @@ public class AlarmProperties {
      */
     private int dedupIntervalSeconds = 15;
 
+    /**
+     * 是否把报警原始报文与解析结果打印到日志，默认 true。
+     * <p>
+     * 排查「设备到底发了什么、平台解析成什么、为什么没入库」时靠它定位；
+     * 报警量大且已稳定时可关掉，减少日志量。
+     */
+    private boolean logRawEnabled = true;
+
+    /** 原始报文日志最大长度，超出截断（默认 4000 字符，约一条完整国标报警 XML） */
+    private int logRawMaxLength = 4000;
+
     /** 原始数据中间表（wvp_alarms_raw）配置：只用于死信留档与历史遗留数据消费 */
     private Raw raw = new Raw();
 

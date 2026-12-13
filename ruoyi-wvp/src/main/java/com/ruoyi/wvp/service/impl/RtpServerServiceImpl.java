@@ -118,6 +118,7 @@ public class RtpServerServiceImpl implements IReceiveRtpServerService {
         String timeOutTaskKey = UUID.randomUUID().toString();
 
         SSRCInfo ssrcInfo = new SSRCInfo(rtpServerPort, ssrc, "rtp", streamId, timeOutTaskKey);
+        ssrcInfo.setPresetSsrc(rtpServerParam.getPresetSsrc() != null);
         OpenRTPServerResult openRTPServerResult = new OpenRTPServerResult();
         openRTPServerResult.setSsrcInfo(ssrcInfo);
 
@@ -153,7 +154,7 @@ public class RtpServerServiceImpl implements IReceiveRtpServerService {
         if (ssrcInfo.getTimeOutTaskKey() != null) {
             dynamicTask.stop(ssrcInfo.getTimeOutTaskKey());
         }
-        if (ssrcInfo.getSsrc() != null) {
+        if (ssrcInfo.getSsrc() != null && !ssrcInfo.isPresetSsrc()) {
             // 释放ssrc
             ssrcService.releaseSsrc(mediaServer.getId(), ssrcInfo.getSsrc(), userSetting.getServerId());
         }

@@ -9,6 +9,7 @@ import com.ruoyi.wvp.common.InviteInfo;
 import com.ruoyi.wvp.common.InviteSessionStatus;
 import com.ruoyi.wvp.common.InviteSessionType;
 import com.ruoyi.media.domain.StreamInfo;
+import com.ruoyi.wvp.common.SnapImageUtils;
 import com.ruoyi.wvp.common.StreamUrlHelper;
 import com.ruoyi.wvp.common.VideoManagerConstants;
 import com.ruoyi.system.config.SslConfig;
@@ -338,9 +339,7 @@ public class PlayServiceImpl implements IPlayService {
         InviteInfo inviteInfoInCatch = inviteStreamService.getInviteInfoByDeviceAndChannel(InviteSessionType.PLAY, channel.getId());
         if (inviteInfoInCatch != null ) {
             if (inviteInfoInCatch.getStreamInfo() == null) {
-                // 释放生成的ssrc，使用上一次申请的322
-
-                ssrcService.releaseSsrc(mediaServerItem.getId(), ssrc, userSetting.getServerId());
+                // 此分支复用上一次申请的 ssrc，本次未生成新 ssrc，无需归还；预设 ssrc 同样不在池中
                 // 点播发起了但是尚未成功, 仅注册回调等待结果即可
                 inviteStreamService.once(InviteSessionType.PLAY, channel.getId(), null, callback);
                 log.info("[点播开始] 已经请求中，等待结果， deviceId: {}, channelId({}): {}", device.getDeviceId(), channel.getDeviceId(), channel.getId());
@@ -681,6 +680,41 @@ public class PlayServiceImpl implements IPlayService {
     }
 
     /**
+     * 截图：按官方 WVP 的方式把流地址作为 url 传给 ZLM，RTSP 优先、HTTP-FLV 兜底。
+     * <p>
+     * 主机不能用 127.0.0.1 —— 这个 url 是 <strong>ZLM 自己去拉</strong>的，ZLM 跑在容器里时
+     * 容器内的 127.0.0.1 不是宿主机，拉不到流时 ZLM 不报错，直接返回 HTTP 200 + 内置 logo 默认图。
+     *
+     * @return true 表示拿到了真实画面（落盘后已校验过不是默认图）
+     */
+    private boolean snapByUrlCandidates(MediaServer mediaServer, String stream, int timeoutSec,
+                                        String path, String fileName) {
+        String host = mediaServer.getIp() == null || mediaServer.getIp().trim().isEmpty()
+                ? "127.0.0.1" : mediaServer.getIp().trim();
+        List<String> urls = new ArrayList<>(2);
+        if (mediaServer.getRtspPort() != 0) {
+            urls.add(String.format("rtsp://%s:%s/rtp/%s", host, mediaServer.getRtspPort(), stream));
+        }
+        if (mediaServer.getHttpPort() != 0) {
+            urls.add(String.format("http://%s:%s/rtp/%s.live.flv", host, mediaServer.getHttpPort(), stream));
+        }
+        File snapFile = new File(path + File.separator + fileName);
+        for (String url : urls) {
+            SnapImageUtils.deleteQuietly(snapFile);
+            try {
+                mediaServerService.getSnap(mediaServer, url, timeoutSec, 1, path, fileName);
+            } catch (Exception e) {
+                log.warn("[请求截图] 截图请求异常 url={}, file={}", url, fileName, e);
+                continue;
+            }
+            if (snapFile.exists() && snapFile.length() > 0 && !SnapImageUtils.isDefaultSnap(snapFile)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * 点播成功时调用截图.
      *
      * @param mediaServerItemInuse media
@@ -689,17 +723,16 @@ public class PlayServiceImpl implements IPlayService {
      * @param stream               ssrc
      */
     private void snapOnPlay(MediaServer mediaServerItemInuse, String deviceId, String channelId, String stream) {
-        String streamUrl;
-        if (mediaServerItemInuse.getRtspPort() != 0) {
-            streamUrl = String.format("rtsp://127.0.0.1:%s/%s/%s", mediaServerItemInuse.getRtspPort(), "rtp", stream);
-        } else {
-            streamUrl = String.format("http://127.0.0.1:%s/%s/%s.live.mp4", mediaServerItemInuse.getHttpPort(), "rtp", stream);
-        }
         String path = "snap";
         String fileName = deviceId + "_" + channelId + ".jpg";
         // 请求截图
         log.info("[请求截图]: " + fileName);
-        mediaServerService.getSnap(mediaServerItemInuse, streamUrl, 15, 1, path, fileName);
+        boolean ok = snapByUrlCandidates(mediaServerItemInuse, stream, 8, path, fileName);
+        File snapFile = new File(path + File.separator + fileName);
+        if (!ok || SnapImageUtils.isDefaultSnap(snapFile)) {
+            SnapImageUtils.deleteQuietly(snapFile);
+            log.warn("[请求截图] 未取到真实画面（ZLM 返回默认图或空文件） stream={}, file={}", stream, fileName);
+        }
     }
 
     public StreamInfo onPublishHandlerForPlay(MediaServer mediaServerItem, MediaInfo mediaInfo, Device device, DeviceChannel channel) {
@@ -910,7 +943,9 @@ public class PlayServiceImpl implements IPlayService {
                     // 更新ssrc
                     log.info("[Invite 200OK] SSRC修正 {}->{}", ssrcInfo.getSsrc(), ssrcInResponse);
                     // 释放ssrc
-                    mediaServerService.releaseSsrc(mediaServerItem.getId(), ssrcInfo.getSsrc());
+                    if (!ssrcInfo.isPresetSsrc()) {
+                        mediaServerService.releaseSsrc(mediaServerItem.getId(), ssrcInfo.getSsrc());
+                    }
                     Boolean result = mediaServerService.updateRtpServerSSRC(mediaServerItem, ssrcInfo.getStream(), ssrcInResponse);
                     if (!result) {
                         try {
@@ -921,7 +956,9 @@ public class PlayServiceImpl implements IPlayService {
                         }
 
                         // 释放ssrc
-                        mediaServerService.releaseSsrc(mediaServerItem.getId(), ssrcInfo.getSsrc());
+                        if (!ssrcInfo.isPresetSsrc()) {
+                            mediaServerService.releaseSsrc(mediaServerItem.getId(), ssrcInfo.getSsrc());
+                        }
 
                         sessionManager.removeByStream(ssrcInfo.getApp(), ssrcInfo.getStream());
 
@@ -1590,20 +1627,17 @@ public class PlayServiceImpl implements IPlayService {
             if (inviteInfo.getStreamInfo() != null) {
                 // 已存在线直接截图
                 MediaServer mediaServerItemInuse = inviteInfo.getStreamInfo().getMediaServer();
-                String streamUrl;
-                if (mediaServerItemInuse.getRtspPort() != 0) {
-                    streamUrl = String.format("rtsp://127.0.0.1:%s/%s/%s", mediaServerItemInuse.getRtspPort(), "rtp",  inviteInfo.getStreamInfo().getStream());
-                }else {
-                    streamUrl = String.format("http://127.0.0.1:%s/%s/%s.live.mp4", mediaServerItemInuse.getHttpPort(), "rtp",  inviteInfo.getStreamInfo().getStream());
-                }
                 String path = "snap";
                 // 请求截图
                 log.info("[请求截图]: " + fileName);
-                mediaServerService.getSnap(mediaServerItemInuse, streamUrl, 15, 1, path, fileName);
+                boolean ok = snapByUrlCandidates(mediaServerItemInuse,
+                        inviteInfo.getStreamInfo().getStream(), 8, path, fileName);
                 File snapFile = new File(path + File.separator + fileName);
-                if (snapFile.exists()) {
+                if (ok && !SnapImageUtils.isDefaultSnap(snapFile)) {
                     errorCallback.run(InviteErrorCode.SUCCESS.getCode(), InviteErrorCode.SUCCESS.getMsg(), snapFile.getAbsoluteFile());
                 }else {
+                    SnapImageUtils.deleteQuietly(snapFile);
+                    log.warn("[请求截图] 未取到真实画面（ZLM 返回默认图或空文件） file={}", fileName);
                     errorCallback.run(InviteErrorCode.FAIL.getCode(), InviteErrorCode.FAIL.getMsg(), null);
                 }
                 return;

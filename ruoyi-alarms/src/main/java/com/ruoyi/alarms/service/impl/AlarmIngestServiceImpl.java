@@ -53,6 +53,10 @@ public class AlarmIngestServiceImpl implements IAlarmIngestService {
         }
         // 投递前先过滤：命中规则的报警连队列和中间表都不写
         if (alarmFilterMatcher.isFiltered(msg)) {
+            if (alarmProperties.isLogRawEnabled()) {
+                log.info("[统一报警][丢弃] 命中过滤规则 protocol={}, deviceId={}, channelId={}, alarmCode={}",
+                        msg.getProtocolType(), msg.getDeviceId(), msg.getChannelId(), msg.getAlarmCode());
+            }
             return null;
         }
         String protocolType = normalizeProtocol(msg.getProtocolType());
@@ -260,8 +264,10 @@ public class AlarmIngestServiceImpl implements IAlarmIngestService {
             if (Boolean.TRUE.equals(first)) {
                 return false;
             }
-            if (log.isDebugEnabled()) {
-                log.debug("[统一报警] {} 秒内重复报警已过滤 key={}", interval, key);
+            if (alarmProperties.isLogRawEnabled()) {
+                // 排查「报警没进列表」时，这条是头号原因，info 级才能看到
+                log.info("[统一报警][丢弃] {} 秒内重复报警 key={}, deviceId={}, channelId={}, alarmCode={}, alarmTime={}",
+                        interval, key, msg.getDeviceId(), msg.getChannelId(), msg.getAlarmCode(), msg.getAlarmTime());
             }
             return true;
         } catch (Exception e) {

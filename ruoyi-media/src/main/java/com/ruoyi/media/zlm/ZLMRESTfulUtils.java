@@ -14,6 +14,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -24,6 +25,8 @@ import java.util.concurrent.TimeUnit;
 public class ZLMRESTfulUtils {
 
     private OkHttpClient client;
+    /** 图片接口专用，见 getImgClient() */
+    private volatile OkHttpClient imgClient;
 
     public interface RequestCallback{
         void run(JSONObject response);
@@ -31,6 +34,29 @@ public class ZLMRESTfulUtils {
 
     private OkHttpClient getClient(){
         return getClient(null);
+    }
+
+    /**
+     * 图片类接口专用连接池。
+     * <p>
+     * 不能用 {@link #getClient()}：它是单例，第一次创建时的 readTimeout 会被永久固定下来
+     * （后面再传 timeout 参数都不生效）。而 getSnap 在流还没有 I 帧时会让 ZLM 阻塞等待，
+     * 10 秒的读超时会在 ZLM 出图前先断开，拿到的就是默认图或空响应。
+     */
+    private OkHttpClient getImgClient(){
+        if (imgClient == null) {
+            synchronized (this) {
+                if (imgClient == null) {
+                    imgClient = new OkHttpClient.Builder()
+                            .connectTimeout(8, TimeUnit.SECONDS)
+                            // getSnap 的 timeout_sec 最多给到 20，读超时必须比它大
+                            .readTimeout(30, TimeUnit.SECONDS)
+                            .connectionPool(new ConnectionPool(8, 5, TimeUnit.MINUTES))
+                            .build();
+                }
+            }
+        }
+        return imgClient;
     }
 
     private OkHttpClient getClient(Integer readTimeOut){
@@ -161,11 +187,20 @@ public class ZLMRESTfulUtils {
         return responseJSON;
     }
 
-    public void sendGetForImg(MediaServer mediaServerItem, String api, Map<String, Object> params, String targetPath, String fileName) {
+    /**
+     * 请求 ZLM 的图片类接口并把响应体落盘。
+     * <p>
+     * 关键点：ZLM 在截不到真实画面时依然返回 HTTP 200，响应体是内置的 logo 默认图（PNG）。
+     * 所以这里必须先校验响应体是不是图片（JPEG/PNG），把 JSON 错误响应挡在落盘之前，
+     * 避免调用方只看「文件存在且非空」就误判为抓图成功。
+     *
+     * @return true 表示确已拿到图片并写入目标路径
+     */
+    public boolean sendGetForImg(MediaServer mediaServerItem, String api, Map<String, Object> params, String targetPath, String fileName) {
         String url = String.format("http://%s:%s/index/api/%s", mediaServerItem.getIp(), mediaServerItem.getHttpPort(), api);
         HttpUrl parseUrl = HttpUrl.parse(url);
         if (parseUrl == null) {
-            return;
+            return false;
         }
         HttpUrl.Builder httpBuilder = parseUrl.newBuilder();
 
@@ -183,36 +218,68 @@ public class ZLMRESTfulUtils {
             log.debug(request.toString());
         }
         try {
-            OkHttpClient client = getClient();
+            OkHttpClient client = getImgClient();
             Response response = client.newCall(request).execute();
-            if (response.isSuccessful()) {
-                if (targetPath != null) {
-                    File snapFolder = new File(targetPath);
-                    if (!snapFolder.exists()) {
-                        if (!snapFolder.mkdirs()) {
-                            log.warn("{}路径创建失败", snapFolder.getAbsolutePath());
-                        }
-
-                    }
-                    File snapFile = new File(targetPath + File.separator + fileName);
-                    FileOutputStream outStream = new FileOutputStream(snapFile);
-
-                    outStream.write(Objects.requireNonNull(response.body()).bytes());
-                    outStream.flush();
-                    outStream.close();
-                } else {
-                    log.error(String.format("[ %s ]请求失败: %s %s", url, response.code(), response.message()));
-                }
-            } else {
+            if (!response.isSuccessful()) {
                 log.error(String.format("[ %s ]请求失败: %s %s", url, response.code(), response.message()));
+                return false;
             }
-            Objects.requireNonNull(response.body()).close();
+            if (targetPath == null) {
+                log.error(String.format("[ %s ]请求失败: %s %s", url, response.code(), response.message()));
+                return false;
+            }
+            ResponseBody responseBody = response.body();
+            if (responseBody == null) {
+                log.error(String.format("[ %s ]响应体为空", url));
+                return false;
+            }
+            byte[] body = responseBody.bytes();
+            responseBody.close();
+            // ZLM 参数错误/流不存在时返回的是 {"code":-1,...}，不是图片；这种内容绝不能落盘
+            if (!isImageBytes(body)) {
+                log.error(String.format("[ %s ]未返回图片，响应内容: %s", url, previewBytes(body)));
+                return false;
+            }
+            File snapFolder = new File(targetPath);
+            if (!snapFolder.exists()) {
+                if (!snapFolder.mkdirs()) {
+                    log.warn("{}路径创建失败", snapFolder.getAbsolutePath());
+                }
+
+            }
+            File snapFile = new File(targetPath + File.separator + fileName);
+            try (FileOutputStream outStream = new FileOutputStream(snapFile)) {
+                outStream.write(body);
+                outStream.flush();
+            }
+            return true;
         } catch (ConnectException e) {
             log.error(String.format("连接ZLM失败: %s, %s", e.getCause().getMessage(), e.getMessage()));
             log.info("请检查media配置并确认ZLM已启动...");
         } catch (IOException e) {
             log.error(String.format("[ %s ]请求失败: %s", url, e.getMessage()));
         }
+        return false;
+    }
+
+    /** 响应体是否真的是图片；ZLM 的错误响应是 JSON 文本 */
+    private static boolean isImageBytes(byte[] bytes) {
+        if (bytes == null || bytes.length < 4) {
+            return false;
+        }
+        boolean jpeg = (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8 && (bytes[2] & 0xFF) == 0xFF;
+        boolean png = (bytes[0] & 0xFF) == 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G';
+        return jpeg || png;
+    }
+
+    /** 日志里只打响应体前 200 字节，够看出 code/msg 又不至于刷屏 */
+    private static String previewBytes(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) {
+            return "<empty>";
+        }
+        int len = Math.min(bytes.length, 200);
+        String text = new String(bytes, 0, len, StandardCharsets.UTF_8);
+        return bytes.length > len ? text + "..." : text;
     }
 
     public JSONObject isMediaOnline(MediaServer mediaServerItem, String app, String stream, String schema){

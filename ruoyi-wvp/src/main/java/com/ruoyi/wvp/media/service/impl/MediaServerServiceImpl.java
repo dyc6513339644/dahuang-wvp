@@ -193,7 +193,9 @@ public class MediaServerServiceImpl implements IMediaServerService {
         } else {
             rtpServerPort = mediaServer.getRtpProxyPort();
         }
-        return new SSRCInfo(rtpServerPort, ssrc, "rtp", streamId, null);
+        SSRCInfo ssrcInfo = new SSRCInfo(rtpServerPort, ssrc, "rtp", streamId, null);
+        ssrcInfo.setPresetSsrc(presetSsrc != null);
+        return ssrcInfo;
     }
 
     @Override

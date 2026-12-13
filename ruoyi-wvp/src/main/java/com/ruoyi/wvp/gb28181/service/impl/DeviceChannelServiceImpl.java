@@ -32,6 +32,7 @@ import com.ruoyi.wvp.vmanager.bean.ResourceBaseInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.dom4j.Element;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
@@ -109,10 +110,29 @@ public class DeviceChannelServiceImpl implements IDeviceChannelService {
                     addChannels.add(channel);
                 }
             } else {
+                // 先放正常归属，再处理 data_device_id=0 的历史脏行；同 key 已有正常行时跳过，
+                // 避免回填时撞上业务唯一键 uk_dc_type_dev_channel。
+                List<DeviceChannel> zeroOwnedChannels = new ArrayList<>();
                 for (DeviceChannel deviceChannel : channelList) {
-                    channelsInStore.put(deviceChannel.getDataDeviceId() + deviceChannel.getDeviceId(), deviceChannel);
+                    if (deviceChannel.getDataDeviceId() == null || deviceChannel.getDataDeviceId() == 0) {
+                        zeroOwnedChannels.add(deviceChannel);
+                    } else {
+                        channelsInStore.put(deviceChannel.getDataDeviceId() + deviceChannel.getDeviceId(), deviceChannel);
+                    }
+                }
+                for (DeviceChannel deviceChannel : zeroOwnedChannels) {
+                    String key = device.getId() + deviceChannel.getDeviceId();
+                    if (channelsInStore.containsKey(key)) {
+                        continue;
+                    }
+                    channelMapper.updateDataDeviceIdById(deviceChannel.getId(), device.getId());
+                    deviceChannel.setDataDeviceId(device.getId());
+                    channelsInStore.put(key, deviceChannel);
                 }
                 for (DeviceChannel channel : channels) {
+                    // 以当前设备为准强制归属，避免上报数据未带 dataDeviceId 时 key 拼出 "0+通道编号"，
+                    // 与库里的 "设备id+通道编号" 匹配不上而把同一通道当新通道插入（重复通道的成因之一）
+                    channel.setDataDeviceId(device.getId());
                     InviteInfo inviteInfo = inviteStreamService.getInviteInfoByDeviceAndChannel(InviteSessionType.PLAY, channel.getId());
                     if (inviteInfo != null && inviteInfo.getStreamInfo() != null) {
                         channel.setStreamId(inviteInfo.getStreamInfo().getStream());
@@ -528,9 +548,30 @@ public class DeviceChannelServiceImpl implements IDeviceChannelService {
         }
         List<DeviceChannel> allChannels = channelMapper.queryAllChannelsForRefresh(deviceDbId);
         Map<String, DeviceChannel> allChannelMap = new HashMap<>();
+        // 库里 data_device_id 为 0 的历史脏数据（早期插入路径未赋值），按当前设备归属处理：
+        //   · 若同 key 的正常归属通道已存在，说明本行是重复数据，先收集，稍后随 deleteChannels 删除；
+        //   · 否则回填 data_device_id 并纳入 map，避免被当成"新通道"再插一条。
+        // 必须先处理正常归属、再处理 0 归属，否则回填时可能撞上业务唯一键
+        // uk_dc_type_dev_channel(data_type, data_device_id, device_id)。
+        List<DeviceChannel> zeroOwnedChannels = new ArrayList<>();
+        List<DeviceChannel> duplicatedChannels = new ArrayList<>();
         if (!allChannels.isEmpty()) {
             for (DeviceChannel deviceChannel : allChannels) {
-                allChannelMap.put(deviceChannel.getDataDeviceId() + deviceChannel.getDeviceId(), deviceChannel);
+                if (deviceChannel.getDataDeviceId() == null || deviceChannel.getDataDeviceId() == 0) {
+                    zeroOwnedChannels.add(deviceChannel);
+                } else {
+                    allChannelMap.put(deviceChannel.getDataDeviceId() + deviceChannel.getDeviceId(), deviceChannel);
+                }
+            }
+            for (DeviceChannel deviceChannel : zeroOwnedChannels) {
+                String key = deviceDbId + deviceChannel.getDeviceId();
+                if (allChannelMap.containsKey(key)) {
+                    duplicatedChannels.add(deviceChannel);
+                    continue;
+                }
+                channelMapper.updateDataDeviceIdById(deviceChannel.getId(), deviceDbId);
+                deviceChannel.setDataDeviceId(deviceDbId);
+                allChannelMap.put(key, deviceChannel);
             }
         }
         // 数据去重
@@ -542,8 +583,17 @@ public class DeviceChannelServiceImpl implements IDeviceChannelService {
         StringBuilder stringBuilder = new StringBuilder();
         Map<String, Integer> subContMap = new HashMap<>();
 
+        Set<String> reportedKeys = new HashSet<>();
         for (DeviceChannel deviceChannel : deviceChannelList) {
-            DeviceChannel channelInDb = allChannelMap.get(deviceChannel.getDataDeviceId() + deviceChannel.getDeviceId());
+            // 上报数据可能未带 dataDeviceId，统一按当前设备归属，保证与库内 key 一致；
+            // 同时挡住同一批上报里重复的通道，避免批量插入违反业务唯一键。
+            deviceChannel.setDataDeviceId(deviceDbId);
+            String bizKey = deviceDbId + deviceChannel.getDeviceId();
+            if (!reportedKeys.add(bizKey)) {
+                stringBuilder.append(bizKey).append("; ");
+                continue;
+            }
+            DeviceChannel channelInDb = allChannelMap.get(bizKey);
             if (channelInDb != null) {
                 deviceChannel.setStreamId(channelInDb.getStreamId());
                 deviceChannel.setHasAudio(channelInDb.isHasAudio());
@@ -563,7 +613,7 @@ public class DeviceChannelServiceImpl implements IDeviceChannelService {
                 deviceChannel.setUpdateTime(DateUtil.getNow());
                 addChannels.add(deviceChannel);
             }
-            allChannelMap.remove(deviceChannel.getDataDeviceId() + deviceChannel.getDeviceId());
+            allChannelMap.remove(bizKey);
             channels.add(deviceChannel);
             if (!ObjectUtils.isEmpty(deviceChannel.getParentId())) {
                 if (subContMap.get(deviceChannel.getParentId()) == null) {
@@ -575,6 +625,8 @@ public class DeviceChannelServiceImpl implements IDeviceChannelService {
             }
         }
         deleteChannels.addAll(allChannelMap.values());
+        // data_device_id 为 0 且已有正常归属同通道的重复行，一并清掉（唯一索引后不会再产生，只清历史）
+        deleteChannels.addAll(duplicatedChannels);
         if (!channels.isEmpty()) {
             for (DeviceChannel channel : channels) {
                 if (subContMap.get(channel.getDeviceId()) != null) {
@@ -764,7 +816,14 @@ public class DeviceChannelServiceImpl implements IDeviceChannelService {
     public void addChannel(DeviceChannel channel) {
         channel.setDataType(ChannelDataType.GB28181.value);
         channel.setDataDeviceId(channel.getDataDeviceId());
-        channelMapper.add(channel);
+        try {
+            channelMapper.add(channel);
+        } catch (DuplicateKeyException e) {
+            // 唯一索引 uk_dc_type_dev_channel 已存在同一条通道（并发目录刷新 / 通知与目录交叉），
+            // 以库里已有记录为准，直接忽略本次插入。
+            log.warn("[通道新增]通道已存在，忽略重复插入：dataDeviceId={}, deviceId={}",
+                    channel.getDataDeviceId(), channel.getDeviceId());
+        }
     }
 
     @Override

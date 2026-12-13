@@ -216,9 +216,8 @@ public class SysConfigController extends BaseController
     }
 
     /**
-     * 获取Logo配置（管理后台，需登录）
+     * 获取Logo配置（管理后台，登录即可访问，不做权限校验）
      */
-    @PreAuthorize("@ss.hasPermi('system:config:query')")
     @GetMapping("/logo")
     public AjaxResult getLogoConfig() {
         return buildLogoConfig();
@@ -226,8 +225,9 @@ public class SysConfigController extends BaseController
 
     /**
      * 保存Logo配置（存在则更新，不存在则新增）
+     * 权限与媒体服务器配置页对齐（system:baseconfig:edit）
      */
-    @PreAuthorize("@ss.hasPermi('system:config:edit')")
+    @PreAuthorize("@ss.hasPermi('system:baseconfig:edit')")
     @Log(title = "Logo配置", businessType = BusinessType.UPDATE)
     @PutMapping("/logo")
     public AjaxResult saveLogoConfig(@RequestBody LogoConfigDTO dto) {

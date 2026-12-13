@@ -414,8 +414,16 @@ public interface DeviceChannelMapper {
             " download_speed,\n" +
             " svc_space_support_mod,\n" +
             " svc_time_support_mode\n" +
-            " from wvp_device_channel where data_type = 1 and data_device_id = #{dataDeviceId}")
+            " from wvp_device_channel where data_type = 1\n" +
+            " and (data_device_id = #{dataDeviceId}\n" +
+            " or (data_device_id = 0 and parent_id = (select device_id from wvp_device where id = #{dataDeviceId})))")
     List<DeviceChannel> queryAllChannelsForRefresh(@Param("dataDeviceId") int dataDeviceId);
+
+    /**
+     * 回填历史通道缺失的 data_device_id（早期数据该列为 0，会导致目录刷新时认不出已存在通道而重复插入）
+     */
+    @Update("update wvp_device_channel set data_device_id = #{dataDeviceId} where id = #{id} and (data_device_id is null or data_device_id = 0)")
+    int updateDataDeviceIdById(@Param("id") int id, @Param("dataDeviceId") int dataDeviceId);
 
     @Select("select de.* from wvp_device de left join wvp_device_channel dc on de.device_id = dc.device_id where dc.data_type = 1 and dc.device_id=#{channelId}")
     List<Device> getDeviceByChannelDeviceId(@Param("channelId") String channelId);

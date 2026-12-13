@@ -120,17 +120,9 @@ public class UnifiedAlarmController extends BaseController {
 
     // ==================== 维护 ====================
 
-    /** 手工新增报警（调试/补录），协议与类型不传时按代码规则归一 */
-    @PreAuthorize("@ss.hasPermi('wvp:alarms:add')")
-    @Log(title = "统一报警", businessType = BusinessType.INSERT)
-    @PostMapping
-    public AjaxResult add(@RequestBody AlarmRecord record) {
-        return toAjax(alarmRecordService.insertRecord(record));
-    }
-
     /** 修改报警（描述/类型/级别/备注） */
     @PreAuthorize("@ss.hasPermi('wvp:alarms:handle')")
-    @Log(title = "统一报警", businessType = BusinessType.UPDATE)
+    @Log(title = "报警管理", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult edit(@RequestBody AlarmRecord record) {
         return toAjax(alarmRecordService.updateRecord(record));
@@ -138,7 +130,7 @@ public class UnifiedAlarmController extends BaseController {
 
     /** 标记处理/忽略（支持批量） */
     @PreAuthorize("@ss.hasPermi('wvp:alarms:handle')")
-    @Log(title = "统一报警", businessType = BusinessType.UPDATE)
+    @Log(title = "报警管理", businessType = BusinessType.UPDATE)
     @PutMapping("/handle")
     public AjaxResult handle(@Validated @RequestBody AlarmHandleBo bo) {
         return toAjax(alarmRecordService.handle(bo, getUsername()));
@@ -146,7 +138,7 @@ public class UnifiedAlarmController extends BaseController {
 
     /** 按时间清理报警（可限定协议与处理状态） */
     @PreAuthorize("@ss.hasPermi('wvp:alarms:clean')")
-    @Log(title = "统一报警", businessType = BusinessType.CLEAN)
+    @Log(title = "报警管理", businessType = BusinessType.CLEAN)
     @DeleteMapping("/clean")
     public AjaxResult clean(@Validated @RequestBody AlarmCleanBo bo) {
         return success(alarmRecordService.clean(bo));
@@ -154,7 +146,7 @@ public class UnifiedAlarmController extends BaseController {
 
     /** 批量删除报警 */
     @PreAuthorize("@ss.hasPermi('wvp:alarms:remove')")
-    @Log(title = "统一报警", businessType = BusinessType.DELETE)
+    @Log(title = "报警管理", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public AjaxResult remove(@PathVariable Long[] ids) {
         return toAjax(alarmRecordService.deleteByIds(ids));

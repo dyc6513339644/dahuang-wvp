@@ -196,6 +196,11 @@ alarm:
   # 报警去重间隔（秒）：同一设备、同一通道、同一报警类型在该时间内重复上报时只入库第一条，
   # 不同类型各自独立计时、互不压制；0 或负数表示关闭去重。多实例通过 Redis 共享判定
   dedup-interval-seconds: 15
+  # 是否打印报警原始报文与解析结果（默认开）：设备发了什么、平台解析成什么、为什么没入库，
+  # 一条链路全打在 info 日志里；报警接入稳定后可关掉减日志量
+  log-raw-enabled: true
+  # 原始报文日志最大长度，超出截断（默认 4000 字符，约一条完整国标报警 XML）
+  log-raw-max-length: 4000
   # 原始数据中间表 wvp_alarms_raw：存放 Stream 投递超限的死信与历史遗留数据，
   # 由 AlarmRawConsumer 异步消费写回 wvp_alarms；报警正常链路只走 Redis Stream，不再有内存队列
   raw:
@@ -226,3 +231,39 @@ alarm:
     # 消费线程数
     consume-threads: 2
 
+
+# 国标报警联动抓图（GbAlarmSnapshotServiceImpl）
+# 报警先落库，抓图在独立线程池里异步进行，成功后回填 wvp_alarms.image_url。
+# 取图按三级降级，任一级拿到图即停止：
+#   1) 实时流：通道当前有实时点播流且媒体节点已出帧 → 直接截图（不产生额外信令）
+#   2) 设备录像：查设备在报警时刻前后的录像 → 命中则发起回放开流截图
+#   3) 实时点播：以上都没有才发起实时点播开流截图
+# 第 2、3 级是为抓图临时开的流，默认截完即停，不白占带宽和 RTP 端口。
+gb-alarm-snapshot:
+  # 总开关
+  enabled: true
+  # 同一设备同一通道两次抓图的最小间隔（秒），报警风暴时只抓第一张；0 表示不限流
+  interval-seconds: 3
+  # 图片目录（相对 ruoyi.profile），最终地址为 /profile + 该值 + 设备编号 + 文件名
+  sub-dir: /gb28181/alarm_snapshot/
+  # 图片访问域名，留空返回 /profile 开头的相对地址，由前端补接口前缀
+  file-domain:
+  # 是否查询设备录像：关闭后跳过第 2 级直接实时点播，省掉一次 SIP 查询（一般 2~8 秒）
+  record-check-enabled: true
+  # 录像查询超时（毫秒），超时按“无录像”降级
+  record-query-timeout-ms: 6000
+  # 录像回溯窗口（秒）：查询窗口为 [报警时刻-该值, 报警时刻+该值]，双向各 60 秒防设备时钟偏差
+  record-lookback-seconds: 60
+  # 回放起点相对报警时刻的后置延迟（秒）：从“报警+该值”开始回放，等设备侧动作真正发生后再抓帧
+  record-delay-seconds: 1
+  # 回放取流时长（秒）：从回放起点往后只取这么久，默认即回放 [报警+1s, 报警+6s]
+  record-clip-seconds: 5
+  # 等媒体节点出帧的超时与轮询间隔（毫秒）
+  stream-ready-timeout-ms: 10000
+  stream-ready-interval-ms: 300
+  # 截图请求超时（秒），传给 ZLM 的 timeout_sec
+  snap-timeout-sec: 6
+  # 为抓图临时开的流，截完是否停流
+  stop-stream-after-snap: true
+  # 快照保留天数，每天凌晨 3:30 清理；0 或负数表示不清理
+  keep-days: 30

@@ -426,8 +426,8 @@ INSERT INTO `sys_config` VALUES (3, '主框架页-侧边栏主题', 'sys.index.s
 INSERT INTO `sys_config` VALUES (4, '账号自助-验证码开关', 'sys.account.captchaEnabled', 'true', 'Y', 'admin', '2025-04-03 09:03:39', 'admin', '2026-10-19 21:38:00', '是否开启验证码功能（true开启，false关闭）');
 INSERT INTO `sys_config` VALUES (5, '账号自助-是否开启用户注册功能', 'sys.account.registerUser', 'false', 'Y', 'admin', '2025-04-03 09:03:39', '', NULL, '是否开启注册用户功能（true开启，false关闭）');
 INSERT INTO `sys_config` VALUES (6, '用户登录-黑名单列表', 'sys.login.blackIPList', '', 'Y', 'admin', '2025-04-03 09:03:39', '', NULL, '设置登录IP黑名单限制，多个匹配项以;分隔，支持匹配（*通配、网段）');
-INSERT INTO `sys_config` VALUES (19, '高德地图KEY ', 'gaode_map_key', '88f28edf21df134b8b4c45ae6b87761a', 'Y', 'admin', '2026-06-05 22:21:50', 'admin', '2026-10-09 21:25:19', NULL);
-INSERT INTO `sys_config` VALUES (20, '高德地图安全秘钥', 'gaode_map_security_code', '082ed5b08a0c94f565964ce946e260dd', 'Y', 'admin', '2026-06-05 22:21:50', 'admin', '2026-10-09 21:25:19', NULL);
+INSERT INTO `sys_config` VALUES (19, '高德地图KEY ', 'gaode_map_key', '', 'Y', 'admin', '2026-06-05 22:21:50', 'admin', '2026-10-09 21:25:19', NULL);
+INSERT INTO `sys_config` VALUES (20, '高德地图安全秘钥', 'gaode_map_security_code', '', 'Y', 'admin', '2026-06-05 22:21:50', 'admin', '2026-10-09 21:25:19', NULL);
 INSERT INTO `sys_config` VALUES (21, '高德地图中心点坐标', 'gaode_map_center', '40.09,116.24', 'Y', 'admin', '2026-06-05 22:25:38', 'admin', '2026-10-09 21:25:19', NULL);
 INSERT INTO `sys_config` VALUES (22, '网站名称', 'plat_name', '大荒安防', 'Y', 'admin', '2026-06-22 17:37:07', '', NULL, NULL);
 INSERT INTO `sys_config` VALUES (23, '演示信息开关', 'sys.demo.enabled', 'true', 'Y', 'admin', '2026-07-16 18:05:33', 'admin', '2026-07-16 18:26:50', NULL);
@@ -439,8 +439,8 @@ INSERT INTO `sys_config` VALUES (28, '后台大Logo', 'site_logo_lefttop', '', '
 INSERT INTO `sys_config` VALUES (29, '移动端登录Logo', 'mobile_login_logo', '', 'Y', 'admin', '2026-08-06 20:45:43', 'admin', '2026-08-06 21:19:15', NULL);
 INSERT INTO `sys_config` VALUES (30, '系统ICO图标', 'site_favicon', '', 'Y', 'admin', '2026-08-06 20:45:43', 'admin', '2026-08-06 21:19:15', NULL);
 INSERT INTO `sys_config` VALUES (31, '地图类型', 'map_type', 'tianditu', 'Y', 'admin', '2026-10-09 21:25:19', '', '2026-10-09 21:25:19', NULL);
-INSERT INTO `sys_config` VALUES (32, '天地图KEY', 'tianditu_map_key', '67ffe2f1dc1f3fcf743bbc9e6396de0e', 'Y', 'admin', '2026-10-09 21:25:19', '', '2026-10-09 21:25:19', NULL);
-INSERT INTO `sys_config` VALUES (33, '天地图安全秘钥', 'tianditu_map_security_code', '67ffe2f1dc1f3fcf743bbc9e6396de0e', 'Y', 'admin', '2026-10-09 21:25:19', '', '2026-10-09 21:25:19', NULL);
+INSERT INTO `sys_config` VALUES (32, '天地图KEY', 'tianditu_map_key', '', 'Y', 'admin', '2026-10-09 21:25:19', '', '2026-10-09 21:25:19', NULL);
+INSERT INTO `sys_config` VALUES (33, '天地图安全秘钥', 'tianditu_map_security_code', '', 'Y', 'admin', '2026-10-09 21:25:19', '', '2026-10-09 21:25:19', NULL);
 INSERT INTO `sys_config` VALUES (34, '天地图中心点坐标', 'tianditu_map_center', '40.09,116.24', 'Y', 'admin', '2026-10-09 21:25:19', '', '2026-10-09 21:25:19', NULL);
 
 -- ----------------------------
@@ -743,13 +743,13 @@ CREATE TABLE `sys_menu`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`menu_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2179 CHARACTER SET = utf8 COLLATE = utf8_bin COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2345 CHARACTER SET = utf8 COLLATE = utf8_bin COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_menu
 -- ----------------------------
-INSERT INTO `sys_menu` VALUES (1, '系统管理', 0, 8, 'system', NULL, '', '', 1, 0, 'M', '0', '0', '', 'el-icon-setting', 'admin', '2025-04-03 09:03:39', 'admin', '2026-05-31 15:37:13', '系统管理目录');
-INSERT INTO `sys_menu` VALUES (2, '系统监控', 0, 9, 'monitor', NULL, '', '', 1, 0, 'M', '0', '0', '', 'el-icon-stopwatch', 'admin', '2025-04-03 09:03:39', 'admin', '2026-08-06 16:13:18', '系统监控目录');
+INSERT INTO `sys_menu` VALUES (1, '系统管理', 0, 9, 'system', NULL, '', '', 1, 0, 'M', '0', '0', '', 'el-icon-setting', 'admin', '2025-04-03 09:03:39', 'admin', '2026-05-31 15:37:13', '系统管理目录');
+INSERT INTO `sys_menu` VALUES (2, '系统监控', 0, 10, 'monitor', NULL, '', '', 1, 0, 'M', '0', '0', '', 'el-icon-stopwatch', 'admin', '2025-04-03 09:03:39', 'admin', '2026-08-06 16:13:18', '系统监控目录');
 INSERT INTO `sys_menu` VALUES (100, '用户管理', 1, 1, 'user', 'system/user/index', '', '', 1, 0, 'C', '0', '0', 'system:user:list', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '用户管理菜单');
 INSERT INTO `sys_menu` VALUES (101, '角色管理', 1, 2, 'role', 'system/role/index', '', '', 1, 0, 'C', '0', '0', 'system:role:list', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '角色管理菜单');
 INSERT INTO `sys_menu` VALUES (102, '菜单管理', 1, 3, 'menu', 'system/menu/index', '', '', 1, 0, 'C', '0', '0', 'system:menu:list', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '菜单管理菜单');
@@ -790,99 +790,120 @@ INSERT INTO `sys_menu` VALUES (1021, '岗位新增', 104, 2, '', '', '', '', 1, 
 INSERT INTO `sys_menu` VALUES (1022, '岗位修改', 104, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'system:post:edit', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (1023, '岗位删除', 104, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'system:post:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (1024, '岗位导出', 104, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'system:post:export', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1025, '字典查询', 105, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:dict:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1026, '字典新增', 105, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:dict:add', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1027, '字典修改', 105, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:dict:edit', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1028, '字典删除', 105, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:dict:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1029, '字典导出', 105, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:dict:export', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1030, '参数查询', 106, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:config:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1031, '参数新增', 106, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:config:add', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1032, '参数修改', 106, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:config:edit', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1033, '参数删除', 106, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:config:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1034, '参数导出', 106, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:config:export', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1035, '公告查询', 107, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1036, '公告新增', 107, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:add', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1037, '公告修改', 107, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:edit', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1038, '公告删除', 107, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1039, '操作查询', 500, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:operlog:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1040, '操作删除', 500, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:operlog:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1042, '登录查询', 501, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1043, '登录删除', 501, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1044, '日志导出', 501, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:export', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1045, '账户解锁', 501, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:unlock', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1046, '在线查询', 109, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:online:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1047, '批量强退', 109, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:online:batchLogout', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1048, '单条强退', 109, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:online:forceLogout', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1049, '任务查询', 110, 1, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1050, '任务新增', 110, 2, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:add', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1051, '任务修改', 110, 3, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:edit', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1052, '任务删除', 110, 4, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1053, '状态修改', 110, 5, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:changeStatus', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (1054, '任务导出', 110, 6, '#', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:export', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1025, '字典查询', 105, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'system:dict:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1026, '字典新增', 105, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'system:dict:add', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1027, '字典修改', 105, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'system:dict:edit', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1028, '字典删除', 105, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'system:dict:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1029, '字典导出', 105, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'system:dict:export', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1030, '参数查询', 106, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1031, '参数新增', 106, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:add', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1032, '参数修改', 106, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:edit', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1033, '参数删除', 106, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1034, '参数导出', 106, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:export', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1035, '公告查询', 107, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1036, '公告新增', 107, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:add', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1037, '公告修改', 107, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:edit', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1038, '公告删除', 107, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'system:notice:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1040, '操作删除', 500, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:operlog:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1043, '登录删除', 501, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1044, '日志导出', 501, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:export', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1045, '账户解锁', 501, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:logininfor:unlock', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1048, '单条强退', 109, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:online:forceLogout', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1049, '任务查询', 110, 1, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:query', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1050, '任务新增', 110, 2, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:add', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1051, '任务修改', 110, 3, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:edit', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1052, '任务删除', 110, 4, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:remove', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1053, '状态修改', 110, 5, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:changeStatus', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (1054, '任务导出', 110, 6, '', '', '', '', 1, 0, 'F', '0', '0', 'monitor:job:export', '#', 'admin', '2025-04-03 09:03:39', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2000, '基础配置', 0, 7, 'node', 'wvp/mediaServer/index', NULL, 'node', 1, 0, 'C', '0', '0', 'wvp:server:list', 'el-icon-document', 'admin', '2025-04-03 09:08:16', 'admin', '2026-08-06 16:12:45', '');
-INSERT INTO `sys_menu` VALUES (2003, '国标设备', 2015, 1, 'device', 'wvp/device/index', NULL, 'device', 1, 0, 'C', '0', '0', 'wvp:device:list', '#', 'admin', '2025-04-09 14:54:29', 'admin', '2025-04-18 09:00:20', '');
-INSERT INTO `sys_menu` VALUES (2004, 'ONVIF设备', 2015, 4, 'onvif', 'onvif/index', NULL, 'onvif', 1, 0, 'C', '0', '0', 'onvif:device:list', '#', 'admin', '2025-04-09 17:31:15', 'admin', '2026-06-29 22:17:20', '');
-INSERT INTO `sys_menu` VALUES (2006, '云端录像', 2162, 99, 'cloudRecord', 'wvp/cloudRecord/index', NULL, 'cloudRecord', 1, 0, 'C', '0', '0', 'wvp:record:list', '#', 'admin', '2025-04-11 11:31:09', 'admin', '2026-06-20 23:42:51', '');
-INSERT INTO `sys_menu` VALUES (2007, '推流设备', 2015, 3, 'streamPush', 'wvp/streamPush/index', NULL, 'streamPush', 1, 0, 'C', '0', '0', 'wvp:push:list', '#', 'admin', '2025-04-11 14:53:58', 'admin', '2026-06-20 23:31:04', '');
-INSERT INTO `sys_menu` VALUES (2008, '拉流设备', 2015, 2, 'streamProxy', 'wvp/streamProxy/index', NULL, 'streamProxy', 1, 1, 'C', '0', '0', 'wvp:proxy:list', '#', 'admin', '2025-04-12 09:13:44', 'admin', '2026-06-20 23:30:49', '');
-INSERT INTO `sys_menu` VALUES (2012, '录像计划', 2162, 6, 'recordPlan', 'wvp/recordPlan/index', NULL, 'recordPlan', 1, 0, 'C', '0', '0', 'wvp:record:list', '#', 'admin', '2025-04-14 11:02:38', 'admin', '2026-06-20 23:42:37', '');
-INSERT INTO `sys_menu` VALUES (2013, '分屏监控', 0, 1, 'wvpLive', 'wvp/live/index', NULL, 'wvpLive', 1, 0, 'C', '0', '0', 'wvp:live:list', 'el-icon-video-camera', 'admin', '2025-04-14 11:03:37', 'admin', '2026-06-20 22:57:28', '');
+INSERT INTO `sys_menu` VALUES (2003, '国标设备', 2015, 1, 'device', 'wvp/device/index', NULL, 'device', 1, 0, 'C', '0', '0', '', '#', 'admin', '2025-04-09 14:54:29', 'admin', '2025-04-18 09:00:20', '');
+INSERT INTO `sys_menu` VALUES (2004, 'ONVIF设备', 2015, 2, 'onvif', 'onvif/index', NULL, 'onvif', 1, 0, 'C', '0', '0', '', '#', 'admin', '2025-04-09 17:31:15', 'admin', '2026-06-29 22:17:20', '');
+INSERT INTO `sys_menu` VALUES (2006, '云端录像', 2162, 2, 'cloudRecord', 'wvp/cloudRecord/index', NULL, 'cloudRecord', 1, 0, 'C', '0', '0', 'wvp:record:list', '#', 'admin', '2025-04-11 11:31:09', 'admin', '2026-06-20 23:42:51', '');
+INSERT INTO `sys_menu` VALUES (2007, '推流设备', 2015, 3, 'streamPush', 'wvp/streamPush/index', NULL, 'streamPush', 1, 0, 'C', '0', '0', '', '#', 'admin', '2025-04-11 14:53:58', 'admin', '2026-06-20 23:31:04', '');
+INSERT INTO `sys_menu` VALUES (2008, '拉流设备', 2015, 4, 'streamProxy', 'wvp/streamProxy/index', NULL, 'streamProxy', 1, 1, 'C', '0', '0', '', '#', 'admin', '2025-04-12 09:13:44', 'admin', '2026-06-20 23:30:49', '');
+INSERT INTO `sys_menu` VALUES (2012, '录像计划', 2162, 1, 'recordPlan', 'wvp/recordPlan/index', NULL, 'recordPlan', 1, 0, 'C', '0', '0', 'wvp:record:list', '#', 'admin', '2025-04-14 11:02:38', 'admin', '2026-06-20 23:42:37', '');
+INSERT INTO `sys_menu` VALUES (2013, '分屏监控', 0, 1, 'wvpLive', 'wvp/live/index', NULL, 'wvpLive', 1, 0, 'C', '0', '0', '', 'el-icon-video-camera', 'admin', '2025-04-14 11:03:37', 'admin', '2026-06-20 22:57:28', '');
 INSERT INTO `sys_menu` VALUES (2014, '国标级联', 0, 6, 'platform', 'wvp/platform/index', NULL, 'platform', 1, 0, 'C', '0', '0', 'wvp:platform:list', 'el-icon-upload2', 'admin', '2025-04-16 10:06:03', 'admin', '2026-08-06 16:12:33', '');
 INSERT INTO `sys_menu` VALUES (2015, '设备接入', 0, 4, 'gbmanger', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'el-icon-video-camera-solid', 'admin', '2025-04-16 14:05:21', 'admin', '2026-08-06 16:12:03', '');
-INSERT INTO `sys_menu` VALUES (2016, '删除设备', 2003, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:remove', '#', 'admin', '2025-04-18 09:01:18', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2017, '同步设备', 2003, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:sync', '#', 'admin', '2025-04-18 09:02:25', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2018, '查询设备', 2003, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:query', '#', 'admin', '2025-04-18 09:03:19', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2022, '更新设备', 2003, 7, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:edit', '#', 'admin', '2025-04-18 09:06:43', 'admin', '2026-11-08 21:55:46', '');
-INSERT INTO `sys_menu` VALUES (2028, '通道列表', 2003, 13, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:channels', '#', 'admin', '2025-04-18 10:29:46', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2030, '播放视频', 2003, 15, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:play:start', '#', 'admin', '2025-04-18 10:39:05', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2031, '停止播放', 2003, 16, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:play:stop', '#', 'admin', '2025-04-18 10:40:21', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2032, '查询通道', 2003, 17, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:channel:query', '#', 'admin', '2025-04-18 10:42:04', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2033, '修改通道', 2003, 18, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:channel:edit', '#', 'admin', '2025-04-18 10:43:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2016, '删除设备', 2015, 101, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:remove', '#', 'admin', '2025-04-18 09:01:18', '', NULL, '跨协议通用（原 5 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2017, '同步设备通道', 2015, 102, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:sync', '#', 'admin', '2025-04-18 09:02:25', '', NULL, '跨协议通用（原 5 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2018, '查询设备详情', 2015, 103, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:query', '#', 'admin', '2025-04-18 09:03:19', '', NULL, '跨协议通用（原 7 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2022, '修改设备', 2015, 104, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:edit', '#', 'admin', '2025-04-18 09:06:43', 'admin', '2026-11-08 21:55:46', '跨协议通用（原 6 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2030, '播放视频', 2015, 105, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:play:start', '#', 'admin', '2025-04-18 10:39:05', '', NULL, '跨协议通用（原 9 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2031, '停止播放', 2015, 106, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:play:stop', '#', 'admin', '2025-04-18 10:40:21', '', NULL, '跨协议通用（原 9 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2032, '查询通道', 2015, 107, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:channel:query', '#', 'admin', '2025-04-18 10:42:04', '', NULL, '跨协议通用（原 7 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2033, '修改通道', 2015, 108, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:channel:edit', '#', 'admin', '2025-04-18 10:43:00', '', NULL, '跨协议通用（原 7 条同名权限合并）');
 INSERT INTO `sys_menu` VALUES (2035, '播放', 2006, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:play', '#', 'admin', '2025-04-18 10:54:11', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2036, '下载', 2006, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:download', '#', 'admin', '2025-04-18 10:55:06', 'admin', '2025-04-18 10:56:03', '');
-INSERT INTO `sys_menu` VALUES (2037, '新增', 2007, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:push:add', '#', 'admin', '2025-04-18 10:58:59', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2038, '修改', 2007, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:push:edit', '#', 'admin', '2025-04-18 10:59:31', 'admin', '2025-04-18 10:59:37', '');
-INSERT INTO `sys_menu` VALUES (2039, '删除', 2007, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:push:remove', '#', 'admin', '2025-04-18 11:00:31', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2040, '播放', 2007, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:push:play', '#', 'admin', '2025-04-18 11:01:41', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2041, '删除', 2008, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:proxy:delete', '#', 'admin', '2025-04-18 11:05:18', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2042, '新增', 2008, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:proxy:add', '#', 'admin', '2025-04-18 11:08:59', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2043, '修改', 2008, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:proxy:edit', '#', 'admin', '2025-04-18 11:09:18', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2044, '播放', 2008, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:proxy:play', '#', 'admin', '2025-04-18 11:09:37', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2045, '停止', 2008, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:proxy:stop', '#', 'admin', '2025-04-18 11:09:51', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2040, '推流播放', 2015, 114, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:push:play', '#', 'admin', '2025-04-18 11:01:41', '', NULL, '跨协议通用（原 2 条同名权限合并）');
 INSERT INTO `sys_menu` VALUES (2046, '新增', 2014, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:add', '#', 'admin', '2025-04-18 11:12:54', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2047, '编辑', 2014, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:edit', '#', 'admin', '2025-04-18 11:13:06', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2048, '删除', 2014, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:delete', '#', 'admin', '2025-04-18 11:13:22', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2049, '导出', 2004, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'onvif:device:export', '#', 'admin', '2025-04-18 11:14:12', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2051, '修改', 2004, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'onvif:device:edit', '#', 'admin', '2025-04-18 11:14:44', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2052, '获取详情', 2051, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'onvif:device:query', '#', 'admin', '2025-04-18 11:15:02', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2053, '推送通道', 2014, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:push', '#', 'admin', '2025-04-18 11:15:03', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2054, '播放', 2004, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'onvif:device:play', '#', 'admin', '2025-04-18 11:16:28', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2055, '通道共享', 2014, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:channelList', '#', 'admin', '2025-04-18 11:17:23', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2057, '新增设备', 2014, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:channelAdd', '#', 'admin', '2025-04-18 11:18:47', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2058, '删除设备', 2014, 7, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:channelRemove', '#', 'admin', '2025-04-18 11:19:22', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2059, '删除', 2004, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'onvif:device:remove', '#', 'admin', '2025-04-18 11:21:58', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2060, '新塘', 2012, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:add', '#', 'admin', '2025-04-18 11:23:48', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2060, '新增', 2012, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:add', '#', 'admin', '2025-04-18 11:23:48', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2061, '修改', 2012, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:edit', '#', 'admin', '2025-04-18 11:24:02', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2062, '删除', 2012, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:delete', '#', 'admin', '2025-04-18 11:24:16', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2063, '关联通道', 2012, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:channelList', '#', 'admin', '2025-04-18 11:27:25', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2064, '新增通道关联', 2012, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:channelAdd', '#', 'admin', '2025-04-18 11:29:23', 'admin', '2025-04-18 11:30:41', '');
 INSERT INTO `sys_menu` VALUES (2065, '删除通道关联', 2012, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:channelDelete', '#', 'admin', '2025-04-18 11:29:48', 'admin', '2025-04-18 11:30:46', '');
-INSERT INTO `sys_menu` VALUES (2079, '查看', 2000, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:wvpMediaServer:view', '#', 'admin', '2025-04-18 11:58:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2079, '查看', 2000, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:server:query', '#', 'admin', '2025-04-18 11:58:39', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2089, '日志导出', 500, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'monitor:operlog:export', '#', 'admin', '2026-05-31 16:01:16', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2161, '电子地图', 0, 2, 'wvpgbMap', 'wvp/gbMap', NULL, 'wvpgbMap', 1, 0, 'C', '0', '0', 'wvp:gbMap:list', 'el-icon-map-location', 'admin', '2026-05-26 07:59:53', 'admin', '2026-06-20 22:57:35', '');
+INSERT INTO `sys_menu` VALUES (2161, '电子地图', 0, 2, 'wvpgbMap', 'wvp/gbMap', NULL, 'wvpgbMap', 1, 0, 'C', '0', '0', '', 'el-icon-map-location', 'admin', '2026-05-26 07:59:53', 'admin', '2026-06-20 22:57:35', '');
 INSERT INTO `sys_menu` VALUES (2162, '录像管理', 0, 5, 'record', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'el-icon-c-scale-to-original', 'admin', '2026-06-20 23:41:43', 'admin', '2026-06-22 10:52:31', '');
-INSERT INTO `sys_menu` VALUES (2163, '云台控制', 2003, 99, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:play:ptz', '#', 'admin', '2026-07-30 20:44:31', '', '2026-07-30 20:44:31', '');
+INSERT INTO `sys_menu` VALUES (2163, '云台控制', 2015, 109, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:play:ptz', '#', 'admin', '2026-07-30 20:44:31', '', '2026-07-30 20:44:31', '跨协议通用（原 8 条同名权限合并）');
 INSERT INTO `sys_menu` VALUES (2164, '基础配置查看', 2000, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:baseconfig:query', '#', 'admin', '2026-07-30 20:48:42', '', '2026-07-30 20:48:42', '');
-INSERT INTO `sys_menu` VALUES (2165, '基础配置编辑', 2000, 0, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:baseconfig:edit', '#', 'admin', '2026-07-30 20:49:11', '', '2026-07-30 20:49:11', '');
-INSERT INTO `sys_menu` VALUES (2166, '报警管理', 0, 3, 'gbmanger', NULL, NULL, '', 1, 0, 'M', '0', '0', NULL, 'el-icon-message-solid', 'admin', '2026-08-06 16:11:40', 'admin', '2026-09-06 15:33:51', '');
-INSERT INTO `sys_menu` VALUES (2169, '海康ISUP', 2015, 5, 'isup', 'wvp/isup/index', NULL, '', 1, 0, 'C', '0', '0', 'isup:lsupDevice:list', '#', 'admin', '2026-08-11 23:44:39', '', '2026-08-11 23:44:39', '');
-INSERT INTO `sys_menu` VALUES (2170, '协议管理', 1, 9, 'agreement', 'system/agreement/index', '', '', 1, 0, 'C', '0', '0', '', '', 'admin', '2026-09-14 10:00:07', 'admin', '2026-09-14 11:08:24', '协议管理菜单');
-INSERT INTO `sys_menu` VALUES (2173, '统一报警', 2166, 10, 'alarms', 'wvp/alarms/index', NULL, 'alarms', 1, 0, 'C', '0', '0', 'wvp:alarms:list', 'el-icon-bell', 'admin', '2026-11-23 10:00:00', 'admin', '2026-11-24 15:39:39', '');
-INSERT INTO `sys_menu` VALUES (2174, '报警查询', 2170, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:query', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2175, '报警处理', 2170, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:handle', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2176, '报警删除', 2170, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:remove', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2177, '报警清理', 2170, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:clean', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2178, '报警补录', 2170, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:add', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2165, '基础配置编辑', 2000, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:baseconfig:edit', '#', 'admin', '2026-07-30 20:49:11', '', '2026-07-30 20:49:11', '');
+INSERT INTO `sys_menu` VALUES (2166, '报警中心', 0, 3, 'alarm', NULL, NULL, '', 1, 0, 'M', '0', '0', NULL, 'el-icon-message-solid', 'admin', '2026-08-06 16:11:40', 'admin', '2026-12-13 09:35:00', '');
+INSERT INTO `sys_menu` VALUES (2169, '海康ISUP', 2015, 5, 'isup', 'wvp/isup/index', NULL, 'isup', 1, 0, 'C', '1', '0', 'isup:device:list', '#', 'admin', '2026-08-11 23:44:39', '', '2026-08-11 23:44:39', '');
+INSERT INTO `sys_menu` VALUES (2170, '协议管理', 1, 9, 'agreement', 'system/agreement/index', '', 'agreement', 1, 0, 'C', '0', '0', 'system:agreement:query', '', 'admin', '2026-09-14 10:00:07', 'admin', '2026-09-14 11:08:24', '协议管理菜单');
+INSERT INTO `sys_menu` VALUES (2173, '报警管理', 2166, 1, 'alarms', 'wvp/alarms/index', NULL, 'alarms', 1, 0, 'C', '0', '0', 'wvp:alarms:list', 'el-icon-bell', 'admin', '2026-11-23 10:00:00', 'admin', '2026-12-13 09:30:00', '');
+INSERT INTO `sys_menu` VALUES (2174, '报警查询', 2173, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:query', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2175, '报警处理', 2173, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:handle', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2176, '报警删除', 2173, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:remove', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2177, '报警清理', 2173, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:clean', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2225, '订阅目录', 2003, 10, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:subscribeCatalog', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2226, '订阅位置', 2003, 11, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:subscribeMobilePosition', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2227, '修改传输协议', 2015, 110, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:updateTransport', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '跨协议通用（原 2 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2228, '通道流标识', 2015, 111, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:channelStreamIdentification', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '跨协议通用（原 6 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2229, '录像查询', 2003, 14, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'gb:record:query', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '国标录像查询');
+INSERT INTO `sys_menu` VALUES (2230, '录像回放', 2003, 15, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'gb:playback:start', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '国标录像回放');
+INSERT INTO `sys_menu` VALUES (2231, '录像下载', 2003, 16, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'gb:record:download', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '国标录像下载');
+INSERT INTO `sys_menu` VALUES (2232, '配置下发', 2015, 112, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:config:cdownloadApi', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '跨协议通用（原 2 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2235, '连通检测', 2000, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:server:check', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2236, '获取媒体配置', 2015, 100, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:server:configInfo', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '跨协议通用（原 3 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2237, '删除节点', 2000, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:server:delete', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2238, 'SIP配置查询', 2000, 7, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:sip:config:query', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2239, 'SIP服务查询', 2000, 8, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:sip:server:query', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2240, 'SIP服务控制', 2000, 9, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:sip:server:control', '#', 'admin', '2026-12-09 19:45:00', '', NULL, 'SIP 服务启停');
+INSERT INTO `sys_menu` VALUES (2241, '协议修改', 2170, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:agreement:edit', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2242, '报警筛选', 2173, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:filter', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2245, '秘钥查询', 100, 8, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:apikey:query', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2246, '秘钥新增', 100, 9, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:apikey:create', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2247, '秘钥修改', 100, 10, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:apikey:edit', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2248, '秘钥删除', 100, 11, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:apikey:remove', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2249, '工作台查询', 1, 10, '', NULL, NULL, '', 1, 0, 'F', '1', '0', 'system:work:list', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '暂无前端页面');
+INSERT INTO `sys_menu` VALUES (2250, '工作台修改', 1, 11, '', NULL, NULL, '', 1, 0, 'F', '1', '0', 'system:work:edit', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '暂无前端页面');
+INSERT INTO `sys_menu` VALUES (2251, '设备新增', 2169, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:device:add', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2252, '设备修改', 2169, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:device:edit', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2253, '设备删除', 2169, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:device:remove', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2254, '设备查询', 2169, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:device:query', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2255, '通道列表', 2169, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:channel:list', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2256, '云台控制', 2169, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:device:ptz', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2257, '实时预览', 2169, 7, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:device:play', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2258, '录像回放', 2169, 8, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:device:playback', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2259, '录像查询', 2169, 9, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:device:record', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2260, '抓图', 2169, 10, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:device:capture', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2261, '下载', 2169, 11, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'isup:device:download', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2262, '查询设备列表', 2015, 116, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:device:list', '#', 'admin', '2026-12-09 20:30:00', '', NULL, '跨协议通用（原 6 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2277, '新增设备', 2015, 113, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:device:add', '#', 'admin', '2026-12-10 10:20:00', '', NULL, '跨协议通用（原 3 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2287, '部门树', 2004, 13, '', '', '', '', 1, 0, 'F', '0', '0', 'system:user:list', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'deptTreeSelect 设备归属部门');
+INSERT INTO `sys_menu` VALUES (2301, '查询流媒体节点', 2015, 115, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:server:list', '#', 'admin', '2026-12-10 10:20:00', '', NULL, '跨协议通用（原 3 条同名权限合并）');
+INSERT INTO `sys_menu` VALUES (2340, '新增节点', 2000, 10, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:server:add', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'saveWvpMediaServer 新增流媒体节点（后端 hasAnyPermi）');
+INSERT INTO `sys_menu` VALUES (2341, '修改节点', 2000, 11, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:server:edit', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'saveWvpMediaServer 修改流媒体节点');
+INSERT INTO `sys_menu` VALUES (2342, '保存地图配置', 2000, 12, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:edit', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'saveMapConfig PUT /system/config/mapConfig');
 
 -- ----------------------------
 -- Table structure for sys_notice
@@ -1024,7 +1045,6 @@ CREATE TABLE `sys_role_menu`  (
 -- ----------------------------
 INSERT INTO `sys_role_menu` VALUES (2, 1);
 INSERT INTO `sys_role_menu` VALUES (2, 2);
-INSERT INTO `sys_role_menu` VALUES (2, 3);
 INSERT INTO `sys_role_menu` VALUES (2, 100);
 INSERT INTO `sys_role_menu` VALUES (2, 101);
 INSERT INTO `sys_role_menu` VALUES (2, 102);
@@ -1033,16 +1053,11 @@ INSERT INTO `sys_role_menu` VALUES (2, 104);
 INSERT INTO `sys_role_menu` VALUES (2, 105);
 INSERT INTO `sys_role_menu` VALUES (2, 106);
 INSERT INTO `sys_role_menu` VALUES (2, 107);
-INSERT INTO `sys_role_menu` VALUES (2, 108);
 INSERT INTO `sys_role_menu` VALUES (2, 109);
 INSERT INTO `sys_role_menu` VALUES (2, 110);
-INSERT INTO `sys_role_menu` VALUES (2, 111);
 INSERT INTO `sys_role_menu` VALUES (2, 112);
 INSERT INTO `sys_role_menu` VALUES (2, 113);
 INSERT INTO `sys_role_menu` VALUES (2, 114);
-INSERT INTO `sys_role_menu` VALUES (2, 115);
-INSERT INTO `sys_role_menu` VALUES (2, 116);
-INSERT INTO `sys_role_menu` VALUES (2, 117);
 INSERT INTO `sys_role_menu` VALUES (2, 500);
 INSERT INTO `sys_role_menu` VALUES (2, 501);
 INSERT INTO `sys_role_menu` VALUES (2, 1000);
@@ -1084,15 +1099,10 @@ INSERT INTO `sys_role_menu` VALUES (2, 1035);
 INSERT INTO `sys_role_menu` VALUES (2, 1036);
 INSERT INTO `sys_role_menu` VALUES (2, 1037);
 INSERT INTO `sys_role_menu` VALUES (2, 1038);
-INSERT INTO `sys_role_menu` VALUES (2, 1039);
 INSERT INTO `sys_role_menu` VALUES (2, 1040);
-INSERT INTO `sys_role_menu` VALUES (2, 1041);
-INSERT INTO `sys_role_menu` VALUES (2, 1042);
 INSERT INTO `sys_role_menu` VALUES (2, 1043);
 INSERT INTO `sys_role_menu` VALUES (2, 1044);
 INSERT INTO `sys_role_menu` VALUES (2, 1045);
-INSERT INTO `sys_role_menu` VALUES (2, 1046);
-INSERT INTO `sys_role_menu` VALUES (2, 1047);
 INSERT INTO `sys_role_menu` VALUES (2, 1048);
 INSERT INTO `sys_role_menu` VALUES (2, 1049);
 INSERT INTO `sys_role_menu` VALUES (2, 1050);
@@ -1100,12 +1110,6 @@ INSERT INTO `sys_role_menu` VALUES (2, 1051);
 INSERT INTO `sys_role_menu` VALUES (2, 1052);
 INSERT INTO `sys_role_menu` VALUES (2, 1053);
 INSERT INTO `sys_role_menu` VALUES (2, 1054);
-INSERT INTO `sys_role_menu` VALUES (2, 1055);
-INSERT INTO `sys_role_menu` VALUES (2, 1056);
-INSERT INTO `sys_role_menu` VALUES (2, 1057);
-INSERT INTO `sys_role_menu` VALUES (2, 1058);
-INSERT INTO `sys_role_menu` VALUES (2, 1059);
-INSERT INTO `sys_role_menu` VALUES (2, 1060);
 INSERT INTO `sys_role_menu` VALUES (3, 1);
 INSERT INTO `sys_role_menu` VALUES (3, 2);
 INSERT INTO `sys_role_menu` VALUES (3, 100);
@@ -1162,14 +1166,10 @@ INSERT INTO `sys_role_menu` VALUES (3, 1035);
 INSERT INTO `sys_role_menu` VALUES (3, 1036);
 INSERT INTO `sys_role_menu` VALUES (3, 1037);
 INSERT INTO `sys_role_menu` VALUES (3, 1038);
-INSERT INTO `sys_role_menu` VALUES (3, 1039);
 INSERT INTO `sys_role_menu` VALUES (3, 1040);
-INSERT INTO `sys_role_menu` VALUES (3, 1042);
 INSERT INTO `sys_role_menu` VALUES (3, 1043);
 INSERT INTO `sys_role_menu` VALUES (3, 1044);
 INSERT INTO `sys_role_menu` VALUES (3, 1045);
-INSERT INTO `sys_role_menu` VALUES (3, 1046);
-INSERT INTO `sys_role_menu` VALUES (3, 1047);
 INSERT INTO `sys_role_menu` VALUES (3, 1048);
 INSERT INTO `sys_role_menu` VALUES (3, 1049);
 INSERT INTO `sys_role_menu` VALUES (3, 1050);
@@ -1191,34 +1191,20 @@ INSERT INTO `sys_role_menu` VALUES (3, 2016);
 INSERT INTO `sys_role_menu` VALUES (3, 2017);
 INSERT INTO `sys_role_menu` VALUES (3, 2018);
 INSERT INTO `sys_role_menu` VALUES (3, 2022);
-INSERT INTO `sys_role_menu` VALUES (3, 2028);
 INSERT INTO `sys_role_menu` VALUES (3, 2030);
 INSERT INTO `sys_role_menu` VALUES (3, 2031);
 INSERT INTO `sys_role_menu` VALUES (3, 2032);
 INSERT INTO `sys_role_menu` VALUES (3, 2033);
 INSERT INTO `sys_role_menu` VALUES (3, 2035);
 INSERT INTO `sys_role_menu` VALUES (3, 2036);
-INSERT INTO `sys_role_menu` VALUES (3, 2037);
-INSERT INTO `sys_role_menu` VALUES (3, 2038);
-INSERT INTO `sys_role_menu` VALUES (3, 2039);
 INSERT INTO `sys_role_menu` VALUES (3, 2040);
-INSERT INTO `sys_role_menu` VALUES (3, 2041);
-INSERT INTO `sys_role_menu` VALUES (3, 2042);
-INSERT INTO `sys_role_menu` VALUES (3, 2043);
-INSERT INTO `sys_role_menu` VALUES (3, 2044);
-INSERT INTO `sys_role_menu` VALUES (3, 2045);
 INSERT INTO `sys_role_menu` VALUES (3, 2046);
 INSERT INTO `sys_role_menu` VALUES (3, 2047);
 INSERT INTO `sys_role_menu` VALUES (3, 2048);
-INSERT INTO `sys_role_menu` VALUES (3, 2049);
-INSERT INTO `sys_role_menu` VALUES (3, 2051);
-INSERT INTO `sys_role_menu` VALUES (3, 2052);
 INSERT INTO `sys_role_menu` VALUES (3, 2053);
-INSERT INTO `sys_role_menu` VALUES (3, 2054);
 INSERT INTO `sys_role_menu` VALUES (3, 2055);
 INSERT INTO `sys_role_menu` VALUES (3, 2057);
 INSERT INTO `sys_role_menu` VALUES (3, 2058);
-INSERT INTO `sys_role_menu` VALUES (3, 2059);
 INSERT INTO `sys_role_menu` VALUES (3, 2060);
 INSERT INTO `sys_role_menu` VALUES (3, 2061);
 INSERT INTO `sys_role_menu` VALUES (3, 2062);
@@ -1232,38 +1218,43 @@ INSERT INTO `sys_role_menu` VALUES (3, 2162);
 INSERT INTO `sys_role_menu` VALUES (3, 2163);
 INSERT INTO `sys_role_menu` VALUES (3, 2164);
 INSERT INTO `sys_role_menu` VALUES (3, 2165);
+INSERT INTO `sys_role_menu` VALUES (3, 2166);
+INSERT INTO `sys_role_menu` VALUES (3, 2170);
+INSERT INTO `sys_role_menu` VALUES (3, 2173);
+INSERT INTO `sys_role_menu` VALUES (3, 2262);
 INSERT INTO `sys_role_menu` VALUES (4, 1);
 INSERT INTO `sys_role_menu` VALUES (4, 2);
 INSERT INTO `sys_role_menu` VALUES (4, 100);
 INSERT INTO `sys_role_menu` VALUES (4, 101);
+INSERT INTO `sys_role_menu` VALUES (4, 102);
 INSERT INTO `sys_role_menu` VALUES (4, 103);
 INSERT INTO `sys_role_menu` VALUES (4, 104);
 INSERT INTO `sys_role_menu` VALUES (4, 105);
 INSERT INTO `sys_role_menu` VALUES (4, 106);
 INSERT INTO `sys_role_menu` VALUES (4, 107);
 INSERT INTO `sys_role_menu` VALUES (4, 109);
+INSERT INTO `sys_role_menu` VALUES (4, 110);
 INSERT INTO `sys_role_menu` VALUES (4, 112);
 INSERT INTO `sys_role_menu` VALUES (4, 113);
 INSERT INTO `sys_role_menu` VALUES (4, 114);
 INSERT INTO `sys_role_menu` VALUES (4, 500);
 INSERT INTO `sys_role_menu` VALUES (4, 501);
 INSERT INTO `sys_role_menu` VALUES (4, 1000);
+INSERT INTO `sys_role_menu` VALUES (4, 1004);
 INSERT INTO `sys_role_menu` VALUES (4, 1007);
+INSERT INTO `sys_role_menu` VALUES (4, 1011);
+INSERT INTO `sys_role_menu` VALUES (4, 1012);
 INSERT INTO `sys_role_menu` VALUES (4, 1016);
 INSERT INTO `sys_role_menu` VALUES (4, 1020);
+INSERT INTO `sys_role_menu` VALUES (4, 1024);
 INSERT INTO `sys_role_menu` VALUES (4, 1025);
+INSERT INTO `sys_role_menu` VALUES (4, 1029);
 INSERT INTO `sys_role_menu` VALUES (4, 1030);
+INSERT INTO `sys_role_menu` VALUES (4, 1034);
 INSERT INTO `sys_role_menu` VALUES (4, 1035);
-INSERT INTO `sys_role_menu` VALUES (4, 1036);
-INSERT INTO `sys_role_menu` VALUES (4, 1037);
-INSERT INTO `sys_role_menu` VALUES (4, 1038);
-INSERT INTO `sys_role_menu` VALUES (4, 1039);
-INSERT INTO `sys_role_menu` VALUES (4, 1040);
-INSERT INTO `sys_role_menu` VALUES (4, 1042);
-INSERT INTO `sys_role_menu` VALUES (4, 1043);
 INSERT INTO `sys_role_menu` VALUES (4, 1044);
-INSERT INTO `sys_role_menu` VALUES (4, 1045);
-INSERT INTO `sys_role_menu` VALUES (4, 1046);
+INSERT INTO `sys_role_menu` VALUES (4, 1049);
+INSERT INTO `sys_role_menu` VALUES (4, 1054);
 INSERT INTO `sys_role_menu` VALUES (4, 2000);
 INSERT INTO `sys_role_menu` VALUES (4, 2003);
 INSERT INTO `sys_role_menu` VALUES (4, 2004);
@@ -1274,44 +1265,48 @@ INSERT INTO `sys_role_menu` VALUES (4, 2012);
 INSERT INTO `sys_role_menu` VALUES (4, 2013);
 INSERT INTO `sys_role_menu` VALUES (4, 2014);
 INSERT INTO `sys_role_menu` VALUES (4, 2015);
-INSERT INTO `sys_role_menu` VALUES (4, 2016);
 INSERT INTO `sys_role_menu` VALUES (4, 2017);
 INSERT INTO `sys_role_menu` VALUES (4, 2018);
-INSERT INTO `sys_role_menu` VALUES (4, 2022);
-INSERT INTO `sys_role_menu` VALUES (4, 2028);
 INSERT INTO `sys_role_menu` VALUES (4, 2030);
 INSERT INTO `sys_role_menu` VALUES (4, 2031);
 INSERT INTO `sys_role_menu` VALUES (4, 2032);
-INSERT INTO `sys_role_menu` VALUES (4, 2033);
 INSERT INTO `sys_role_menu` VALUES (4, 2035);
-INSERT INTO `sys_role_menu` VALUES (4, 2037);
-INSERT INTO `sys_role_menu` VALUES (4, 2038);
-INSERT INTO `sys_role_menu` VALUES (4, 2039);
+INSERT INTO `sys_role_menu` VALUES (4, 2036);
 INSERT INTO `sys_role_menu` VALUES (4, 2040);
-INSERT INTO `sys_role_menu` VALUES (4, 2041);
-INSERT INTO `sys_role_menu` VALUES (4, 2042);
-INSERT INTO `sys_role_menu` VALUES (4, 2043);
-INSERT INTO `sys_role_menu` VALUES (4, 2044);
-INSERT INTO `sys_role_menu` VALUES (4, 2045);
-INSERT INTO `sys_role_menu` VALUES (4, 2046);
-INSERT INTO `sys_role_menu` VALUES (4, 2047);
-INSERT INTO `sys_role_menu` VALUES (4, 2049);
-INSERT INTO `sys_role_menu` VALUES (4, 2051);
-INSERT INTO `sys_role_menu` VALUES (4, 2052);
-INSERT INTO `sys_role_menu` VALUES (4, 2053);
-INSERT INTO `sys_role_menu` VALUES (4, 2054);
 INSERT INTO `sys_role_menu` VALUES (4, 2055);
-INSERT INTO `sys_role_menu` VALUES (4, 2057);
-INSERT INTO `sys_role_menu` VALUES (4, 2059);
-INSERT INTO `sys_role_menu` VALUES (4, 2064);
-INSERT INTO `sys_role_menu` VALUES (4, 2065);
+INSERT INTO `sys_role_menu` VALUES (4, 2063);
 INSERT INTO `sys_role_menu` VALUES (4, 2079);
 INSERT INTO `sys_role_menu` VALUES (4, 2089);
 INSERT INTO `sys_role_menu` VALUES (4, 2161);
 INSERT INTO `sys_role_menu` VALUES (4, 2162);
 INSERT INTO `sys_role_menu` VALUES (4, 2163);
 INSERT INTO `sys_role_menu` VALUES (4, 2164);
+INSERT INTO `sys_role_menu` VALUES (4, 2166);
 INSERT INTO `sys_role_menu` VALUES (4, 2169);
+INSERT INTO `sys_role_menu` VALUES (4, 2170);
+INSERT INTO `sys_role_menu` VALUES (4, 2173);
+INSERT INTO `sys_role_menu` VALUES (4, 2174);
+INSERT INTO `sys_role_menu` VALUES (4, 2228);
+INSERT INTO `sys_role_menu` VALUES (4, 2229);
+INSERT INTO `sys_role_menu` VALUES (4, 2230);
+INSERT INTO `sys_role_menu` VALUES (4, 2231);
+INSERT INTO `sys_role_menu` VALUES (4, 2235);
+INSERT INTO `sys_role_menu` VALUES (4, 2236);
+INSERT INTO `sys_role_menu` VALUES (4, 2238);
+INSERT INTO `sys_role_menu` VALUES (4, 2239);
+INSERT INTO `sys_role_menu` VALUES (4, 2245);
+INSERT INTO `sys_role_menu` VALUES (4, 2249);
+INSERT INTO `sys_role_menu` VALUES (4, 2254);
+INSERT INTO `sys_role_menu` VALUES (4, 2255);
+INSERT INTO `sys_role_menu` VALUES (4, 2256);
+INSERT INTO `sys_role_menu` VALUES (4, 2257);
+INSERT INTO `sys_role_menu` VALUES (4, 2258);
+INSERT INTO `sys_role_menu` VALUES (4, 2259);
+INSERT INTO `sys_role_menu` VALUES (4, 2260);
+INSERT INTO `sys_role_menu` VALUES (4, 2261);
+INSERT INTO `sys_role_menu` VALUES (4, 2262);
+INSERT INTO `sys_role_menu` VALUES (4, 2287);
+INSERT INTO `sys_role_menu` VALUES (4, 2301);
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -1598,9 +1593,11 @@ CREATE TABLE `wvp_device`  (
   `update_by` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '更新者',
   `remark` varchar(500) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL COMMENT '备注',
   `channel_type_filter` varchar(500) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL COMMENT '通道类型过滤(逗号分隔)',
+  `platform_id` bigint(20) NULL DEFAULT NULL COMMENT '第三方平台ID（预留列，开源未启用）',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id`) USING BTREE,
-  UNIQUE INDEX `uk_device_device`(`device_id`) USING BTREE
+  UNIQUE INDEX `uk_device_device`(`device_id`) USING BTREE,
+  INDEX `idx_device_platform`(`platform_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = DYNAMIC;
 
 
@@ -1721,7 +1718,8 @@ CREATE TABLE `wvp_device_channel`  (
   `update_by` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '更新者',
   `remark` varchar(500) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE INDEX `id`(`id`) USING BTREE
+  UNIQUE INDEX `id`(`id`) USING BTREE,
+  UNIQUE INDEX `uk_dc_type_dev_channel`(`data_type`, `data_device_id`, `device_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = DYNAMIC;
 
 
@@ -1756,15 +1754,18 @@ CREATE TABLE `wvp_device_mobile_position`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `wvp_favorites`;
 CREATE TABLE `wvp_favorites`  (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT 'id',
-  `favorites_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '收藏夹名称',
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id` bigint(20) NOT NULL COMMENT '用户id',
+  `parent_id` bigint(20) NOT NULL DEFAULT 0 COMMENT '父收藏夹id，0为顶级目录',
+  `favorites_name` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '收藏夹名称',
   `create_by` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '国标通道收藏表' ROW_FORMAT = DYNAMIC;
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_user_parent_name`(`user_id`, `parent_id`, `favorites_name`) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户收藏夹表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of wvp_favorites
@@ -1775,18 +1776,21 @@ CREATE TABLE `wvp_favorites`  (
 -- ----------------------------
 DROP TABLE IF EXISTS `wvp_favorites_channel`;
 CREATE TABLE `wvp_favorites_channel`  (
-  `channel_id` bigint(20) NOT NULL COMMENT '国标通道id',
-  `favorites_id` bigint(20) NULL DEFAULT NULL COMMENT '收藏夹id',
-  `gb_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '通道名称',
-  `gb_parentId` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备id',
-  `gb_deviceId` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '通道id',
+  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id` bigint(20) NOT NULL COMMENT '收藏用户id',
+  `favorites_id` bigint(20) NOT NULL COMMENT '所属收藏夹id，0表示收藏在根目录',
+  `channel_id` bigint(20) NOT NULL COMMENT '通道id，对应wvp_device_channel.id',
+  `device_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '设备编号，对应wvp_device_channel.parent_id',
+  `channel_device_id` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '通道编号，对应wvp_device_channel.device_id',
+  `channel_name` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '通道名称快照',
   `create_by` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '创建者',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   `update_by` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '备注',
-  PRIMARY KEY (`channel_id`) USING BTREE
-) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '收藏夹国标通道表' ROW_FORMAT = DYNAMIC;
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE INDEX `uk_user_favorites_channel`(`user_id`, `favorites_id`, `channel_id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '收藏夹通道表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of wvp_favorites_channel
@@ -2023,7 +2027,12 @@ CREATE TABLE `wvp_record_plan`  (
   `update_time` varchar(50) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of wvp_record_plan
+-- ----------------------------
+INSERT INTO `wvp_record_plan` VALUES (1, 0, '测试', '2026-09-08 23:29:40', '2026-09-09 21:40:32');
 
 -- ----------------------------
 -- Table structure for wvp_record_plan_item
@@ -2040,6 +2049,10 @@ CREATE TABLE `wvp_record_plan_item`  (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `id`(`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_bin ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of wvp_record_plan_item
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for wvp_resources_tree
@@ -2195,3 +2208,4 @@ CREATE TABLE `wvp_user_api_key`  (
 INSERT INTO `wvp_user_api_key` VALUES (1, 2, 'ak_hOPw-NgBYpFijEzQFWUd6y4n', 'AobdttzX1MiYBNA9sRjvjozh5a8kr7CyttCiF0qSZrI02zjN7f85bZmcquPhgK18', 'test', NULL, 1, 'admin', '2026-07-19 17:30:40', 'admin', '2026-07-19 17:30:40', '');
 
 SET FOREIGN_KEY_CHECKS = 1;
+

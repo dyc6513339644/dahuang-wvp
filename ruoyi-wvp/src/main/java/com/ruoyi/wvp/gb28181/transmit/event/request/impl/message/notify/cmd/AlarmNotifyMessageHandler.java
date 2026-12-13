@@ -2,6 +2,7 @@ package com.ruoyi.wvp.gb28181.transmit.event.request.impl.message.notify.cmd;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
+import com.ruoyi.alarms.config.AlarmProperties;
 import com.ruoyi.wvp.conf.SipConfig;
 import com.ruoyi.wvp.conf.UserSetting;
 import com.ruoyi.wvp.gb28181.bean.*;
@@ -14,6 +15,7 @@ import com.ruoyi.wvp.gb28181.transmit.event.request.impl.message.notify.NotifyMe
 import com.ruoyi.wvp.gb28181.utils.NumericUtil;
 import com.ruoyi.wvp.gb28181.utils.XmlUtil;
 import com.ruoyi.wvp.storager.IRedisCatchStorage;
+import com.ruoyi.wvp.utils.AlarmRawLogUtils;
 import com.ruoyi.wvp.utils.DateUtil;
 import gov.nist.javax.sip.message.SIPRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -65,6 +67,10 @@ public class AlarmNotifyMessageHandler extends SIPRequestProcessorParent impleme
     @Autowired
     private IDeviceChannelService deviceChannelService;
 
+    /** 报警模块配置：控制是否打印原始报文与解析结果 */
+    @Autowired
+    private AlarmProperties alarmProperties;
+
     private final ConcurrentLinkedQueue<SipMsgInfo> taskQueue = new ConcurrentLinkedQueue<>();
 
     @Override
@@ -111,7 +117,13 @@ public class AlarmNotifyMessageHandler extends SIPRequestProcessorParent impleme
             try {
                 Device device = sipMsgInfo.getDevice();
                 Element deviceIdElement = sipMsgInfo.getRootElement().element("DeviceID");
+                if (deviceIdElement == null) {
+                    log.warn("[国标报警] 报文缺少 DeviceID，本条丢弃 deviceId={}", device.getDeviceId());
+                    continue;
+                }
                 String channelId = deviceIdElement.getText();
+                // 排查报警问题时先落原始报文：设备到底发了什么，一眼能看到
+                logRawPayload(device, sipMsgInfo.getEvt(), "Message");
 
                 DeviceAlarm deviceAlarm = new DeviceAlarm();
                 deviceAlarm.setCreateTime(DateUtil.getNow());
@@ -121,6 +133,7 @@ public class AlarmNotifyMessageHandler extends SIPRequestProcessorParent impleme
                 deviceAlarm.setAlarmMethod(getText(sipMsgInfo.getRootElement(), "AlarmMethod"));
                 String alarmTime = getText(sipMsgInfo.getRootElement(), "AlarmTime");
                 if (alarmTime == null) {
+                    log.warn("[国标报警] 报文缺少 AlarmTime，本条丢弃 deviceId={}, channelId={}", device.getDeviceId(), channelId);
                     continue;
                 }
                 deviceAlarm.setAlarmTime(DateUtil.ISO8601Toyyyy_MM_dd_HH_mm_ss(alarmTime));
@@ -165,29 +178,37 @@ public class AlarmNotifyMessageHandler extends SIPRequestProcessorParent impleme
                         deviceChannelService.updateChannelGPS(device, deviceChannel, mobilePosition);
                     }
                 }
-                if (!ObjectUtils.isEmpty(deviceAlarm.getDeviceId())) {
-                    if (deviceAlarm.getAlarmMethod().contains(DeviceAlarmMethod.Video.getVal() + "")) {
-                        deviceAlarm.setAlarmType(getText(sipMsgInfo.getRootElement().element("Info"), "AlarmType"));
+                // AlarmType 在 Info 节点里。原实现只在 AlarmMethod 含 "5"（视频报警）时解析，
+                // 导致 AlarmMethod=7/2 的设备即使上报了 AlarmType 也会丢成 null，前端「报警类型」一片空白
+                Element infoElement = sipMsgInfo.getRootElement().element("Info");
+                if (infoElement != null) {
+                    String alarmTypeText = getText(infoElement, "AlarmType");
+                    if (!ObjectUtils.isEmpty(alarmTypeText)) {
+                        deviceAlarm.setAlarmType(alarmTypeText);
                     }
                 }
                 if (log.isDebugEnabled()) {
                     log.debug("[收到报警通知]设备：{}， 内容：{}", device.getDeviceId(), JSON.toJSONString(deviceAlarm));
                 }
+                // 解析结果单独打一条 info：和设备原始报文放在一起，能直接看出是哪个字段解析歪了
+                logParsedAlarm(device, deviceAlarm, "Message");
                 // 作者自用判断，其他小伙伴需要此消息可以自行修改，但是不要提在pr里
-                if (DeviceAlarmMethod.Other.getVal() == Integer.parseInt(deviceAlarm.getAlarmMethod())) {
-                    // 发送给平台的报警信息。 发送redis通知
+                // AlarmMethod 缺失或非数字时不能让它抛出异常把整条报警吞掉，取不到就按普通报警继续入库
+                int alarmMethodCode = parseAlarmMethod(deviceAlarm.getAlarmMethod(), device);
+                if (DeviceAlarmMethod.Other.getVal() == alarmMethodCode) {
+                    // 其他报警(7)：仍然推一份 Redis 通知给平台通道，但不再 continue 跳过入库。
+                    // 原实现在这里 continue，导致 AlarmMethod=7 的报警只发通知、永远进不了 wvp_alarms；
+                    // 而现场大量设备（含国标模拟器）正是用 7 上报真实报警
                     log.info("[发送给平台的报警信息]内容：{}", JSONObject.toJSONString(deviceAlarm));
                     AlarmChannelMessage alarmChannelMessage = new AlarmChannelMessage();
-                    if (deviceAlarm.getAlarmMethod() != null) {
-                        alarmChannelMessage.setAlarmSn(Integer.parseInt(deviceAlarm.getAlarmMethod()));
-                    }
+                    alarmChannelMessage.setAlarmSn(alarmMethodCode);
                     alarmChannelMessage.setAlarmDescription(deviceAlarm.getAlarmDescription());
-                    if (deviceAlarm.getAlarmType() != null) {
-                        alarmChannelMessage.setAlarmType(Integer.parseInt(deviceAlarm.getAlarmType()));
+                    Integer alarmTypeCode = parseIntegerQuietly(deviceAlarm.getAlarmType());
+                    if (alarmTypeCode != null) {
+                        alarmChannelMessage.setAlarmType(alarmTypeCode);
                     }
                     alarmChannelMessage.setGbId(channelId);
                     redisCatchStorage.sendAlarmMsg(alarmChannelMessage);
-                    continue;
                 }
 
                 log.debug("存储报警信息、报警分类");
@@ -195,6 +216,10 @@ public class AlarmNotifyMessageHandler extends SIPRequestProcessorParent impleme
                 // 入库不依赖设备在线状态，在线判断仅用于 SSE 实时推送
                 if (sipConfig.isAlarm()) {
                     gbAlarmIngestBridge.ingest(deviceAlarm);
+                } else {
+                    // 开关关闭时不再静默丢弃，否则现场只能看到「报警报文正常、库里有没记录」，无从下手
+                    log.warn("[国标报警] 未入库：sip.alarm 开关关闭（前端「国标配置」里的『是否接收报警信息』），"
+                            + "deviceId={}, channelId={}", device.getDeviceId(), deviceAlarm.getChannelId());
                 }
 
                 if (redisCatchStorage.deviceIsOnline(sipMsgInfo.getDevice().getDeviceId())) {
@@ -204,6 +229,69 @@ public class AlarmNotifyMessageHandler extends SIPRequestProcessorParent impleme
                 log.error("未处理的异常 ", e);
                 log.warn("[收到报警通知] 发现未处理的异常, {}\r\n{}", e.getMessage(), evt.getRequest());
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ 报警报文日志
+
+    /**
+     * 打印设备上报的原始报警报文。
+     * <p>
+     * 受 {@code alarm.log-raw-enabled} 控制，超长报文按 {@code alarm.log-raw-max-length} 截断；
+     * 解码时按设备 charset，乱码自动回退 GBK UTF-8 之间的另一种。
+     */
+    private void logRawPayload(Device device, RequestEvent evt, String source) {
+        if (!alarmProperties.isLogRawEnabled()) {
+            return;
+        }
+        String deviceId = device == null ? null : device.getDeviceId();
+        String charset = device == null ? null : device.getCharset();
+        String raw = AlarmRawLogUtils.sipBody(evt, charset, alarmProperties.getLogRawMaxLength());
+        if (raw.isEmpty()) {
+            log.info("[国标报警][原始报文-{}] 未取到消息体 deviceId={}", source, deviceId);
+            return;
+        }
+        log.info("[国标报警][原始报文-{}] deviceId={}, charset={}, 长度={}\n{}",
+                source, deviceId, charset, raw.length(), raw);
+    }
+
+    /** 打印解析出的报警字段，与上一条原始报文逐项对照即可定位是哪个字段解析歪了 */
+    private void logParsedAlarm(Device device, DeviceAlarm alarm, String source) {
+        if (!alarmProperties.isLogRawEnabled()) {
+            return;
+        }
+        log.info("[国标报警][解析结果-{}] deviceId={}, channelId={}, priority={}, method={}, alarmType={}, "
+                        + "alarmTime={}, lon={}, lat={}, desc={}",
+                source, device == null ? null : device.getDeviceId(), alarm.getChannelId(),
+                alarm.getAlarmPriority(), alarm.getAlarmMethod(), alarm.getAlarmType(),
+                alarm.getAlarmTime(), alarm.getLongitude(), alarm.getLatitude(), alarm.getAlarmDescription());
+    }
+
+    /**
+     * AlarmMethod 转数字。
+     * <p>
+     * 缺失或非数字时返回 -1：原实现直接 Integer.parseInt，会让整条报警在入库前抛异常被吞掉，
+     * 报警「事件有问题」时经常就是这里丢的。
+     */
+    private int parseAlarmMethod(String alarmMethod, Device device) {
+        Integer code = parseIntegerQuietly(alarmMethod);
+        if (code == null) {
+            log.warn("[国标报警] AlarmMethod 缺失或非法（{}），按普通报警继续入库 deviceId={}",
+                    alarmMethod, device == null ? null : device.getDeviceId());
+            return -1;
+        }
+        return code;
+    }
+
+    /** 宽松转数字，转不了返回 null */
+    private Integer parseIntegerQuietly(String value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(value.trim());
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 

@@ -22,4 +22,34 @@
         </foreach>
     </insert>
 
+    <!-- 报警联动抓图回填定位：取最近一条还没有图片的记录。
+         用 MAX(id) 而非 ORDER BY ... LIMIT 1，MySQL / PostgreSQL / 达梦 / SQLite 行为一致。 -->
+    <select id="selectLatestUnimagedId" resultType="java.lang.Long">
+        SELECT MAX(id)
+        FROM wvp_alarms
+        WHERE protocol_type = #{protocolType}
+          AND device_id = #{deviceId}
+        <if test="channelId != null">
+            AND channel_id = #{channelId}
+        </if>
+        <if test="alarmTime != null">
+            AND alarm_time = #{alarmTime}
+        </if>
+          AND (image_url IS NULL OR image_url = '')
+    </select>
+
+    <update id="updateImageUrl">
+        UPDATE wvp_alarms
+        SET image_url = #{imageUrl}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 按入库时预生成的地址定位：抓图成功改写成实际地址，失败清空（imageUrl 传 null）。
+         jdbcType 必须显式给 VARCHAR，否则 MySQL 之外的库对 null 参数会推断失败 -->
+    <update id="updateImageUrlByUrl">
+        UPDATE wvp_alarms
+        SET image_url = #{imageUrl,jdbcType=VARCHAR}
+        WHERE image_url = #{expectedUrl,jdbcType=VARCHAR}
+    </update>
+
 </mapper>

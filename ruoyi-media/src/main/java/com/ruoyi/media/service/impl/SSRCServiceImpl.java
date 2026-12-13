@@ -1,6 +1,7 @@
 package com.ruoyi.media.service.impl;
 
 import com.ruoyi.media.service.ISSRCService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
@@ -12,6 +13,7 @@ import java.util.Set;
 /**
  * SSRC 分配服务实现。基于 Redis Set 管理各媒体节点的 SSRC 池：初始化、分配、释放、重置。
  */
+@Slf4j
 @Component
 public class SSRCServiceImpl implements ISSRCService {
 
@@ -82,6 +84,12 @@ public class SSRCServiceImpl implements ISSRCService {
     @Override
     public void releaseSsrc(String mediaServerId, String ssrc, String serverId) {
         if (ssrc == null) {
+            return;
+        }
+        // 池成员为 9 位（前缀 5 位 + 序号 4 位），对应 ssrc 为 10 位且首位 0(预览)/1(回放)；
+        // 其它格式来自自管 ssrc 的协议（如 ISUP），混入池会让 GB 点播取到非法 ssrc 导致设备拒绝推流
+        if (ssrc.length() != 10 || (ssrc.charAt(0) != '0' && ssrc.charAt(0) != '1')) {
+            log.warn("[releaseSsrc] 非法 ssrc 格式，忽略归还: {}", ssrc);
             return;
         }
         String sn = ssrc.substring(1);
