@@ -249,6 +249,7 @@
                 <choose>
                     <when test='device.params.dbType == "mysql"'>find_in_set(#{device.deptId}, ancestors)</when>
                     <when test='device.params.dbType == "postgresql"'>CAST(#{device.deptId} AS varchar) = ANY(string_to_array(ancestors, ','))</when>
+                    <when test='device.params.dbType == "kingbasees"'>CAST(#{device.deptId} AS varchar) = ANY(string_to_array(ancestors, ','))</when>
                     <otherwise>INSTR(',' || ancestors || ',', ',' || #{device.deptId} || ',') &gt; 0</otherwise>
                 </choose>
                 ))</if>
@@ -318,6 +319,7 @@
                 <choose>
                     <when test='device.params.dbType == "mysql"'>find_in_set(#{device.deptId}, ancestors)</when>
                     <when test='device.params.dbType == "postgresql"'>CAST(#{device.deptId} AS varchar) = ANY(string_to_array(ancestors, ','))</when>
+                    <when test='device.params.dbType == "kingbasees"'>CAST(#{device.deptId} AS varchar) = ANY(string_to_array(ancestors, ','))</when>
                     <otherwise>INSTR(',' || ancestors || ',', ',' || #{device.deptId} || ',') &gt; 0</otherwise>
                 </choose>
                 ))</if>

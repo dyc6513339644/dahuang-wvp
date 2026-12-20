@@ -283,9 +283,9 @@ public class DeviceChannel extends CommonGBChannel {
     private String streamId;
 
     /**
-     * 国标-是否含有音频
+     * 国标-是否含有音频（新增通道默认开启）
      */
-    private boolean hasAudio;
+    private boolean hasAudio = true;
 
     /**
      * 国标-GPS的更新时间
@@ -343,10 +343,8 @@ public class DeviceChannel extends CommonGBChannel {
             }
             // 此处对于不在wvp缓存中的行政区划,默认直接存储.保证即使出现wvp的行政区划缓存过老,也可以通过用户自主创建的方式正常使用系统
         }
-        GbCode gbCode = GbCode.decode(deviceChannel.getDeviceId());
-        if (gbCode != null && "138".equals(gbCode.getTypeCode())) {
-            deviceChannel.setHasAudio(true);
-        }
+        // 音频默认开启，不再按编码类型(138)判断
+        deviceChannel.setHasAudio(true);
         return deviceChannel;
     }
 

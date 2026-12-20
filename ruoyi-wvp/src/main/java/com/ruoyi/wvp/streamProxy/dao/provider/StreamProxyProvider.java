@@ -1,5 +1,6 @@
 package com.ruoyi.wvp.streamProxy.dao.provider;
 
+import com.ruoyi.common.utils.DatabaseDialectHolder;
 import com.ruoyi.wvp.common.enums.ChannelDataType;
 
 import java.util.Map;
@@ -57,9 +58,9 @@ public class StreamProxyProvider {
         Object pulling = params.get("pulling");
         if (pulling != null) {
             if ((Boolean) pulling) {
-                sqlBuild.append(" AND de.on_line = 1 ");
+                sqlBuild.append(" AND de.on_line = ").append(DatabaseDialectHolder.isPgLike() ? "true " : "1 ");
             } else {
-                sqlBuild.append(" AND de.on_line = 0 ");
+                sqlBuild.append(" AND de.on_line = ").append(DatabaseDialectHolder.isPgLike() ? "false " : "0 ");
             }
         }
         if (params.get("mediaServerId") != null) {

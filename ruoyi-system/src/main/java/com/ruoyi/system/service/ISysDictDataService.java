@@ -36,6 +36,14 @@ public interface ISysDictDataService
     public SysDictData selectDictDataById(Long dictCode);
 
     /**
+     * 校验字典值在该字典类型内是否唯一
+     * 
+     * @param dictData 字典数据信息
+     * @return 结果
+     */
+    public boolean checkDictDataUnique(SysDictData dictData);
+
+    /**
      * 批量删除字典数据信息
      * 
      * @param dictCodes 需要删除的字典数据ID

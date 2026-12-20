@@ -38,6 +38,8 @@
         <spring-security.version>5.7.12</spring-security.version>
         <spring-framework.version>5.3.39</spring-framework.version>
         <hutool.version>5.8.22</hutool.version>
+        <!-- 人大金仓 KingbaseES V9 JDBC 驱动版本 -->
+        <kingbase.version>9.0.0</kingbase.version>
     </properties>
 
     <!-- 依赖声明 -->

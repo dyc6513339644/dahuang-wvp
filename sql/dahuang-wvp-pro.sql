@@ -426,6 +426,7 @@ INSERT INTO `sys_config` VALUES (3, '主框架页-侧边栏主题', 'sys.index.s
 INSERT INTO `sys_config` VALUES (4, '账号自助-验证码开关', 'sys.account.captchaEnabled', 'true', 'Y', 'admin', '2025-04-03 09:03:39', 'admin', '2026-10-19 21:38:00', '是否开启验证码功能（true开启，false关闭）');
 INSERT INTO `sys_config` VALUES (5, '账号自助-是否开启用户注册功能', 'sys.account.registerUser', 'false', 'Y', 'admin', '2025-04-03 09:03:39', '', NULL, '是否开启注册用户功能（true开启，false关闭）');
 INSERT INTO `sys_config` VALUES (6, '用户登录-黑名单列表', 'sys.login.blackIPList', '', 'Y', 'admin', '2025-04-03 09:03:39', '', NULL, '设置登录IP黑名单限制，多个匹配项以;分隔，支持匹配（*通配、网段）');
+INSERT INTO `sys_config` VALUES (9, '用户管理-密码字符范围', 'sys.account.chrtype', '0', 'Y', 'admin', '2026-12-17 22:30:00', '', NULL, '默认任意字符范围，0任意（密码可以输入任意字符），1数字（密码只能为0-9数字），2英文字母（密码只能为a-z和A-Z字母），3字母和数字（密码必须包含字母，数字）,4字母数字和特殊字符（目前支持的特殊字符包括：~!@#$%^&*()-=_+）');
 INSERT INTO `sys_config` VALUES (19, '高德地图KEY ', 'gaode_map_key', '', 'Y', 'admin', '2026-06-05 22:21:50', 'admin', '2026-10-09 21:25:19', NULL);
 INSERT INTO `sys_config` VALUES (20, '高德地图安全秘钥', 'gaode_map_security_code', '', 'Y', 'admin', '2026-06-05 22:21:50', 'admin', '2026-10-09 21:25:19', NULL);
 INSERT INTO `sys_config` VALUES (21, '高德地图中心点坐标', 'gaode_map_center', '40.09,116.24', 'Y', 'admin', '2026-06-05 22:25:38', 'admin', '2026-10-09 21:25:19', NULL);
@@ -490,7 +491,8 @@ CREATE TABLE `sys_dict_data`  (
   `update_by` varchar(64) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '更新者',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL COMMENT '备注',
-  PRIMARY KEY (`dict_code`) USING BTREE
+  PRIMARY KEY (`dict_code`) USING BTREE,
+  UNIQUE KEY `uk_dict_type_value` (`dict_type`, `dict_value`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 156 CHARACTER SET = utf8 COLLATE = utf8_bin COMMENT = '字典数据表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
@@ -688,6 +690,8 @@ CREATE TABLE `sys_job_log`  (
   `job_message` varchar(500) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL COMMENT '日志信息',
   `status` char(1) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '0' COMMENT '执行状态（0正常 1失败）',
   `exception_info` varchar(2000) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '异常信息',
+  `start_time` datetime NULL DEFAULT NULL COMMENT '执行开始时间',
+  `stop_time` datetime NULL DEFAULT NULL COMMENT '执行结束时间',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   PRIMARY KEY (`job_log_id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_bin COMMENT = '定时任务调度日志表' ROW_FORMAT = DYNAMIC;
@@ -743,7 +747,7 @@ CREATE TABLE `sys_menu`  (
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
   `remark` varchar(500) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT '' COMMENT '备注',
   PRIMARY KEY (`menu_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2345 CHARACTER SET = utf8 COLLATE = utf8_bin COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 2346 CHARACTER SET = utf8 COLLATE = utf8_bin COMMENT = '菜单权限表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_menu
@@ -904,6 +908,7 @@ INSERT INTO `sys_menu` VALUES (2301, '查询流媒体节点', 2015, 115, '', '',
 INSERT INTO `sys_menu` VALUES (2340, '新增节点', 2000, 10, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:server:add', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'saveWvpMediaServer 新增流媒体节点（后端 hasAnyPermi）');
 INSERT INTO `sys_menu` VALUES (2341, '修改节点', 2000, 11, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:server:edit', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'saveWvpMediaServer 修改流媒体节点');
 INSERT INTO `sys_menu` VALUES (2342, '保存地图配置', 2000, 12, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:edit', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'saveMapConfig PUT /system/config/mapConfig');
+INSERT INTO `sys_menu` VALUES (2345, '本地录像', 2162, 100, 'localRecord', 'wvp/localRecord/index', NULL, 'localRecord', 1, 0, 'C', '0', '0', 'wvp:record:list', '#', 'admin', '2026-12-20 09:50:00', '', NULL, '本地录像查询（按设备编码+通道编码，走统一录像接口）');
 
 -- ----------------------------
 -- Table structure for sys_notice
@@ -1221,6 +1226,7 @@ INSERT INTO `sys_role_menu` VALUES (3, 2165);
 INSERT INTO `sys_role_menu` VALUES (3, 2166);
 INSERT INTO `sys_role_menu` VALUES (3, 2170);
 INSERT INTO `sys_role_menu` VALUES (3, 2173);
+INSERT INTO `sys_role_menu` VALUES (3, 2345);
 INSERT INTO `sys_role_menu` VALUES (3, 2262);
 INSERT INTO `sys_role_menu` VALUES (4, 1);
 INSERT INTO `sys_role_menu` VALUES (4, 2);
@@ -1286,6 +1292,7 @@ INSERT INTO `sys_role_menu` VALUES (4, 2169);
 INSERT INTO `sys_role_menu` VALUES (4, 2170);
 INSERT INTO `sys_role_menu` VALUES (4, 2173);
 INSERT INTO `sys_role_menu` VALUES (4, 2174);
+INSERT INTO `sys_role_menu` VALUES (4, 2345);
 INSERT INTO `sys_role_menu` VALUES (4, 2228);
 INSERT INTO `sys_role_menu` VALUES (4, 2229);
 INSERT INTO `sys_role_menu` VALUES (4, 2230);
@@ -1671,7 +1678,7 @@ CREATE TABLE `wvp_device_channel`  (
   `update_time` varchar(50) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
   `sub_count` int(11) NULL DEFAULT NULL,
   `stream_id` varchar(255) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL,
-  `has_audio` tinyint(1) NULL DEFAULT 0,
+  `has_audio` tinyint(1) NULL DEFAULT 1,
   `gps_time` varchar(50) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL,
   `stream_identification` varchar(50) CHARACTER SET utf8 COLLATE utf8_bin NULL DEFAULT NULL,
   `channel_type` int(11) NOT NULL DEFAULT 0,

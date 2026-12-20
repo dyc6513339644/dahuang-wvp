@@ -136,7 +136,7 @@ public class GBRecordController extends BaseController {
 	 * @param downloadSpeed 下载倍速
 	 * @return
 	 */
-	@PreAuthorize("@ss.hasPermi('gb:record:download')")
+	@PreAuthorize("@ss.hasPermi('gb:record:download') or @ss.hasPermi('wvp:record:list')")
 	@GetMapping("/download/start")
 	public DeferredResult<WVPResult<StreamContent>> download(HttpServletRequest request,  String deviceId, String channelId,
 															 String startTime, String endTime, String downloadSpeed) {

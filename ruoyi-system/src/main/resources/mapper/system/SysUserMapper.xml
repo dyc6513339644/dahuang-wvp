@@ -66,16 +66,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             AND u.phonenumber like concat('%', #{phonenumber}, '%')
         </if>
         <if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
-            AND date_format(u.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+            <choose>
+                <when test='params.dbType == "mysql"'>AND date_format(u.create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')</when>
+                <when test='params.dbType == "sqlite"'>AND strftime('%Y%m%d', u.create_time) &gt;= replace(#{params.beginTime},'-','')</when>
+                <otherwise>AND to_char(u.create_time,'YYYYMMDD') &gt;= replace(#{params.beginTime},'-','')</otherwise>
+            </choose>
         </if>
         <if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
-            AND date_format(u.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+            <choose>
+                <when test='params.dbType == "mysql"'>AND date_format(u.create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')</when>
+                <when test='params.dbType == "sqlite"'>AND strftime('%Y%m%d', u.create_time) &lt;= replace(#{params.endTime},'-','')</when>
+                <otherwise>AND to_char(u.create_time,'YYYYMMDD') &lt;= replace(#{params.endTime},'-','')</otherwise>
+            </choose>
         </if>
         <if test="deptId != null and deptId != 0">
             AND (u.dept_id = #{deptId} OR u.dept_id IN ( SELECT t.dept_id FROM sys_dept t WHERE
             <choose>
                 <when test='params.dbType == "mysql"'>find_in_set(#{deptId}, ancestors)</when>
                 <when test='params.dbType == "postgresql"'>CAST(#{deptId} AS varchar) = ANY(string_to_array(ancestors, ','))</when>
+                <when test='params.dbType == "kingbasees"'>CAST(#{deptId} AS varchar) = ANY(string_to_array(ancestors, ','))</when>
                 <otherwise>INSTR(',' || ancestors || ',', ',' || #{deptId} || ',') &gt; 0</otherwise>
             </choose>
             ))

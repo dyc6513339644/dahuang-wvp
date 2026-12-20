@@ -18,7 +18,7 @@ PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
     </settings>
 
     <typeHandlers>
-        <!-- 统一 Date 读写走 VARCHAR 通道，兼容 MySQL/SQLite/达梦 -->
+        <!-- 统一 Date 读写走 VARCHAR 通道，兼容 MySQL、PostgreSQL、达梦、SQLite 与人大金仓 -->
         <typeHandler handler="com.ruoyi.common.handler.UniversalDateTypeHandler" javaType="java.util.Date"/>
     </typeHandlers>
 </configuration>

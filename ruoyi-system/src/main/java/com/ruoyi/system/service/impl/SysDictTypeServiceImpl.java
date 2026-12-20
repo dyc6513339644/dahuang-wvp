@@ -72,11 +72,11 @@ public class SysDictTypeServiceImpl implements ISysDictTypeService
         {
             if (StringUtils.isNotEmpty((String) dictType.getParams().get("beginTime")))
             {
-                wrapper.apply("date_format(create_time,'%Y%m%d') >= date_format({0},'%Y%m%d')", dictType.getParams().get("beginTime"));
+                wrapper.apply(DatabaseDialectHolder.dateYmd("create_time") + " >= " + DatabaseDialectHolder.dateParamYmd("{0}"), dictType.getParams().get("beginTime"));
             }
             if (StringUtils.isNotEmpty((String) dictType.getParams().get("endTime")))
             {
-                wrapper.apply("date_format(create_time,'%Y%m%d') <= date_format({0},'%Y%m%d')", dictType.getParams().get("endTime"));
+                wrapper.apply(DatabaseDialectHolder.dateYmd("create_time") + " <= " + DatabaseDialectHolder.dateParamYmd("{0}"), dictType.getParams().get("endTime"));
             }
         }
         return dictTypeMapper.selectList(wrapper);

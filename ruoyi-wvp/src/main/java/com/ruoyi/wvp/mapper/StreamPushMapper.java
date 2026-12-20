@@ -18,7 +18,7 @@ public interface StreamPushMapper {
 
     @Select("<script>" +
             " SELECT de.id as id, de.device_id as app, de.name as deviceName, de.name as name, de.media_server_id as mediaServerId, " +
-            " CASE WHEN de.on_line = 1 THEN true ELSE false END as pushing, de.start_offline_push as startOfflinePush, de.push_time as pushTime, " +
+            " <choose><when test='@com.ruoyi.common.utils.DatabaseDialectHolder@isPgLike()'>de.on_line</when><otherwise>CASE WHEN de.on_line = 1 THEN true ELSE false END</otherwise></choose> as pushing, de.start_offline_push as startOfflinePush, de.push_time as pushTime, " +
             " de.create_time as createTime, de.update_time as updateTime, " +
             " wdc.device_id as stream, wdc.gb_device_id as gbDeviceId, wdc.gb_name as gbName, " +
             " wdc.gb_longitude as gbLongitude, wdc.gb_latitude as gbLatitude, wdc.id as channelId, " +
@@ -37,16 +37,17 @@ public interface StreamPushMapper {
     @Select("SELECT COUNT(1) FROM wvp_device WHERE protocol_type='STREAM_PUSH'")
     int getAllCount();
 
-    @Select("SELECT COUNT(1) FROM wvp_device WHERE protocol_type='STREAM_PUSH' AND on_line = 1")
+    @Select("<script>SELECT COUNT(1) FROM wvp_device WHERE protocol_type='STREAM_PUSH' AND on_line = " +
+            "<choose><when test='@com.ruoyi.common.utils.DatabaseDialectHolder@isPgLike()'>true</when><otherwise>1</otherwise></choose></script>")
     int getAllPushing();
 
-    @Select("SELECT de.id as id, de.device_id as app, de.name as deviceName, de.name as name, de.media_server_id as mediaServerId, " +
-            " CASE WHEN de.on_line = 1 THEN true ELSE false END as pushing, de.start_offline_push as startOfflinePush, de.push_time as pushTime, " +
+    @Select("<script>SELECT de.id as id, de.device_id as app, de.name as deviceName, de.name as name, de.media_server_id as mediaServerId, " +
+            " <choose><when test='@com.ruoyi.common.utils.DatabaseDialectHolder@isPgLike()'>de.on_line</when><otherwise>CASE WHEN de.on_line = 1 THEN true ELSE false END</otherwise></choose> as pushing, de.start_offline_push as startOfflinePush, de.push_time as pushTime, " +
             " de.create_time as createTime, de.update_time as updateTime, " +
             " wdc.device_id as stream, wdc.gb_device_id as gbDeviceId, wdc.gb_name as gbName, " +
             " wdc.gb_longitude as gbLongitude, wdc.gb_latitude as gbLatitude, wdc.id as channelId " +
             " FROM wvp_device de " +
             " LEFT JOIN wvp_device_channel wdc ON wdc.data_type = 2 AND de.id = wdc.data_device_id " +
-            " WHERE de.id = #{id}")
+            " WHERE de.id = #{id}</script>")
     StreamPush queryOne(@Param("id") int id);
 }

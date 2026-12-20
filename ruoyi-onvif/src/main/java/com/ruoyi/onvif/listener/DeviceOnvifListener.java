@@ -126,6 +126,7 @@ public class DeviceOnvifListener implements ApplicationListener<DeviceOnvifEvent
         channel.setManufacturer(device.getManufacturer());
         channel.setDbModel(device.getDbModel());
         channel.setStatus("ON");
+        channel.setHasAudio(true);
         channel.setParentId(device.getDeviceId());
         channel.setChannelNo(channelNo);
         channel.setSrcUrl(srcUrl);

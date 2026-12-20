@@ -226,14 +226,43 @@ public class GenUtils
      */
     public static String getDbType(String columnType)
     {
+        String type = columnType;
         if (StringUtils.indexOf(columnType, "(") > 0)
         {
-            return StringUtils.substringBefore(columnType, "(");
+            type = StringUtils.substringBefore(columnType, "(");
         }
-        else
+        type = type.trim().toLowerCase();
+        // 将 PostgreSQL 与人大金仓的类型名归一化为 MySQL 风格，便于匹配 GenConstants 常量
+        if ("character varying".equals(type) || "varchar".equals(type))
         {
-            return columnType;
+            return "varchar";
         }
+        if ("character".equals(type) || "bpchar".equals(type))
+        {
+            return "char";
+        }
+        if ("timestamp without time zone".equals(type) || "timestamp with time zone".equals(type)
+                || "timestamp".equals(type))
+        {
+            return "timestamp";
+        }
+        if ("time without time zone".equals(type) || "time with time zone".equals(type))
+        {
+            return "time";
+        }
+        if ("double precision".equals(type))
+        {
+            return "double";
+        }
+        if ("numeric".equals(type))
+        {
+            return "decimal";
+        }
+        if ("boolean".equals(type) || "bool".equals(type))
+        {
+            return "tinyint";
+        }
+        return type;
     }
 
     /**

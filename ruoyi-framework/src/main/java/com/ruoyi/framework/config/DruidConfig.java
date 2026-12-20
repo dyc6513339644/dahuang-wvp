@@ -9,16 +9,19 @@ import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.sql.DataSource;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.env.Environment;
 import com.alibaba.druid.pool.DruidDataSource;
 import com.alibaba.druid.spring.boot.autoconfigure.DruidDataSourceBuilder;
 import com.alibaba.druid.spring.boot.autoconfigure.properties.DruidStatProperties;
 import com.alibaba.druid.util.Utils;
+import com.alibaba.druid.wall.WallFilter;
 import com.ruoyi.common.enums.DataSourceType;
 import com.ruoyi.common.utils.spring.SpringUtils;
 import com.ruoyi.framework.config.properties.DruidProperties;
@@ -76,6 +79,28 @@ public class DruidConfig
         catch (Exception e)
         {
         }
+    }
+
+    /** 将人大金仓环境下的 Druid WallFilter 校验方言适配为 PostgreSQL，避免 Druid 未内置 kingbase 方言导致启动异常。 */
+    @Bean
+    public static BeanPostProcessor druidWallKingbasePostProcessor(Environment environment)
+    {
+        return new BeanPostProcessor()
+        {
+            @Override
+            public Object postProcessBeforeInitialization(Object bean, String beanName)
+            {
+                if (bean instanceof WallFilter)
+                {
+                    String url = environment.getProperty("spring.datasource.druid.master.url", "");
+                    if (url.startsWith("jdbc:kingbase8:") || url.startsWith("jdbc:kingbase:"))
+                    {
+                        ((WallFilter) bean).setDbType("postgresql");
+                    }
+                }
+                return bean;
+            }
+        };
     }
 
     /**

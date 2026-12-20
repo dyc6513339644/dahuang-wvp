@@ -314,8 +314,9 @@ public interface DeviceMapper {
             "WHERE device_id=#{deviceId} AND protocol_type='STREAM_PROXY'")
     int updateProxyStream(Device device);
 
-    @Update("UPDATE wvp_device SET stream_key=null, media_server_id=null, on_line=0 " +
-            "WHERE device_id=#{deviceId} AND protocol_type='STREAM_PROXY'")
+    @Update("<script>UPDATE wvp_device SET stream_key=null, media_server_id=null, on_line=" +
+            "<choose><when test='@com.ruoyi.common.utils.DatabaseDialectHolder@isPgLike()'>false</when><otherwise>0</otherwise></choose> " +
+            "WHERE device_id=#{deviceId} AND protocol_type='STREAM_PROXY'</script>")
     int removeProxyStream(Device device);
 
     @Select("SELECT de.*, (SELECT count(0) FROM wvp_device_channel dc WHERE dc.data_type = 3 AND dc.data_device_id = de.id) as channel_count FROM wvp_device de WHERE de.device_id=#{deviceId} AND de.protocol_type='STREAM_PROXY'")
@@ -370,7 +371,8 @@ public interface DeviceMapper {
     @Select("SELECT COUNT(1) FROM wvp_device WHERE protocol_type='STREAM_PUSH'")
     int getPushDeviceCount();
 
-    @Select("SELECT COUNT(1) FROM wvp_device WHERE protocol_type='STREAM_PUSH' AND on_line = 1")
+    @Select("<script>SELECT COUNT(1) FROM wvp_device WHERE protocol_type='STREAM_PUSH' AND on_line = " +
+            "<choose><when test='@com.ruoyi.common.utils.DatabaseDialectHolder@isPgLike()'>true</when><otherwise>1</otherwise></choose></script>")
     int getPushDeviceOnlineCount();
 
     // ========== ONVIF设备 (ONVIF) ==========
@@ -431,15 +433,23 @@ public interface DeviceMapper {
     /**
      * 查询需要探测的 ONVIF 设备（SQL 层按心跳时间过滤，大设备量场景下避免全量加载到内存）
      */
-    @Select("SELECT de.*, " +
+    @Select("<script>SELECT de.*, " +
             "(SELECT COUNT(0) FROM wvp_device_channel dc WHERE dc.data_device_id = de.id) AS channel_count " +
             "FROM wvp_device de WHERE de.protocol_type = 'ONVIF' " +
             "AND ( " +
             "  (de.keepalive_time IS NULL OR de.keepalive_time = '') " +
+            "  <choose>" +
+            "  <when test='@com.ruoyi.common.utils.DatabaseDialectHolder@isPgLike()'>" +
+            "  OR (de.on_line = true AND EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - CAST(NULLIF(de.keepalive_time, '') AS timestamp))) >= COALESCE(de.heart_beat_interval, 30)) " +
+            "  OR (de.on_line = false AND EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - CAST(NULLIF(de.keepalive_time, '') AS timestamp))) >= 300) " +
+            "  </when>" +
+            "  <otherwise>" +
             "  OR (de.on_line = 1 AND TIMESTAMPDIFF(SECOND, de.keepalive_time, NOW()) >= COALESCE(de.heart_beat_interval, 30)) " +
             "  OR (de.on_line = 0 AND TIMESTAMPDIFF(SECOND, de.keepalive_time, NOW()) >= 300) " +
+            "  </otherwise>" +
+            "  </choose>" +
             ") " +
-            "ORDER BY de.create_time DESC")
+            "ORDER BY de.create_time DESC</script>")
     List<Device> selectOnvifDevicesForProbe();
 
     @Delete("DELETE FROM wvp_device WHERE id=#{id} AND protocol_type='ONVIF'")

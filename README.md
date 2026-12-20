@@ -17,24 +17,62 @@
   <img src="https://img.shields.io/badge/License-MIT-success" alt="License">
 </p>
 
+---
 
+## 目录
+
+- [平台介绍](#平台介绍)
+- [演示地址](#演示地址)
+- [免安装版本](#免安装版本)
+- [协议支持](#协议支持)
+- [功能特性](#功能特性)
+- [技术栈](#技术栈)
+- [模块说明](#模块说明)
+- [快速开始](#快速开始)
+- [演示效果图](#演示效果图)
+- [前端源码](#前端源码)
+- [授权协议](#授权协议)
+- [特别致谢](#特别致谢)
 
 ## 平台介绍
 
 Dahuang-WVP 致力于面向安防视频联网场景的统一视频接入与管理平台。国标协议支持 GB/T 28181-2016，兼容 2022 版视频平台；集成 [ZLMediaKit](https://github.com/ZLMediaKit/ZLMediaKit) 提供媒体处理能力。目标是让视频接入更容易部署、更便于运维，也更容易定位问题。
 
-平台以标准国标协议为主干，同时兼容主流厂商私有协议，对外提供统一 API，服务于上层业务系统。数据库支持 MySQL、PostgreSQL、达梦，并提供 SQLite 版本用于开箱即用的快速验证。
+平台以标准国标协议为主干，同时兼容主流厂商私有协议，对外提供统一 API，服务于上层业务系统。数据库支持 MySQL、PostgreSQL、人大金仓 KingbaseES V9、达梦，并提供 SQLite 版本用于开箱即用的快速验证。
 
 前端代码地址：https://gitee.com/yunluxianju/dahuang-wvp-web.git
+
+## 演示地址
+
+| 端 | 地址 | 账号 | 密码 |
+| --- | --- | --- | --- |
+| Web 端 | https://wvp.zgdahuan.com:28081/ | `admin` | `admin1234` |
+| 移动端 | https://wvph5.zgdahuan.com/ | `admin` | `admin1234` |
+
+## 免安装版本
+
+| 平台 | 下载地址 | 提取码 |
+| --- | --- | :---: |
+| Windows | [百度网盘](https://pan.baidu.com/s/1sQxZfxQZZc9V2cPUmUY5CQ?pwd=yef3) | `yef3` |
+| Linux | [百度网盘](https://pan.baidu.com/s/1sACrz8eVY5PBByBf2nx9cQ?pwd=b2yb) | `b2yb` |
+
 ## 协议支持
 
-| 协议 | 版本 | 状态 | 说明 |
-| --- | --- | :---: | --- |
-| ONVIF | Ver 2.0 / 1.0 | ✅ 完整支持 | 设备发现、PTZ 控制、事件订阅；Ver20 优先，Ver10 自动降级 |
-| GB28181 | 2016 / 2022 | ✅ 完整支持 | 国标级联、点播、云台、回放、订阅通知 |
-| 海康威视 | ISUP / Ehome | ✅ 完整支持 | 设备主动注册接入 |
+| 协议 | 版本 / 方式 | 开源 | 状态 | 说明 |
+| --- | --- | :---: | :---: | --- |
+| GB28181 | 2016 / 2022 | ✅ 开源 | ✅ 完整支持 | 国标级联、点播、云台、回放、订阅通知 |
+| ONVIF | Ver 2.0 / 1.0 | ✅ 开源 | ✅ 完整支持 | 设备发现、PTZ 控制、事件订阅；Ver20 优先，Ver10 自动降级 |
+| 海康威视 | ISUP / Ehome | ❌ 未开源 | ✅ 完整支持 | 设备主动注册，支持预览、回放、云台、预置位、语音对讲 |
+| 海康综合安防平台 | iSecure Center（OpenAPI） | ❌ 未开源 | ⚠️ 未测试 | 平台级 AK/SK 对接，设备/通道同步、在线状态、预览、回放、云台、预置位 |
+| 大华 | NetSDK | ❌ 未开源 | ⚠️ 未测试 | SDK 直连，预览、云台、聚焦、预置位、时间同步 |
+| TP-LINK 商用云平台 | 开放接口（AK/SK） | ❌ 未开源 | ✅ 完整支持 | 设备/通道同步、在线状态、预览、回放、云台、预置位 |
+| 推流 / 拉流代理 | RTSP / RTMP 等 | ✅ 开源 | ✅ 完整支持 | 推流设备与拉流代理统一纳管，复用预览与云端录像 |
 
-**规划中**：海康综合安防平台、宇视 SDK、天地伟业 SDK、萤石、乐橙。
+**规划中**：宇视 SDK、天地伟业 SDK、萤石、乐橙。
+
+> ⚠️ 未测试：对应模块已完成对接开发，尚未在真实设备 / 平台环境中验证。
+
+> ❌ 未开源：海康威视 ISUP/Ehome、海康综合安防平台、大华 NetSDK、TP-LINK 商用云平台仅在闭源 Pro 版提供，开源仓不包含对应模块。
 
 ## 功能特性
 
@@ -43,7 +81,7 @@ Dahuang-WVP 致力于面向安防视频联网场景的统一视频接入与管�
 - 集成 Web 管理界面，开箱即用
 - 跨平台服务，一次编译多端部署
 - 支持 GB28181 设备接入，兼容 2016 与 2022 版视频平台
-- 支持 ONVIF 设备接入与海康 ISUP/Ehome 主动注册
+- 支持 ONVIF、海康 ISUP/Ehome、海康综合安防平台、大华 NetSDK、TP-LINK 商用云平台及推流/拉流代理接入
 - 接入路数无限制，能接入多少设备只取决于服务器性能
 - 支持平台对接接入与国标级联，可同时级联到多个上级平台
 
@@ -98,7 +136,7 @@ Dahuang-WVP 致力于面向安防视频联网场景的统一视频接入与管�
 | 后端 | Spring Boot 2.7.18、Spring Security、MyBatis-Plus、Druid |
 | 中间件 | Redis（缓存）、JWT（认证）、Quartz（调度） |
 | 媒体 | ZLMediaKit |
-| 数据库 | MySQL / PostgreSQL / 达梦 / SQLite |
+| 数据库 | MySQL / PostgreSQL / 人大金仓 KingbaseES V9 / 达梦 / SQLite |
 
 ## 模块说明
 
@@ -111,7 +149,10 @@ Dahuang-WVP 致力于面向安防视频联网场景的统一视频接入与管�
 | `ruoyi-wvp` | 国标 GB28181 信令与业务 |
 | `ruoyi-media` | 媒体服务对接与流管理 |
 | `ruoyi-onvif` | ONVIF 设备接入 |
-| `ruoyi-isup` | 海康 ISUP 接入 |
+| `ruoyi-isup` | 海康 ISUP / Ehome 接入 |
+| `ruoyi-hikisc` | 海康综合安防平台（iSecure Center）对接 |
+| `ruoyi-tplink` | TP-LINK 商用云平台对接 |
+| `ruoyi-dahua` | 大华 NetSDK 接入 |
 | `ruoyi-alarms` | 报警管理 |
 | `ruoyi-quartz` | 定时任务 |
 | `ruoyi-generator` | 代码生成器 |
@@ -127,20 +168,6 @@ Dahuang-WVP 致力于面向安防视频联网场景的统一视频接入与管�
 | Redis | 5.0+ |
 | ZLMediaKit | 建议使用配套版本 |
 
-
-## 演示地址
-
-| 端 | 地址 | 账号 | 密码 |
-| --- | --- | --- | --- |
-| Web 端 | https://wvp.zgdahuan.com:28081/ | `admin` | `admin1234` |
-| 移动端 | https://wvph5.zgdahuan.com/ | `admin` | `admin1234` |
-
-## 免安装版本
-
-| 平台 | 下载地址 | 提取码 |
-| --- | --- | :---: |
-| Windows | [百度网盘](https://pan.baidu.com/s/1sQxZfxQZZc9V2cPUmUY5CQ?pwd=yef3) | `yef3` |
-| Linux | [百度网盘](https://pan.baidu.com/s/1sACrz8eVY5PBByBf2nx9cQ?pwd=b2yb) | `b2yb` |
 
 ## 演示效果图
 
@@ -169,7 +196,9 @@ Dahuang-WVP 致力于面向安防视频联网场景的统一视频接入与管�
 | <img src="images/app-3.png" width="220"> | <img src="images/app-4.png" width="220"> |
 | <img src="images/app-5.png" width="220"> | <img src="images/app-6.png" width="220"> |
 
-## 技术交流群
+## 前端源码
+
+加 QQ 群获取最新前端 Vue 代码。
 
 <p align="center">
   <img src="images/qq.png" alt="QQ 群" width="360">

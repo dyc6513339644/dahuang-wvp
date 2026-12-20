@@ -56,6 +56,13 @@
             <artifactId>sqlite-jdbc</artifactId>
         </dependency>
 
+        <!-- 人大金仓 KingbaseES V9 JDBC 驱动，来源 Maven Central -->
+        <dependency>
+            <groupId>cn.com.kingbase</groupId>
+            <artifactId>kingbase8</artifactId>
+            <version>${kingbase.version}</version>
+        </dependency>
+
         <!-- 核心模块-->
         <dependency>
             <groupId>com.ruoyi</groupId>

@@ -40,9 +40,39 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     </select>
 
     <select id="selectDbTableColumnsByName" parameterType="String" resultMap="GenTableColumnResult">
-		select column_name, (case when (is_nullable = 'no' <![CDATA[ && ]]> column_key != 'PRI') then '1' else '0' end) as is_required, (case when column_key = 'PRI' then '1' else '0' end) as is_pk, ordinal_position as sort, column_comment, (case when extra = 'auto_increment' then '1' else '0' end) as is_increment, column_type
-		from information_schema.columns where table_schema = (select database()) and table_name = (#{tableName})
-		order by ordinal_position
+		<bind name="dbType" value="@com.ruoyi.common.utils.DatabaseDialectHolder@getDbType()"/>
+		<choose>
+			<!-- PostgreSQL 与人大金仓：改查 pg_catalog 获取列元数据 -->
+			<when test='dbType == "postgresql" or dbType == "kingbasees"'>
+				select a.attname as column_name,
+				       (case when a.attnotnull and not exists (
+				           select 1 from pg_index i where i.indrelid = a.attrelid and i.indisprimary and a.attnum = any(i.indkey)
+				       ) then '1' else '0' end) as is_required,
+				       (case when exists (
+				           select 1 from pg_index i where i.indrelid = a.attrelid and i.indisprimary and a.attnum = any(i.indkey)
+				       ) then '1' else '0' end) as is_pk,
+				       a.attnum as sort,
+				       coalesce(col_description(a.attrelid, a.attnum), '') as column_comment,
+				       (case when a.attidentity in ('a', 'd')
+				                  or coalesce(pg_get_expr(d.adbin, d.adrelid), '') like 'nextval%'
+				             then '1' else '0' end) as is_increment,
+				       format_type(a.atttypid, a.atttypmod) as column_type
+				from pg_attribute a
+				join pg_class c on c.oid = a.attrelid
+				join pg_namespace n on n.oid = c.relnamespace
+				left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+				where c.relname = #{tableName}
+				  and n.nspname = current_schema()
+				  and a.attnum &gt; 0
+				  and not a.attisdropped
+				order by a.attnum
+			</when>
+			<otherwise>
+				select column_name, (case when (is_nullable = 'no' <![CDATA[ && ]]> column_key != 'PRI') then '1' else '0' end) as is_required, (case when column_key = 'PRI' then '1' else '0' end) as is_pk, ordinal_position as sort, column_comment, (case when extra = 'auto_increment' then '1' else '0' end) as is_increment, column_type
+				from information_schema.columns where table_schema = (select database()) and table_name = (#{tableName})
+				order by ordinal_position
+			</otherwise>
+		</choose>
 	</select>
 
     <insert id="insertGenTableColumn" parameterType="GenTableColumn" useGeneratedKeys="true" keyProperty="columnId">
@@ -85,7 +115,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			<if test="dictType != null and dictType != ''">#{dictType},</if>
 			<if test="sort != null">#{sort},</if>
 			<if test="createBy != null and createBy != ''">#{createBy},</if>
-			sysdate()
+			current_timestamp
          )
     </insert>
 
@@ -105,7 +135,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="dictType != null">dict_type = #{dictType},</if>
             <if test="sort != null">sort = #{sort},</if>
             <if test="updateBy != null">update_by = #{updateBy},</if>
-            update_time = sysdate()
+            update_time = current_timestamp
         </set>
         where column_id = #{columnId}
     </update>

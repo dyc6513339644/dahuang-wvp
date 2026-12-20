@@ -258,9 +258,9 @@ public class CommonGBChannel {
     private String srcUrl;
 
     /**
-     * 是否开启音频
+     * 是否开启音频（新增通道默认开启）
      */
-    private boolean hasAudio;
+    private boolean hasAudio = true;
 
     public String encode(String serverDeviceId) {
         return encode(null, serverDeviceId);

@@ -44,19 +44,24 @@ public interface StreamProxyMapper {
     /**
      * 统计在线数
      */
-    @Select("SELECT count(1) FROM wvp_device WHERE protocol_type = 'STREAM_PROXY' AND on_line = 1")
+    @Select("<script>SELECT count(1) FROM wvp_device WHERE protocol_type = 'STREAM_PROXY' AND on_line = " +
+            "<choose><when test='@com.ruoyi.common.utils.DatabaseDialectHolder@isPgLike()'>true</when><otherwise>1</otherwise></choose></script>")
     int getOnline();
 
     /**
      * 设置在线
      */
-    @Update("UPDATE wvp_device SET on_line = 1 WHERE id = #{id}")
+    @Update("<script>UPDATE wvp_device SET on_line = " +
+            "<choose><when test='@com.ruoyi.common.utils.DatabaseDialectHolder@isPgLike()'>true</when><otherwise>1</otherwise></choose>" +
+            " WHERE id = #{id}</script>")
     int online(@Param("id") int id);
 
     /**
      * 设置离线
      */
-    @Update("UPDATE wvp_device SET on_line = 0 WHERE id = #{id}")
+    @Update("<script>UPDATE wvp_device SET on_line = " +
+            "<choose><when test='@com.ruoyi.common.utils.DatabaseDialectHolder@isPgLike()'>false</when><otherwise>0</otherwise></choose>" +
+            " WHERE id = #{id}</script>")
     int offline(@Param("id") int id);
 
     /**

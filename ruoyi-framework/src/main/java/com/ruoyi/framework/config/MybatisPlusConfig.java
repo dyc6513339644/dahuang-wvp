@@ -20,8 +20,9 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 public class MybatisPlusConfig
 {
     @Bean
-    public MybatisPlusInterceptor mybatisPlusInterceptor()
+    public MybatisPlusInterceptor mybatisPlusInterceptor(DatabaseDialectHolder dialectHolder)
     {
+        // 注入方言持有者，确保先完成数据库类型探测再初始化分页方言
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         // 分页插件
         interceptor.addInnerInterceptor(paginationInnerInterceptor());
@@ -32,9 +33,7 @@ public class MybatisPlusConfig
         return interceptor;
     }
 
-    /**
-     * 分页插件，自动从 DatabaseDialectHolder 获取数据库类型
-     */
+    /** 构建按当前数据库类型自动适配的分页插件。 */
     public PaginationInnerInterceptor paginationInnerInterceptor()
     {
         PaginationInnerInterceptor paginationInnerInterceptor = new PaginationInnerInterceptor();

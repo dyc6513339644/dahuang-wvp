@@ -36,10 +36,18 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
                 AND invoke_target like concat('%', #{invokeTarget}, '%')
             </if>
             <if test="params.beginTime != null and params.beginTime != ''">
-                and date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')
+                <choose>
+                    <when test='params.dbType == "mysql"'>and date_format(create_time,'%Y%m%d') &gt;= date_format(#{params.beginTime},'%Y%m%d')</when>
+                    <when test='params.dbType == "sqlite"'>and strftime('%Y%m%d', create_time) &gt;= replace(#{params.beginTime},'-','')</when>
+                    <otherwise>and to_char(create_time,'YYYYMMDD') &gt;= replace(#{params.beginTime},'-','')</otherwise>
+                </choose>
             </if>
             <if test="params.endTime != null and params.endTime != ''">
-                and date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')
+                <choose>
+                    <when test='params.dbType == "mysql"'>and date_format(create_time,'%Y%m%d') &lt;= date_format(#{params.endTime},'%Y%m%d')</when>
+                    <when test='params.dbType == "sqlite"'>and strftime('%Y%m%d', create_time) &lt;= replace(#{params.endTime},'-','')</when>
+                    <otherwise>and to_char(create_time,'YYYYMMDD') &lt;= replace(#{params.endTime},'-','')</otherwise>
+                </choose>
             </if>
         </where>
         order by create_time desc

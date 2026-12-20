@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.alibaba.druid.DbType;
 import com.alibaba.druid.sql.SQLUtils;
 import com.alibaba.druid.sql.ast.SQLStatement;
+import com.alibaba.druid.sql.ast.statement.SQLCreateTableStatement;
 import com.alibaba.druid.sql.dialect.mysql.ast.statement.MySqlCreateTableStatement;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -28,6 +29,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.core.text.Convert;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.DatabaseDialectHolder;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.sql.SqlUtil;
 import com.ruoyi.generator.config.GenConfig;
@@ -132,11 +134,32 @@ public class GenController extends BaseController
         try
         {
             SqlUtil.filterKeyword(sql);
-            List<SQLStatement> sqlStatements = SQLUtils.parseStatements(sql, DbType.mysql);
+            String dbType = DatabaseDialectHolder.getDbType();
+            // PostgreSQL 与人大金仓按 PostgreSQL 方言解析建表语句
+            boolean pgStyle = "postgresql".equals(dbType) || "kingbasees".equals(dbType);
+            List<SQLStatement> sqlStatements = SQLUtils.parseStatements(sql, pgStyle ? DbType.postgresql : DbType.mysql);
             List<String> tableNames = new ArrayList<>();
             for (SQLStatement sqlStatement : sqlStatements)
             {
-                if (sqlStatement instanceof MySqlCreateTableStatement)
+                if (pgStyle && sqlStatement instanceof SQLCreateTableStatement)
+                {
+                    SQLCreateTableStatement createTableStatement = (SQLCreateTableStatement) sqlStatement;
+                    if (genTableService.createTable(createTableStatement.toString()))
+                    {
+                        String tableName = createTableStatement.getTableName();
+                        if (tableName != null)
+                        {
+                            tableName = tableName.replaceAll("\"", "").replaceAll("`", "");
+                            int dotIndex = tableName.lastIndexOf('.');
+                            if (dotIndex > 0)
+                            {
+                                tableName = tableName.substring(dotIndex + 1);
+                            }
+                            tableNames.add(tableName);
+                        }
+                    }
+                }
+                else if (!pgStyle && sqlStatement instanceof MySqlCreateTableStatement)
                 {
                     MySqlCreateTableStatement createTableStatement = (MySqlCreateTableStatement) sqlStatement;
                     if (genTableService.createTable(createTableStatement.toString()))

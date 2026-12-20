@@ -60,6 +60,7 @@ public class SysRoleServiceImpl implements ISysRoleService
     @DataScope(deptAlias = "d")
     public List<SysRole> selectRoleList(SysRole role)
     {
+        role.getParams().put("dbType", DatabaseDialectHolder.getDbType());
         return roleMapper.selectRoleList(role);
     }
 
