@@ -47,6 +47,7 @@ public class ChannelProvider {
             "    coalesce(gb_password, password) as gb_password,\n" +
             "    coalesce(gb_status, status) as gb_status,\n" +
             "    status,\n" +
+            "    on_line,\n" +
             "    coalesce(gb_longitude, longitude) as gb_longitude,\n" +
             "    coalesce(gb_latitude, latitude) as gb_latitude,\n" +
             "    coalesce(gb_ptz_type, ptz_type) as gb_ptz_type,\n" +
@@ -361,6 +362,10 @@ public class ChannelProvider {
         StringBuilder sqlBuild = new StringBuilder();
         sqlBuild.append(BASE_SQL_FOR_PLATFORM);
         sqlBuild.append(" where wpgc.platform_id = #{platformId}");
+        // 仅国标通道或已配置自定义国标编码（20位）的非国标通道可出现在级联目录中
+        sqlBuild.append(" and (wdc.data_type = 1 " +
+                " or (wdc.gb_device_id is not null and length(trim(wdc.gb_device_id)) = 20) " +
+                " or (wpgc.custom_device_id is not null and length(trim(wpgc.custom_device_id)) = 20))");
         return sqlBuild.toString() ;
     }
 

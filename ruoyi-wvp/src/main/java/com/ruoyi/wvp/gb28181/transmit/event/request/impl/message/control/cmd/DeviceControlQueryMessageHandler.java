@@ -164,7 +164,7 @@ public class DeviceControlQueryMessageHandler extends SIPRequestProcessorParent 
             }
             switch (frontEndControlCode.getType()){
                 case PTZ:
-                    channelControlService.ptz(channel, (FrontEndControlCodeForPTZ)frontEndControlCode, ((code, msg, data) -> {
+                    channelControlService.ptz(channel, frontEndControlCode, ((code, msg, data) -> {
                         try {
                             responseAck(request, code, msg);
                         }  catch (InvalidArgumentException | SipException | ParseException exception) {
@@ -173,7 +173,7 @@ public class DeviceControlQueryMessageHandler extends SIPRequestProcessorParent 
                     }));
                     break;
                 case FI:
-                    channelControlService.fi(channel, (FrontEndControlCodeForPTZ)frontEndControlCode, ((code, msg, data) -> {
+                    channelControlService.fi(channel, frontEndControlCode, ((code, msg, data) -> {
                         try {
                             responseAck(request, code, msg);
                         }  catch (InvalidArgumentException | SipException | ParseException exception) {
@@ -182,7 +182,7 @@ public class DeviceControlQueryMessageHandler extends SIPRequestProcessorParent 
                     }));
                     break;
                 case PRESET:
-                    channelControlService.preset(channel, (FrontEndControlCodeForPTZ)frontEndControlCode, ((code, msg, data) -> {
+                    channelControlService.preset(channel, frontEndControlCode, ((code, msg, data) -> {
                         try {
                             responseAck(request, code, msg);
                         }  catch (InvalidArgumentException | SipException | ParseException exception) {
@@ -191,7 +191,7 @@ public class DeviceControlQueryMessageHandler extends SIPRequestProcessorParent 
                     }));
                     break;
                 case TOUR:
-                    channelControlService.tour(channel, (FrontEndControlCodeForPTZ)frontEndControlCode, ((code, msg, data) -> {
+                    channelControlService.tour(channel, frontEndControlCode, ((code, msg, data) -> {
                         try {
                             responseAck(request, code, msg);
                         }  catch (InvalidArgumentException | SipException | ParseException exception) {
@@ -200,7 +200,7 @@ public class DeviceControlQueryMessageHandler extends SIPRequestProcessorParent 
                     }));
                     break;
                 case SCAN:
-                    channelControlService.scan(channel, (FrontEndControlCodeForPTZ)frontEndControlCode, ((code, msg, data) -> {
+                    channelControlService.scan(channel, frontEndControlCode, ((code, msg, data) -> {
                         try {
                             responseAck(request, code, msg);
                         }  catch (InvalidArgumentException | SipException | ParseException exception) {
@@ -209,7 +209,7 @@ public class DeviceControlQueryMessageHandler extends SIPRequestProcessorParent 
                     }));
                     break;
                 case AUXILIARY:
-                    channelControlService.auxiliary(channel, (FrontEndControlCodeForPTZ)frontEndControlCode, ((code, msg, data) -> {
+                    channelControlService.auxiliary(channel, frontEndControlCode, ((code, msg, data) -> {
                         try {
                             responseAck(request, code, msg);
                         }  catch (InvalidArgumentException | SipException | ParseException exception) {

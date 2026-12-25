@@ -36,6 +36,11 @@ public class CommonGBChannel {
     private String status;
 
     /**
+     * 在线状态（wvp_device_channel.on_line）
+     */
+    private Boolean onLine;
+
+    /**
      * 地址（非国标通道使用）
      */
     private String address;
@@ -300,15 +305,14 @@ public class CommonGBChannel {
 
     private String getFullContent(String event, String serverDeviceId) {
         StringBuilder content = new StringBuilder();
+        String gbDeviceId = this.getGbDeviceId() == null ? "" : this.getGbDeviceId();
         // 行政区划目录项
         content.append("<Item>\n")
-                .append("<DeviceID>" + this.getGbDeviceId() + "</DeviceID>\n")
-                .append("<Name>" + this.getGbName() + "</Name>\n");
+                .append("<DeviceID>" + gbDeviceId + "</DeviceID>\n")
+                .append("<Name>" + (this.getGbName() == null ? "" : this.getGbName()) + "</Name>\n");
 
-
-        if (this.getGbDeviceId().length() > 8) {
-
-            String type = this.getGbDeviceId().substring(10, 13);
+        if (gbDeviceId.length() >= 13) {
+            String type = gbDeviceId.substring(10, 13);
             if (type.equals("200")) {
                 // 业务分组目录项
                 if (this.getGbManufacturer() != null) {

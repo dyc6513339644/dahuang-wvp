@@ -30,6 +30,10 @@ public interface PlatformChannelMapper {
             "</script>")
     int delChannelForDeviceId(String deviceId);
 
+    /** 删除通道在所有上级平台的共享记录（通道被协议同步清理时使用） */
+    @Delete("DELETE from wvp_platform_channel WHERE device_channel_id = #{channelId}")
+    int deleteByChannelId(@Param("channelId") Integer channelId);
+
     @Select("select d.*\n" +
             "from wvp_platform_channel pgc\n" +
             "         left join wvp_device_channel dc on dc.id = pgc.device_channel_id\n" +
@@ -103,7 +107,7 @@ public interface PlatformChannelMapper {
             "    wpgc.custom_download_speed, \n" +
             "    wpgc.custom_svc_space_support_mod,\n" +
             "    wpgc.custom_svc_time_support_mode," +
-            "    coalesce( wdc.gb_device_id, wdc.device_id) as gb_device_id,\n" +
+            "    wdc.device_id as gb_device_id,\n" +
             "    coalesce( wdc.gb_name, wdc.name) as gb_name,\n" +
             "    coalesce( wdc.gb_manufacturer, wdc.manufacturer) as gb_manufacturer,\n" +
             "    coalesce( wdc.gb_model, wdc.db_model) as gb_model,\n" +
@@ -137,12 +141,16 @@ public interface PlatformChannelMapper {
             "    coalesce( wdc.gb_download_speed, wdc.download_speed) as gb_download_speed,\n" +
             "    coalesce( wdc.gb_svc_space_support_mod, wdc.svc_space_support_mod) as gb_svc_space_support_mod,\n" +
             "    coalesce( wdc.gb_svc_time_support_mode, wdc.svc_time_support_mode) as gb_svc_time_support_mode, \n" +
+            "    wdc.gb_device_id as custom_gb_device_id, \n" +
             "    wpgc.platform_id " +
             " from wvp_device_channel wdc" +
             " left join wvp_platform_channel wpgc on wdc.id = wpgc.device_channel_id and wpgc.platform_id = #{platformId}" +
             " where wdc.channel_type = 0 " +
+            " AND (wdc.data_type = 1 " +
+            "      OR (wdc.gb_device_id IS NOT NULL AND length(trim(wdc.gb_device_id)) = 20) " +
+            "      OR (wpgc.custom_device_id IS NOT NULL AND length(trim(wpgc.custom_device_id)) = 20)) " +
             " <if test='query != null'> " +
-            " AND (coalesce(wdc.gb_device_id, wdc.device_id) LIKE concat('%',#{query},'%') OR wpgc.custom_device_id LIKE concat('%',#{query},'%') " +
+            " AND (wdc.device_id LIKE concat('%',#{query},'%') OR wdc.gb_device_id LIKE concat('%',#{query},'%') OR wpgc.custom_device_id LIKE concat('%',#{query},'%') " +
             "      OR coalesce(wdc.gb_name, wdc.name)  LIKE concat('%',#{query},'%') OR wpgc.custom_name LIKE concat('%',#{query},'%'))</if> " +
             " <if test='online == true'> AND coalesce(wdc.status, wdc.gb_status, wdc.status) = 'ON'</if> " +
             " <if test='online == false'> AND coalesce(wdc.status, wdc.gb_status, wdc.status) = 'OFF'</if> " +
@@ -247,6 +255,9 @@ public interface PlatformChannelMapper {
             " from wvp_device_channel wdc" +
             " left join wvp_platform_channel wpgc on wdc.id = wpgc.device_channel_id and wpgc.platform_id = #{platformId}" +
             " where wdc.channel_type = 0 and wpgc.platform_id is null" +
+            " AND (wdc.data_type = 1 " +
+            "      OR (wdc.gb_device_id IS NOT NULL AND length(trim(wdc.gb_device_id)) = 20) " +
+            "      OR (wpgc.custom_device_id IS NOT NULL AND length(trim(wpgc.custom_device_id)) = 20)) " +
             "<if test='channelIds != null'> AND wdc.id in " +
             "<foreach item='item' index='index' collection='channelIds' open='(' separator=',' close=')'> #{item} </foreach> " +
             "</if>" +

@@ -5,6 +5,7 @@ import com.ruoyi.wvp.common.InviteSessionType;
 import com.ruoyi.wvp.conf.UserSetting;
 import com.ruoyi.common.exception.SsrcTransactionNotFoundException;
 import com.ruoyi.wvp.gb28181.bean.*;
+import com.ruoyi.wvp.gb28181.event.protocol.GbChannelStreamStopEvent;
 import com.ruoyi.media.domain.SendRtpInfo;
 import com.ruoyi.media.domain.InviteStreamType;
 import com.ruoyi.wvp.gb28181.service.*;
@@ -24,6 +25,7 @@ import gov.nist.javax.sip.message.SIPRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 import javax.sip.InvalidArgumentException;
@@ -68,6 +70,9 @@ public class ByeRequestProcessor extends SIPRequestProcessorParent implements In
 
 	@Autowired
 	private IGbChannelService channelService;
+
+	@Autowired
+	private ApplicationEventPublisher applicationEventPublisher;
 
 	@Autowired
 	private IMediaServerService mediaServerService;
@@ -156,8 +161,16 @@ public class ByeRequestProcessor extends SIPRequestProcessorParent implements In
 
 				MediaInfo mediaInfo = mediaServerService.getMediaInfo(mediaServer, sendRtpItem.getApp(), streamId);
 
-				if (mediaInfo.getReaderCount() <= 0) {
+				if (mediaInfo != null && (mediaInfo.getReaderCount() == null || mediaInfo.getReaderCount() <= 0)) {
 					log.info("[收到bye] {} 无其它观看者，通知设备停止推流", streamId);
+					if (channel != null) {
+						try {
+							applicationEventPublisher.publishEvent(new GbChannelStreamStopEvent(this, channel,
+									sendRtpItem.getApp(), streamId));
+						} catch (Exception e) {
+							log.warn("[收到bye] 发布通道流停止事件失败：{}", e.getMessage());
+						}
+					}
 					if (sendRtpItem.getPlayType().equals(InviteStreamType.PLAY)) {
 						Device device = deviceService.getDeviceByDeviceId(sendRtpItem.getTargetId());
 						if (device == null) {

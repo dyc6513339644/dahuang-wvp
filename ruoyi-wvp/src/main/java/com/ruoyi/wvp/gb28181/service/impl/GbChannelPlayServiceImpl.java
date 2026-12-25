@@ -7,6 +7,8 @@ import com.ruoyi.wvp.gb28181.bean.CommonGBChannel;
 import com.ruoyi.wvp.gb28181.bean.InviteInfo;
 import com.ruoyi.wvp.gb28181.bean.Platform;
 import com.ruoyi.wvp.gb28181.bean.PlayException;
+import com.ruoyi.wvp.gb28181.event.protocol.GbChannelPlayEvent;
+import com.ruoyi.wvp.gb28181.event.protocol.GbChannelPlaybackEvent;
 import com.ruoyi.wvp.gb28181.service.IGbChannelPlayService;
 import com.ruoyi.wvp.gb28181.service.IPlayService;
 import com.ruoyi.wvp.service.bean.ErrorCallback;
@@ -14,6 +16,7 @@ import com.ruoyi.wvp.streamProxy.service.IStreamProxyPlayService;
 import com.ruoyi.wvp.streamPush.service.IStreamPushPlayService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import javax.sip.message.Response;
@@ -34,6 +37,9 @@ public class GbChannelPlayServiceImpl implements IGbChannelPlayService {
     @Autowired
     private UserSetting userSetting;
 
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
+
 
     @Override
     public void start(CommonGBChannel channel, InviteInfo inviteInfo, Platform platform, ErrorCallback<StreamInfo> callback) {
@@ -44,24 +50,21 @@ public class GbChannelPlayServiceImpl implements IGbChannelPlayService {
         log.info("[点播通用通道] 类型：{}， 通道： {}({})", inviteInfo.getSessionName(), channel.getGbName(), channel.getGbDeviceId());
         if ("Play".equalsIgnoreCase(inviteInfo.getSessionName())) {
             play(channel, platform, userSetting.getRecordSip(), callback);
-        }else if ("Playback".equals(inviteInfo.getSessionName())) {
+        }else if ("Playback".equalsIgnoreCase(inviteInfo.getSessionName())) {
             if (channel.getDataType() == ChannelDataType.GB28181.value) {
                 // 国标通道
                 playbackGbDeviceChannel(channel, inviteInfo.getStartTime(), inviteInfo.getStopTime(), callback);
-            } else if (channel.getDataType() == ChannelDataType.STREAM_PROXY.value) {
-                // 拉流代理
-                log.warn("[回放通用通道] 不支持回放拉流代理的录像： {}({})", channel.getGbName(), channel.getGbDeviceId());
-                throw new PlayException(Response.FORBIDDEN, "forbidden");
-            } else if (channel.getDataType() == ChannelDataType.STREAM_PUSH.value) {
-                // 推流
-                log.warn("[回放通用通道] 不支持回放推流的录像： {}({})", channel.getGbName(), channel.getGbDeviceId());
-                throw new PlayException(Response.FORBIDDEN, "forbidden");
             } else {
-                // 通道数据异常
-                log.error("[回放通用通道] 通道数据异常，无法识别通道来源： {}({})", channel.getGbName(), channel.getGbDeviceId());
-                throw new PlayException(Response.SERVER_INTERNAL_ERROR, "server internal error");
+                // 其他协议走事件解耦，由对应协议模块监听处理
+                GbChannelPlaybackEvent event = new GbChannelPlaybackEvent(this, channel,
+                        inviteInfo.getStartTime(), inviteInfo.getStopTime(), callback);
+                applicationEventPublisher.publishEvent(event);
+                if (!event.isHandled()) {
+                    log.info("[回放通用通道] 通道不支持录像回放： {}({})， 类型：{}", channel.getGbName(), channel.getGbDeviceId(), channel.getDataType());
+                    throw new PlayException(Response.NOT_IMPLEMENTED, "channel does not support playback");
+                }
             }
-        }else if ("Download".equals(inviteInfo.getSessionName())) {
+        }else if ("Download".equalsIgnoreCase(inviteInfo.getSessionName())) {
             if (channel.getDataType() == ChannelDataType.GB28181.value) {
                 int downloadSpeed = 4;
                 try {
@@ -72,23 +75,14 @@ public class GbChannelPlayServiceImpl implements IGbChannelPlayService {
 
                 // 国标通道
                 downloadGbDeviceChannel(channel, inviteInfo.getStartTime(), inviteInfo.getStopTime(), downloadSpeed, callback);
-            } else if (channel.getDataType() == ChannelDataType.STREAM_PROXY.value) {
-                // 拉流代理
-                log.warn("[下载通用通道录像] 不支持下载拉流代理的录像： {}({})", channel.getGbName(), channel.getGbDeviceId());
-                throw new PlayException(Response.FORBIDDEN, "forbidden");
-            } else if (channel.getDataType() == ChannelDataType.STREAM_PUSH.value) {
-                // 推流
-                log.warn("[下载通用通道录像] 不支持下载推流的录像： {}({})", channel.getGbName(), channel.getGbDeviceId());
-                throw new PlayException(Response.FORBIDDEN, "forbidden");
             } else {
-                // 通道数据异常
-                log.error("[回放通用通道] 通道数据异常，无法识别通道来源： {}({})", channel.getGbName(), channel.getGbDeviceId());
-                throw new PlayException(Response.SERVER_INTERNAL_ERROR, "server internal error");
+                log.info("[下载通用通道录像] 通道不支持录像下载： {}({})， 类型：{}", channel.getGbName(), channel.getGbDeviceId(), channel.getDataType());
+                throw new PlayException(Response.NOT_IMPLEMENTED, "channel does not support download");
             }
         }else {
             // 不支持的点播方式
-            log.error("[点播通用通道] 不支持的点播方式：{}， {}({})", inviteInfo.getSessionName(), channel.getGbName(), channel.getGbDeviceId());
-            throw new PlayException(Response.BAD_REQUEST, "bad request");
+            log.info("[点播通用通道] 不支持的点播方式：{}， {}({})", inviteInfo.getSessionName(), channel.getGbName(), channel.getGbDeviceId());
+            throw new PlayException(Response.NOT_IMPLEMENTED, "play type not supported");
         }
     }
 
@@ -109,9 +103,13 @@ public class GbChannelPlayServiceImpl implements IGbChannelPlayService {
                 playPush(channel, null, null, callback);
             }
         } else {
-            // 通道数据异常
-            log.error("[点播通用通道] 通道数据异常，无法识别通道来源： {}({})", channel.getGbName(), channel.getGbDeviceId());
-            throw new PlayException(Response.SERVER_INTERNAL_ERROR, "server internal error");
+            // 其他协议走事件解耦，由对应协议模块监听处理
+            GbChannelPlayEvent event = new GbChannelPlayEvent(this, channel, callback);
+            applicationEventPublisher.publishEvent(event);
+            if (!event.isHandled()) {
+                log.info("[点播通用通道] 通道协议不支持实时点播： {}({})， 类型：{}", channel.getGbName(), channel.getGbDeviceId(), channel.getDataType());
+                throw new PlayException(Response.NOT_IMPLEMENTED, "channel does not support play");
+            }
         }
     }
 

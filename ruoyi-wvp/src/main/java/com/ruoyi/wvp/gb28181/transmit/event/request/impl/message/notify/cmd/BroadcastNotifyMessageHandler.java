@@ -109,12 +109,12 @@ public class BroadcastNotifyMessageHandler extends SIPRequestProcessorParent imp
                 return;
             }
             if (channel.getDataType() != ChannelDataType.GB28181.value) {
-                // 只支持国标的语音喊话
-                log.warn("[INFO 消息] 只支持国标的语音喊话命令， 通道ID： {}", channel.getGbId());
+                // 非国标通道暂不支持语音喊话，明确回复不支持
+                log.info("[国标级联 语音喊话] 通道不支持语音广播， 通道ID： {}， 类型：{}", channel.getGbId(), channel.getDataType());
                 try {
-                    responseAck(request, Response.FORBIDDEN, "");
+                    responseAck(request, Response.NOT_IMPLEMENTED, "channel does not support audio broadcast");
                 } catch (SipException | InvalidArgumentException | ParseException e) {
-                    log.error("[命令发送失败] 错误信息: {}", e.getMessage());
+                    log.warn("[命令发送失败] 语音喊话不支持回复: {}", e.getMessage());
                 }
                 return;
             }

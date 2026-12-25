@@ -118,6 +118,18 @@ public class CommonChannelController extends BaseController {
     }
 
     /**
+     * 修改非国标通道的自定义国标信息
+     *
+     * @param channel
+     */
+    @PreAuthorize("@ss.hasPermi('wvp:channel:edit')")
+    @PostMapping("/customGb/update")
+    public AjaxResult updateCustomGb(@RequestBody CommonGBChannel channel) {
+        channelService.updateCustomGbInfo(channel);
+        return success();
+    }
+
+    /**
      * 重置通道
      *
      * @param id

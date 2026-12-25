@@ -3,6 +3,8 @@ package com.ruoyi.wvp.gb28181.service.impl;
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
+import com.ruoyi.common.enums.ErrorCode;
+import com.ruoyi.common.exception.ControllerException;
 import com.ruoyi.wvp.common.enums.ChannelDataType;
 import com.ruoyi.wvp.gb28181.bean.*;
 import com.ruoyi.wvp.gb28181.event.EventPublisher;
@@ -201,7 +203,7 @@ public class PlatformChannelServiceImpl implements IPlatformChannelService {
     @Transactional
     public int addAllChannel(Integer platformId) {
         List<CommonGBChannel> channelListNotShare = platformChannelMapper.queryNotShare(platformId, null);
-        Assert.notEmpty(channelListNotShare, "所有通道已共享");
+        Assert.notEmpty(channelListNotShare, "没有可共享的通道（非国标通道需先配置20位自定义国标编码）");
         return addChannelList(platformId, channelListNotShare);
     }
 
@@ -209,7 +211,7 @@ public class PlatformChannelServiceImpl implements IPlatformChannelService {
     @Transactional
     public int addChannels(Integer platformId, List<Integer> channelIds) {
         List<CommonGBChannel> channelListNotShare = platformChannelMapper.queryNotShare(platformId, channelIds);
-        Assert.notEmpty(channelListNotShare, "通道已共享");
+        Assert.notEmpty(channelListNotShare, "通道已共享或未配置自定义国标信息");
         return addChannelList(platformId, channelListNotShare);
     }
 
@@ -218,6 +220,16 @@ public class PlatformChannelServiceImpl implements IPlatformChannelService {
         Platform platform = platformMapper.query(platformId);
         if (platform == null) {
             return 0;
+        }
+        for (CommonGBChannel channel : channelList) {
+            if (channel.getDataType() != null && channel.getDataType() != ChannelDataType.GB28181.value) {
+                String gbDeviceId = channel.getGbDeviceId() == null ? "" : channel.getGbDeviceId().trim();
+                if (!gbDeviceId.matches("\\d{20}")) {
+                    throw new ControllerException(ErrorCode.ERROR100.getCode(),
+                            "通道【" + (channel.getGbName() == null ? channel.getGbId() : channel.getGbName()) + "】未配置20位自定义国标编码，无法共享到上级平台");
+                }
+                channel.setGbDeviceId(gbDeviceId);
+            }
         }
         int result = platformChannelMapper.addChannels(platformId, channelList);
         if (result > 0) {

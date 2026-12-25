@@ -35,12 +35,6 @@
             <artifactId>ruoyi-system</artifactId>
         </dependency>
 
-        <!-- ONVIF模块 -->
-        <dependency>
-            <groupId>com.ruoyi</groupId>
-            <artifactId>ruoyi-onvif</artifactId>
-        </dependency>
-
         <!-- 统一报警模块（国标报警旁路双写 wvp_alarms） -->
         <dependency>
             <groupId>com.ruoyi</groupId>

@@ -17,6 +17,7 @@ import org.dom4j.Element;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 
 import javax.sip.InvalidArgumentException;
 import javax.sip.RequestEvent;
@@ -94,15 +95,33 @@ public class DeviceInfoQueryMessageHandler extends SIPRequestProcessorParent imp
             }
             return;
         }
-        // 判断通道类型
+        // 非国标通道：用通道配置的自定义国标信息 + 设备基础信息合成 DeviceInfo 回复
         if (channel.getDataType() != ChannelDataType.GB28181.value) {
-            // 非国标通道不支持录像回放控制
-            log.warn("[DeviceInfo] 非国标通道不支持录像回放控制： 通道ID： {}", channel.getGbId());
+            Device origin = deviceService.getDevice(channel.getDataDeviceId());
+            Device infoDevice = new Device();
+            infoDevice.setDeviceId(channelId);
+            String name = channel.getGbName();
+            if (ObjectUtils.isEmpty(name)) {
+                name = origin != null ? origin.getName() : channelId;
+            }
+            infoDevice.setName(name);
+            String manufacturer = channel.getGbManufacturer();
+            if (ObjectUtils.isEmpty(manufacturer)) {
+                manufacturer = origin != null ? origin.getManufacturer() : null;
+            }
+            infoDevice.setManufacturer(ObjectUtils.isEmpty(manufacturer) ? "Unknown" : manufacturer);
+            String model = channel.getGbModel();
+            if (ObjectUtils.isEmpty(model)) {
+                model = origin != null ? origin.getDbModel() : null;
+            }
+            infoDevice.setDbModel(ObjectUtils.isEmpty(model) ? "Unknown" : model);
+            String firmware = origin != null ? origin.getFirmware() : null;
+            infoDevice.setFirmware(ObjectUtils.isEmpty(firmware) ? "V1.0" : firmware);
             try {
-                responseAck(request, Response.FORBIDDEN, "");
-            } catch (SipException | InvalidArgumentException | ParseException e) {
-                log.error("[命令发送失败] DeviceInfo查询回复: {}", e.getMessage());
-                return;
+                responseAck(request, Response.OK);
+                cmderFroPlatform.deviceInfoResponse(platform, infoDevice, sn, fromHeader.getTag());
+            } catch (Exception e) {
+                log.warn("[DeviceInfo] 非国标通道回复失败： 通道ID： {}， {}", channelId, e.getMessage());
             }
             return;
         }

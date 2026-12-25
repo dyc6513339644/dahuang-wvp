@@ -4,8 +4,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
-import com.ruoyi.onvif.domain.DeviceOnvifChannel;
-import com.ruoyi.onvif.mapper.DeviceOnvifChannelMapper;
+import com.ruoyi.wvp.gb28181.bean.CommonGBChannel;
+import com.ruoyi.wvp.mapper.CommonGBChannelMapper;
 import com.ruoyi.wvp.favorites.domain.FavoritesChannel;
 import com.ruoyi.wvp.favorites.domain.FavoritesGroup;
 import com.ruoyi.wvp.favorites.mapper.FavoritesChannelMapper;
@@ -36,7 +36,7 @@ public class FavoritesChannelServiceImpl implements IFavoritesChannelService {
     private FavoritesChannelMapper favoritesChannelMapper;
 
     @Autowired
-    private DeviceOnvifChannelMapper deviceOnvifChannelMapper;
+    private CommonGBChannelMapper commonGBChannelMapper;
 
     @Autowired
     private IUserChannelService userChannelService;
@@ -85,10 +85,11 @@ public class FavoritesChannelServiceImpl implements IFavoritesChannelService {
             throw new ServiceException("通道id不能为空");
         }
         Long userId = SecurityUtils.getUserId();
-        DeviceOnvifChannel channel = deviceOnvifChannelMapper.selectById(request.getChannelId());
+        CommonGBChannel channel = commonGBChannelMapper.queryById(request.getChannelId().intValue());
         if (channel == null) {
             throw new ServiceException("通道不存在或已被删除");
         }
+        Integer channelDbId = channel.getGbId();
         String deviceId = StringUtils.isNotEmpty(channel.getParentId()) ? channel.getParentId() : request.getDeviceId();
         checkDevicePermission(userId, deviceId);
         // 未指定收藏夹（或指定为 0）时直接收藏在根目录下
@@ -102,7 +103,7 @@ public class FavoritesChannelServiceImpl implements IFavoritesChannelService {
         // 同一用户同一通道只保留一条收藏：已收藏时不新增记录，直接更新归属收藏夹
         LambdaQueryWrapper<FavoritesChannel> exist = new LambdaQueryWrapper<>();
         exist.eq(FavoritesChannel::getUserId, userId)
-                .eq(FavoritesChannel::getChannelId, channel.getId())
+                .eq(FavoritesChannel::getChannelId, channelDbId.longValue())
                 .orderByAsc(FavoritesChannel::getId);
         List<FavoritesChannel> existList = favoritesChannelMapper.selectList(exist);
         if (!existList.isEmpty()) {
@@ -127,7 +128,7 @@ public class FavoritesChannelServiceImpl implements IFavoritesChannelService {
         FavoritesChannel entity = new FavoritesChannel();
         entity.setUserId(userId);
         entity.setFavoritesId(favoritesId);
-        entity.setChannelId(channel.getId());
+        entity.setChannelId(channelDbId.longValue());
         entity.setDeviceId(deviceId);
         entity.setChannelDeviceId(channelDeviceId);
         entity.setChannelName(channelName);
@@ -190,11 +191,13 @@ public class FavoritesChannelServiceImpl implements IFavoritesChannelService {
         if (channelIds.isEmpty()) {
             return;
         }
-        List<DeviceOnvifChannel> channels = deviceOnvifChannelMapper.selectBatchIds(channelIds);
-        Map<Long, DeviceOnvifChannel> channelMap = channels.stream()
-                .collect(Collectors.toMap(DeviceOnvifChannel::getId, channel -> channel, (a, b) -> a));
+        List<CommonGBChannel> channels = commonGBChannelMapper.queryByIds(
+                channelIds.stream().map(Long::intValue).collect(Collectors.toList()));
+        Map<Integer, CommonGBChannel> channelMap = channels.stream()
+                .collect(Collectors.toMap(CommonGBChannel::getGbId, channel -> channel, (a, b) -> a));
         for (FavoritesChannel favorite : list) {
-            DeviceOnvifChannel channel = channelMap.get(favorite.getChannelId());
+            CommonGBChannel channel = favorite.getChannelId() == null
+                    ? null : channelMap.get(favorite.getChannelId().intValue());
             if (channel == null) {
                 // 通道已被删除，保留快照名称并置为离线
                 favorite.setOnLine(false);

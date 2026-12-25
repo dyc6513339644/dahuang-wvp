@@ -597,4 +597,31 @@ public interface CommonGBChannelMapper {
 
     @SelectProvider(type = ChannelProvider.class, method = "queryByDataId")
     CommonGBChannel queryByDataId(@Param("dataType") Integer dataType, @Param("dataDeviceId") Integer dataDeviceId);
+
+    /**
+     * 更新非国标通道的自定义国标信息
+     */
+    @Update("UPDATE wvp_device_channel SET update_time=#{updateTime}" +
+            ", gb_device_id=#{gbDeviceId}" +
+            ", gb_name=#{gbName}" +
+            ", gb_parent_id=#{gbParentId}" +
+            ", gb_civil_code=#{gbCivilCode}" +
+            ", gb_address=#{gbAddress}" +
+            ", gb_owner=#{gbOwner}" +
+            ", gb_block=#{gbBlock}" +
+            ", gb_manufacturer=#{gbManufacturer}" +
+            ", gb_model=#{gbModel}" +
+            ", gb_ptz_type=#{gbPtzType}" +
+            ", gb_secrecy=#{gbSecrecy}" +
+            ", gb_longitude=#{gbLongitude}" +
+            ", gb_latitude=#{gbLatitude}" +
+            ", address=#{address}" +
+            " WHERE id=#{gbId}")
+    int updateCustomGb(CommonGBChannel channel);
+
+    /**
+     * 按国标编码查询通道ID
+     */
+    @Select("SELECT id FROM wvp_device_channel WHERE gb_device_id = #{gbDeviceId}")
+    List<Integer> queryIdsByGbDeviceId(@Param("gbDeviceId") String gbDeviceId);
 }

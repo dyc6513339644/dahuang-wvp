@@ -6,6 +6,8 @@ import com.ruoyi.wvp.gb28181.bean.CommonGBChannel;
 import com.ruoyi.wvp.gb28181.bean.Device;
 import com.ruoyi.wvp.gb28181.bean.DeviceChannel;
 import com.ruoyi.wvp.gb28181.bean.Platform;
+import com.ruoyi.wvp.gb28181.bean.RecordInfo;
+import com.ruoyi.wvp.gb28181.event.protocol.GbChannelRecordQueryEvent;
 import com.ruoyi.wvp.gb28181.event.record.RecordEndEventListener;
 import com.ruoyi.wvp.gb28181.service.IDeviceChannelService;
 import com.ruoyi.wvp.gb28181.service.IDeviceService;
@@ -21,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.dom4j.Element;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 import javax.sip.InvalidArgumentException;
@@ -55,6 +58,9 @@ public class RecordInfoQueryMessageHandler extends SIPRequestProcessorParent imp
 
     @Autowired
     private RecordEndEventListener recordEndEventListener;
+
+    @Autowired
+    private ApplicationEventPublisher applicationEventPublisher;
 
     @Override
     public void afterPropertiesSet() throws Exception {
@@ -107,11 +113,46 @@ public class RecordInfoQueryMessageHandler extends SIPRequestProcessorParent imp
             return;
         }
         if (channel.getDataType() != ChannelDataType.GB28181.value) {
-            log.info("[平台查询录像记录] 只支持查询国标28181的录像数据 {}/{}", platform.getName(), channelId );
+            // 非国标通道先走事件由协议插件查询，未处理时兼容返回空录像列表
+            String reqSn = String.valueOf(sn);
+            GbChannelRecordQueryEvent event = new GbChannelRecordQueryEvent(this, channel, channelId, reqSn,
+                    startTime, endTime, type, (code, msg, recordInfo) -> {
+                        try {
+                            RecordInfo result = recordInfo;
+                            if (result == null) {
+                                result = new RecordInfo();
+                                result.setChannelId(channelId);
+                                result.setDeviceId(channel.getGbDeviceId());
+                                result.setSn(reqSn);
+                                result.setSumNum(0);
+                                result.setRecordList(null);
+                            }
+                            responseAck(request, Response.OK);
+                            cmderFroPlatform.recordInfo(channel, platform, request.getFromTag(), result);
+                        } catch (Exception e) {
+                            log.warn("[平台查询录像记录] 协议通道回复录像列表失败: {}", e.getMessage());
+                        }
+                    });
             try {
-                responseAck(request, Response.NOT_IMPLEMENTED); // 回复未实现
-            } catch (SipException | InvalidArgumentException | ParseException e) {
-                log.error("[命令发送失败] 平台查询录像记录: {}", e.getMessage());
+                applicationEventPublisher.publishEvent(event);
+            } catch (Exception e) {
+                log.warn("[平台查询录像记录] 协议通道事件处理失败: {}", e.getMessage());
+            }
+            if (event.isHandled()) {
+                return;
+            }
+            log.info("[平台查询录像记录] 非国标通道返回空录像列表 {}/{}", platform.getName(), channelId);
+            try {
+                responseAck(request, Response.OK);
+                RecordInfo empty = new RecordInfo();
+                empty.setChannelId(channelId);
+                empty.setDeviceId(channel.getGbDeviceId());
+                empty.setSn(reqSn);
+                empty.setSumNum(0);
+                empty.setRecordList(null);
+                cmderFroPlatform.recordInfo(channel, platform, request.getFromTag(), empty);
+            } catch (Exception e) {
+                log.warn("[平台查询录像记录] 非国标通道回复空录像列表失败: {}", e.getMessage());
             }
             return;
         }

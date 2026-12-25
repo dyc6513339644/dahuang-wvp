@@ -118,17 +118,133 @@ public class GbChannelServiceImpl implements IGbChannelService {
             log.warn("[更新通道] 未找到数据库ID，更新失败， {}({})", commonGBChannel.getGbName(), commonGBChannel.getGbDeviceId());
             return 0;
         }
+        CommonGBChannel oldChannel = commonGBChannelMapper.queryById(commonGBChannel.getGbId());
+        if (oldChannel == null) {
+            log.warn("[更新通道] 通道不存在，更新失败， {}", commonGBChannel.getGbId());
+            return 0;
+        }
+        boolean idChanged = false;
+        if (oldChannel.getDataType() != null && oldChannel.getDataType() != ChannelDataType.GB28181.value) {
+            String gbDeviceId = commonGBChannel.getGbDeviceId() == null ? "" : commonGBChannel.getGbDeviceId().trim();
+            if (!gbDeviceId.isEmpty()) {
+                if (!gbDeviceId.matches("\\d{20}")) {
+                    throw new ControllerException(ErrorCode.ERROR100.getCode(), "国标编码必须为20位数字");
+                }
+                List<Integer> sameIds = commonGBChannelMapper.queryIdsByGbDeviceId(gbDeviceId);
+                for (Integer sameId : sameIds) {
+                    if (sameId != null && sameId != commonGBChannel.getGbId()) {
+                        throw new ControllerException(ErrorCode.ERROR100.getCode(), "国标编码已被其他通道占用");
+                    }
+                }
+                commonGBChannel.setGbDeviceId(gbDeviceId);
+            } else {
+                commonGBChannel.setGbDeviceId(null);
+            }
+            String gbParentId = commonGBChannel.getGbParentId() == null ? "" : commonGBChannel.getGbParentId().trim();
+            if (!gbParentId.isEmpty() && !gbParentId.matches("\\d{20}")) {
+                throw new ControllerException(ErrorCode.ERROR100.getCode(), "父节点编码必须为20位数字");
+            }
+            commonGBChannel.setGbParentId(gbParentId.isEmpty() ? null : gbParentId);
+            String oldGbDeviceId = oldChannel.getGbDeviceId() == null ? "" : oldChannel.getGbDeviceId();
+            idChanged = !oldGbDeviceId.equals(commonGBChannel.getGbDeviceId() == null ? "" : commonGBChannel.getGbDeviceId());
+        }
         commonGBChannel.setUpdateTime(DateUtil.getNow());
         int result = commonGBChannelMapper.update(commonGBChannel);
         if (result > 0) {
-            try {
-                // 发送通知
-                eventPublisher.catalogEventPublish(null, commonGBChannel, CatalogEvent.UPDATE);
-            } catch (Exception e) {
-                log.warn("[更新通道通知] 发送失败，{}", commonGBChannel.getGbDeviceId(), e);
+            if (idChanged) {
+                notifyCustomGbChanged(oldChannel, commonGBChannel);
+            } else {
+                try {
+                    // 发送通知
+                    eventPublisher.catalogEventPublish(null, commonGBChannel, CatalogEvent.UPDATE);
+                } catch (Exception e) {
+                    log.warn("[更新通道通知] 发送失败，{}", commonGBChannel.getGbDeviceId(), e);
+                }
             }
         }
         return result;
+    }
+
+    /**
+     * 更新非国标通道的自定义国标信息
+     */
+    @Override
+    @Transactional
+    public void updateCustomGbInfo(CommonGBChannel commonGBChannel) {
+        if (commonGBChannel == null || commonGBChannel.getGbId() <= 0) {
+            throw new ControllerException(ErrorCode.ERROR100.getCode(), "通道ID不可为空");
+        }
+        CommonGBChannel oldChannel = commonGBChannelMapper.queryById(commonGBChannel.getGbId());
+        if (oldChannel == null) {
+            throw new ControllerException(ErrorCode.ERROR100.getCode(), "通道不存在");
+        }
+        if (oldChannel.getDataType() == null || oldChannel.getDataType() == ChannelDataType.GB28181.value) {
+            throw new ControllerException(ErrorCode.ERROR100.getCode(), "仅非国标通道支持自定义国标信息");
+        }
+        String gbDeviceId = commonGBChannel.getGbDeviceId() == null ? "" : commonGBChannel.getGbDeviceId().trim();
+        if (!gbDeviceId.matches("\\d{20}")) {
+            throw new ControllerException(ErrorCode.ERROR100.getCode(), "国标编码必须为20位数字");
+        }
+        List<Integer> sameIds = commonGBChannelMapper.queryIdsByGbDeviceId(gbDeviceId);
+        for (Integer sameId : sameIds) {
+            if (sameId != null && sameId != oldChannel.getGbId()) {
+                throw new ControllerException(ErrorCode.ERROR100.getCode(), "国标编码已被其他通道占用");
+            }
+        }
+        String gbParentId = commonGBChannel.getGbParentId() == null ? "" : commonGBChannel.getGbParentId().trim();
+        if (!gbParentId.isEmpty() && !gbParentId.matches("\\d{20}")) {
+            throw new ControllerException(ErrorCode.ERROR100.getCode(), "父节点编码必须为20位数字");
+        }
+        commonGBChannel.setGbDeviceId(gbDeviceId);
+        commonGBChannel.setGbParentId(gbParentId.isEmpty() ? null : gbParentId);
+        commonGBChannel.setUpdateTime(DateUtil.getNow());
+        int result = commonGBChannelMapper.updateCustomGb(commonGBChannel);
+        if (result > 0) {
+            CommonGBChannel newChannel = commonGBChannelMapper.queryById(commonGBChannel.getGbId());
+            if (newChannel != null) {
+                newChannel.setGbDeviceId(gbDeviceId);
+                newChannel.setGbName(commonGBChannel.getGbName());
+                newChannel.setGbParentId(commonGBChannel.getGbParentId());
+                newChannel.setGbCivilCode(commonGBChannel.getGbCivilCode());
+                newChannel.setGbAddress(commonGBChannel.getGbAddress());
+                newChannel.setGbOwner(commonGBChannel.getGbOwner());
+                newChannel.setGbBlock(commonGBChannel.getGbBlock());
+                newChannel.setGbManufacturer(commonGBChannel.getGbManufacturer());
+                newChannel.setGbModel(commonGBChannel.getGbModel());
+                newChannel.setGbPtzType(commonGBChannel.getGbPtzType());
+                newChannel.setGbSecrecy(commonGBChannel.getGbSecrecy());
+                newChannel.setGbLongitude(commonGBChannel.getGbLongitude());
+                newChannel.setGbLatitude(commonGBChannel.getGbLatitude());
+                newChannel.setAddress(commonGBChannel.getAddress());
+            }
+            notifyCustomGbChanged(oldChannel, newChannel == null ? commonGBChannel : newChannel);
+        }
+    }
+
+    /**
+     * 通道自定义国标信息变化后通知已共享的上级平台；编码变化时先发旧编码删除再发新编码新增
+     */
+    private void notifyCustomGbChanged(CommonGBChannel oldChannel, CommonGBChannel newChannel) {
+        List<Platform> platforms = platformChannelMapper.queryPlatFormListByChannelList(Collections.singletonList(newChannel.getGbId()));
+        if (platforms == null || platforms.isEmpty()) {
+            return;
+        }
+        String oldGbDeviceId = oldChannel.getGbDeviceId() == null ? "" : oldChannel.getGbDeviceId();
+        String newGbDeviceId = newChannel.getGbDeviceId() == null ? "" : newChannel.getGbDeviceId();
+        boolean idChanged = !oldGbDeviceId.equals(newGbDeviceId);
+        for (Platform platform : platforms) {
+            try {
+                if (idChanged) {
+                    eventPublisher.catalogEventPublish(platform, oldChannel, CatalogEvent.DEL);
+                }
+                // 编码被清空时只删除旧编码，不再推送空编码
+                if (!newGbDeviceId.isEmpty()) {
+                    eventPublisher.catalogEventPublish(platform, newChannel, idChanged ? CatalogEvent.ADD : CatalogEvent.UPDATE);
+                }
+            } catch (Exception e) {
+                log.warn("[自定义国标信息] 目录通知失败， 平台：{}， 通道：{}", platform.getServerGBId(), newGbDeviceId, e);
+            }
+        }
     }
 
     @Override

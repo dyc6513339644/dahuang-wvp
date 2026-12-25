@@ -26,6 +26,11 @@ public class PlatformChannel extends CommonGBChannel {
     private String customDeviceId;
 
     /**
+     * 通道自定义国标编码（wvp_device_channel.gb_device_id，非国标通道手动配置的20位编码）
+     */
+    private String customGbDeviceId;
+
+    /**
      * 国标-名称
      */
     private String customName;

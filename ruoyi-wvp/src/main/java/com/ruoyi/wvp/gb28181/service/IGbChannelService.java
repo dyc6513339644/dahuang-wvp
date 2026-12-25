@@ -19,6 +19,9 @@ public interface IGbChannelService {
 
     int update(CommonGBChannel commonGBChannel);
 
+    /** 更新非国标通道的自定义国标信息 */
+    void updateCustomGbInfo(CommonGBChannel commonGBChannel);
+
     void updateMapLocation(int id, String longitude, String latitude, String address);
 
     int offline(CommonGBChannel commonGBChannel);

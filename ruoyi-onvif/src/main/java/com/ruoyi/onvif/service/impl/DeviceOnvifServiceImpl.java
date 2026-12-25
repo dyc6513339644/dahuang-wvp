@@ -262,14 +262,8 @@ public class DeviceOnvifServiceImpl implements IDeviceOnvifService, ApplicationE
             if (x == 0 && y == 0 && z == 0) {
                 OnvifUtils.ptzStop(deviceOnvif.getIp(), deviceOnvif.getPort().intValue(), deviceOnvif.getUserName(), deviceOnvif.getPassword(), channel.getChannelNo());
             }else {
-                double speed=x;
-                if(y>0){
-                    speed=y;
-                }
-                if(z>0){
-                    speed=z;
-                }
-                OnvifUtils.ptzMove(deviceOnvif.getIp(), deviceOnvif.getPort().intValue(), deviceOnvif.getUserName(), deviceOnvif.getPassword(), channel.getChannelNo(), command, speed);
+                // 直接按归一化速度下发，支持斜向移动与变倍组合
+                OnvifUtils.ptzContinuousMove(deviceOnvif.getIp(), deviceOnvif.getPort().intValue(), deviceOnvif.getUserName(), deviceOnvif.getPassword(), channel.getChannelNo(), x, y, z);
             }
         } catch (Exception e) {
             log.error("云台控制失败", e.getMessage());
