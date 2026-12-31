@@ -55,6 +55,7 @@ public class CloudRecordController extends BaseController {
      * @param mediaServerId 流媒体ID，置空则查询全部
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:record:list')")
     @ResponseBody
     @GetMapping("/date/list")
     public AjaxResult openRtpServer(@RequestParam(required = true) String app, @RequestParam(required = true) String stream, @RequestParam(required = false) Integer year, @RequestParam(required = false) Integer month, @RequestParam(required = false) String mediaServerId
@@ -100,7 +101,7 @@ public class CloudRecordController extends BaseController {
      * @param callId        每次录像的唯一标识，置空则查询全部流媒体
      * @return
      */
-    @PreAuthorize("@ss.hasPermi('wvp:record:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:record:list')")
     @ResponseBody
     @GetMapping("/list")
     public TableDataInfo openRtpServer(
@@ -167,6 +168,7 @@ public class CloudRecordController extends BaseController {
      * @param remoteHost 返回地址时的远程地址
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:record:edit')")
     @ResponseBody
     @GetMapping("/task/add")
     public String addTask(HttpServletRequest request, @RequestParam(required = false) String app, @RequestParam(required = false) String stream, @RequestParam(required = false) String mediaServerId, @RequestParam(required = false) String startTime, @RequestParam(required = false) String endTime, @RequestParam(required = false) String callId, @RequestParam(required = false) String remoteHost) {
@@ -198,6 +200,7 @@ public class CloudRecordController extends BaseController {
      * @param isEnd 是否结束
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:record:list')")
     @ResponseBody
     @GetMapping("/task/list")
     public JSONArray queryTaskList(HttpServletRequest request, @RequestParam(required = false) String app, @RequestParam(required = false) String stream, @RequestParam(required = false) String callId, @RequestParam(required = false) String taskId, @RequestParam(required = false) String mediaServerId, @RequestParam(required = false) Boolean isEnd) {
@@ -220,6 +223,7 @@ public class CloudRecordController extends BaseController {
      * @param recordId 录像记录的ID，用于精准收藏一个视频文件
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:record:edit')")
     @ResponseBody
     @GetMapping("/collect/add")
     public int addCollect(@RequestParam(required = false) String app, @RequestParam(required = false) String stream, @RequestParam(required = false) String mediaServerId, @RequestParam(required = false) String startTime, @RequestParam(required = false) String endTime, @RequestParam(required = false) String callId, @RequestParam(required = false) Integer recordId) {
@@ -243,6 +247,7 @@ public class CloudRecordController extends BaseController {
      * @param recordId 录像记录的ID，用于精准精准移除一个视频文件的收藏
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:record:edit')")
     @ResponseBody
     @GetMapping("/collect/delete")
     public int deleteCollect(@RequestParam(required = false) String app, @RequestParam(required = false) String stream, @RequestParam(required = false) String mediaServerId, @RequestParam(required = false) String startTime, @RequestParam(required = false) String endTime, @RequestParam(required = false) String callId, @RequestParam(required = false) Integer recordId) {
@@ -281,6 +286,7 @@ public class CloudRecordController extends BaseController {
      * @param callId        每次录像的唯一标识，置空则查询全部流媒体
      * @param ids           指定的Id
      */
+    @PreAuthorize("@ss.hasPermi('wvp:record:download')")
     @ResponseBody
     @GetMapping("/zip")
     public void downloadZipFile(HttpServletResponse response, @RequestParam(required = false) String query, @RequestParam(required = false) String app, @RequestParam(required = false) String stream, @RequestParam(required = false) String startTime, @RequestParam(required = false) String endTime, @RequestParam(required = false) String mediaServerId, @RequestParam(required = false) String callId, @RequestParam(required = false) List<Integer> ids
@@ -364,6 +370,7 @@ public class CloudRecordController extends BaseController {
      * @param callId        每次录像的唯一标识，置空则查询全部流媒体
      * @param remoteHost    拼接播放地址时使用的远程地址
      */
+    @PreAuthorize("@ss.hasPermi('wvp:record:list')")
     @ResponseBody
     @GetMapping("/list-url")
     public TableDataInfo getListWithUrl(

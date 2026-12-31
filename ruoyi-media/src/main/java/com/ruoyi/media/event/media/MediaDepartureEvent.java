@@ -11,6 +11,17 @@ public class MediaDepartureEvent extends MediaEvent {
         super(source);
     }
 
+    /** 流实例创建时间戳(秒)，来自 ZLM on_stream_changed */
+    private Long createStamp;
+
+    public Long getCreateStamp() {
+        return createStamp;
+    }
+
+    public void setCreateStamp(Long createStamp) {
+        this.createStamp = createStamp;
+    }
+
     public static MediaDepartureEvent getInstance(Object source, OnStreamChangedHookParam hookParam, MediaServer mediaServer){
         MediaDepartureEvent mediaDepartureEven = new MediaDepartureEvent(source);
         mediaDepartureEven.setApp(hookParam.getApp());

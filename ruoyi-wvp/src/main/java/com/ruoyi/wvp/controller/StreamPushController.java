@@ -109,6 +109,7 @@ public class StreamPushController extends BaseController {
         return success();
     }
 
+    @PreAuthorize("@ss.hasPermi('wvp:push:add')")
     @PostMapping(value = "upload")
     @ResponseBody
     public DeferredResult<ResponseEntity<WVPResult<Object>>> uploadChannelFile(@RequestParam(value = "file") MultipartFile file) {
@@ -247,6 +248,7 @@ public class StreamPushController extends BaseController {
         return success();
     }
 
+    @PreAuthorize("@ss.hasPermi('wvp:push:remove')")
     @DeleteMapping(value = "/batchRemove")
     @ResponseBody
     public void batchStop(@RequestBody BatchRemoveParam ids) {

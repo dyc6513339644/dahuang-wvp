@@ -190,6 +190,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="parentId != null  and parentId != ''"> and parent_id = #{parentId}</if>
             <if test="dataType != null "> and data_type = #{dataType}</if>
             <if test="dataDeviceId != null "> and data_device_id = #{dataDeviceId}</if>
+            <if test="protocolTypes != null and protocolTypes.size() > 0">
+                AND EXISTS (
+                    SELECT 1 FROM wvp_device d
+                    WHERE d.id = wvp_device_channel.data_device_id
+                    AND d.protocol_type IN
+                    <foreach collection="protocolTypes" item="protocolType" open="(" separator="," close=")">
+                        #{protocolType}
+                    </foreach>
+                )
+            </if>
             <if test="filterGps != null and filterGps == true">
                 and longitude is not null and latitude is not null and longitude != 0 and latitude != 0
             </if>
@@ -206,6 +216,16 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="reqVo.parentId != null  and reqVo.parentId != ''"> and parent_id = #{reqVo.parentId}</if>
             <if test="reqVo.dataType != null "> and data_type = #{reqVo.dataType}</if>
             <if test="reqVo.dataDeviceId != null "> and data_device_id = #{reqVo.dataDeviceId}</if>
+            <if test="reqVo.protocolTypes != null and reqVo.protocolTypes.size() > 0">
+                AND EXISTS (
+                    SELECT 1 FROM wvp_device d
+                    WHERE d.id = wvp_device_channel.data_device_id
+                    AND d.protocol_type IN
+                    <foreach collection="reqVo.protocolTypes" item="protocolType" open="(" separator="," close=")">
+                        #{protocolType}
+                    </foreach>
+                )
+            </if>
             <if test="reqVo.filterGps != null and reqVo.filterGps == true">
                 and longitude is not null and latitude is not null and longitude != 0 and latitude != 0
             </if>

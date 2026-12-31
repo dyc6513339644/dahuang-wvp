@@ -34,7 +34,10 @@ import org.dom4j.Element;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.ObjectUtils;
@@ -45,6 +48,7 @@ import javax.sip.message.Response;
 import javax.validation.constraints.NotNull;
 import java.text.ParseException;
 import java.util.*;
+import java.util.function.Supplier;
 
 import static com.ruoyi.common.utils.PageUtils.startPage;
 import static com.ruoyi.wvp.gb28181.utils.XmlUtil.getText;
@@ -56,6 +60,12 @@ import static com.ruoyi.wvp.gb28181.utils.XmlUtil.getText;
 @Service
 @DS("master")
 public class DeviceChannelServiceImpl implements IDeviceChannelService {
+
+    /** 目录同步更新/删除每批提交的通道数，拆小事务避免上万条通道长时间锁库 */
+    private static final int SYNC_BATCH_CHUNK_SIZE = 1000;
+
+    /** 目录同步新增每批行数，多值 INSERT 受数据库绑定参数个数上限约束，保持 500 */
+    private static final int SYNC_ADD_CHUNK_SIZE = 500;
 
     @Autowired
     private EventPublisher eventPublisher;
@@ -87,6 +97,16 @@ public class DeviceChannelServiceImpl implements IDeviceChannelService {
 
     @Autowired
     private ISIPCommander cmder;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
+    /** 在独立事务中执行一批写入，目录同步分批提交（牺牲整体原子性换短事务不锁库） */
+    private <T> T executeInNewTransaction(Supplier<T> action) {
+        TransactionTemplate transactionTemplate = new TransactionTemplate(transactionManager);
+        transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        return transactionTemplate.execute(status -> action.get());
+    }
 
 
     @Override
@@ -167,31 +187,19 @@ public class DeviceChannelServiceImpl implements IDeviceChannelService {
                 }
             });
 
-            int limitCount = 500;
+            // 按批独立提交：单设备上万条通道时分批落库，避免一个大事务长时间占用写锁
             if (!addChannelList.isEmpty()) {
-                if (addChannelList.size() > limitCount) {
-                    for (int i = 0; i < addChannelList.size(); i += limitCount) {
-                        int toIndex = i + limitCount;
-                        if (i + limitCount > addChannelList.size()) {
-                            toIndex = addChannelList.size();
-                        }
-                        result += channelMapper.batchAdd(addChannelList.subList(i, toIndex));
-                    }
-                } else {
-                    result += channelMapper.batchAdd(addChannelList);
+                for (int i = 0; i < addChannelList.size(); i += SYNC_ADD_CHUNK_SIZE) {
+                    final int fromIndex = i;
+                    final int toIndex = Math.min(i + SYNC_ADD_CHUNK_SIZE, addChannelList.size());
+                    result += executeInNewTransaction(() -> channelMapper.batchAdd(addChannelList.subList(fromIndex, toIndex)));
                 }
             }
             if (!updateChannelList.isEmpty()) {
-                if (updateChannelList.size() > limitCount) {
-                    for (int i = 0; i < updateChannelList.size(); i += limitCount) {
-                        int toIndex = i + limitCount;
-                        if (i + limitCount > updateChannelList.size()) {
-                            toIndex = updateChannelList.size();
-                        }
-                        result += channelMapper.batchUpdate(updateChannelList.subList(i, toIndex));
-                    }
-                } else {
-                    result += channelMapper.batchUpdate(updateChannelList);
+                for (int i = 0; i < updateChannelList.size(); i += SYNC_BATCH_CHUNK_SIZE) {
+                    final int fromIndex = i;
+                    final int toIndex = Math.min(i + SYNC_BATCH_CHUNK_SIZE, updateChannelList.size());
+                    result += executeInNewTransaction(() -> channelMapper.batchUpdate(updateChannelList.subList(fromIndex, toIndex)));
                 }
             }
         }
@@ -541,7 +549,6 @@ public class DeviceChannelServiceImpl implements IDeviceChannelService {
     }
 
     @Override
-    @Transactional
     public boolean resetChannels(int deviceDbId, List<DeviceChannel> deviceChannelList) {
         if (CollectionUtils.isEmpty(deviceChannelList)) {
             return false;
@@ -646,57 +653,46 @@ public class DeviceChannelServiceImpl implements IDeviceChannelService {
             log.info("通道重设，数据为空={}", deviceChannelList);
             return false;
         }
-        int limitCount = 500;
-        if (!addChannels.isEmpty()) {
-            if (addChannels.size() > limitCount) {
-                for (int i = 0; i < addChannels.size(); i += limitCount) {
-                    int toIndex = i + limitCount;
-                    if (i + limitCount > addChannels.size()) {
-                        toIndex = addChannels.size();
-                    }
-                    channelMapper.batchAdd(addChannels.subList(i, toIndex));
+        // 分批独立提交：单设备上万条通道时避免一个大事务长时间占住写锁（SQLite 单写库尤甚），
+        // 中途失败时已提交批次不回滚，差量数据等下次目录同步自愈
+        int committed = 0;
+        try {
+            if (!addChannels.isEmpty()) {
+                for (int i = 0; i < addChannels.size(); i += SYNC_ADD_CHUNK_SIZE) {
+                    final int fromIndex = i;
+                    final int toIndex = Math.min(i + SYNC_ADD_CHUNK_SIZE, addChannels.size());
+                    committed += executeInNewTransaction(() -> channelMapper.batchAdd(addChannels.subList(fromIndex, toIndex)));
                 }
-            } else {
-                channelMapper.batchAdd(addChannels);
             }
-        }
-        if (!updateChannels.isEmpty()) {
-            if (updateChannels.size() > limitCount) {
-                for (int i = 0; i < updateChannels.size(); i += limitCount) {
-                    int toIndex = i + limitCount;
-                    if (i + limitCount > updateChannels.size()) {
-                        toIndex = updateChannels.size();
-                    }
-                    channelMapper.batchUpdate(updateChannels.subList(i, toIndex));
+            if (!updateChannels.isEmpty()) {
+                for (int i = 0; i < updateChannels.size(); i += SYNC_BATCH_CHUNK_SIZE) {
+                    final int fromIndex = i;
+                    final int toIndex = Math.min(i + SYNC_BATCH_CHUNK_SIZE, updateChannels.size());
+                    committed += executeInNewTransaction(() -> channelMapper.batchUpdate(updateChannels.subList(fromIndex, toIndex)));
                 }
-            } else {
-                channelMapper.batchUpdate(updateChannels);
+                // 不对收到的通道做比较，已确定是否真的发生变化，所以不发送更新通知
             }
-            // 不对收到的通道做比较，已确定是否真的发生变化，所以不发送更新通知
-
-        }
-        if (!deleteChannels.isEmpty()) {
-            try {
-                // 这些通道可能关联了，上级平台需要删除同时发送消息
-                List<Integer> ids = new ArrayList<>();
-                deleteChannels.stream().forEach(deviceChannel -> {
-                    ids.add(deviceChannel.getId());
-                });
-                platformChannelService.removeChannels(ids);
-            } catch (Exception e) {
-                log.error("[移除通道国标级联共享失败]", e);
-            }
-            if (deleteChannels.size() > limitCount) {
-                for (int i = 0; i < deleteChannels.size(); i += limitCount) {
-                    int toIndex = i + limitCount;
-                    if (i + limitCount > deleteChannels.size()) {
-                        toIndex = deleteChannels.size();
-                    }
-                    channelMapper.batchDel(deleteChannels.subList(i, toIndex));
+            if (!deleteChannels.isEmpty()) {
+                try {
+                    // 这些通道可能关联了，上级平台需要删除同时发送消息
+                    List<Integer> ids = new ArrayList<>();
+                    deleteChannels.stream().forEach(deviceChannel -> {
+                        ids.add(deviceChannel.getId());
+                    });
+                    platformChannelService.removeChannels(ids);
+                } catch (Exception e) {
+                    log.error("[移除通道国标级联共享失败]", e);
                 }
-            } else {
-                channelMapper.batchDel(deleteChannels);
+                for (int i = 0; i < deleteChannels.size(); i += SYNC_BATCH_CHUNK_SIZE) {
+                    final int fromIndex = i;
+                    final int toIndex = Math.min(i + SYNC_BATCH_CHUNK_SIZE, deleteChannels.size());
+                    committed += executeInNewTransaction(() -> channelMapper.batchDel(deleteChannels.subList(fromIndex, toIndex)));
+                }
             }
+        } catch (RuntimeException e) {
+            log.error("[目录同步] 通道分批写入中断，已提交 {} 条（新增 {}、更新 {}、删除 {}），设备ID: {}",
+                    committed, addChannels.size(), updateChannels.size(), deleteChannels.size(), deviceDbId, e);
+            throw e;
         }
         return true;
 

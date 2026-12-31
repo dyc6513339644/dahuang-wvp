@@ -38,6 +38,7 @@ import javax.sip.SipFactory;
 import javax.sip.header.CallIdHeader;
 import javax.sip.message.Request;
 import java.text.ParseException;
+import java.util.Objects;
 
 /**
  * @description:设备能力接口，用于定义设备的控制、查询能力
@@ -331,7 +332,7 @@ public class SIPCommander implements ISIPCommander {
 
         Request request = headerProvider.createInviteRequest(device, channel.getDeviceId(), content.toString(), SipUtils.getNewViaTag(), SipUtils.getNewFromTag(), null, ssrcInfo.getSsrc(),sipSender.getNewCallIdHeader(sipLayer.getLocalIp(device.getLocalIp()),device.getTransport()));
         sipSender.transmitRequest(sipLayer.getLocalIp(device.getLocalIp()), request, (e -> {
-            sessionManager.removeByStream(ssrcInfo.getApp(), ssrcInfo.getStream());
+            sessionManager.removeByStreamIfSsrc(ssrcInfo.getApp(), ssrcInfo.getStream(), ssrcInfo.getSsrc());
             mediaServerService.releaseSsrc(mediaServerItem.getId(), ssrcInfo.getSsrc());
             errorEvent.response(e);
         }), e -> {
@@ -341,7 +342,7 @@ public class SIPCommander implements ISIPCommander {
             SsrcTransaction ssrcTransaction = SsrcTransaction.buildForDevice(device.getDeviceId(), channel.getId(),
                     callId,ssrcInfo.getApp(), ssrcInfo.getStream(), ssrcInfo.getSsrc(), mediaServerItem.getId(), response,
                     InviteSessionType.PLAY);
-            sessionManager.put(ssrcTransaction);
+            registerTransaction(device, channel, ssrcTransaction);
             okEvent.response(e);
         }, timeout);
     }
@@ -434,10 +435,10 @@ public class SIPCommander implements ISIPCommander {
             ResponseEvent responseEvent = (ResponseEvent) event.event;
             SIPResponse response = (SIPResponse) responseEvent.getResponse();
             SsrcTransaction ssrcTransaction = SsrcTransaction.buildForDevice(device.getDeviceId(),
-                    channel.getId(), sipSender.getNewCallIdHeader(sipLayer.getLocalIp(device.getLocalIp()),
-                            device.getTransport()).getCallId(), ssrcInfo.getApp(), ssrcInfo.getStream(), ssrcInfo.getSsrc(),
-                    mediaServerItem.getId(), response, InviteSessionType.PLAYBACK);
-            sessionManager.put(ssrcTransaction);
+                    channel.getId(), response.getCallIdHeader().getCallId(), ssrcInfo.getApp(),
+                    ssrcInfo.getStream(), ssrcInfo.getSsrc(), mediaServerItem.getId(), response,
+                    InviteSessionType.PLAYBACK);
+            registerTransaction(device, channel, ssrcTransaction);
             okEvent.response(event);
         }, timeout);
     }
@@ -530,7 +531,7 @@ public class SIPCommander implements ISIPCommander {
             SsrcTransaction ssrcTransaction = SsrcTransaction.buildForDevice(device.getDeviceId(), channel.getId(),
                     response.getCallIdHeader().getCallId(), ssrcInfo.getApp(), ssrcInfo.getStream(), ssrc,
                     mediaServerItem.getId(), response, InviteSessionType.DOWNLOAD);
-            sessionManager.put(ssrcTransaction);
+            registerTransaction(device, channel, ssrcTransaction);
             okEvent.response(event);
         }, timeout);
     }
@@ -589,17 +590,59 @@ public class SIPCommander implements ISIPCommander {
         Request request = headerProvider.createInviteRequest(device, channel.getDeviceId(), content.toString(),
                 SipUtils.getNewViaTag(), SipUtils.getNewFromTag(), null, sendRtpItem.getSsrc(), callIdHeader);
         sipSender.transmitRequest(sipLayer.getLocalIp(device.getLocalIp()), request, (e -> {
-            sessionManager.removeByStream(sendRtpItem.getApp(), sendRtpItem.getStream());
+            sessionManager.removeByStreamIfSsrc(sendRtpItem.getApp(), sendRtpItem.getStream(),
+                    sendRtpItem.getSsrc());
             mediaServerService.releaseSsrc(mediaServerItem.getId(), sendRtpItem.getSsrc());
             errorEvent.response(e);
         }), e -> {
-            // 这里为例避免一个通道的点播只有一个callID这个参数使用一个固定值
             ResponseEvent responseEvent = (ResponseEvent) e.event;
             SIPResponse response = (SIPResponse) responseEvent.getResponse();
-            SsrcTransaction ssrcTransaction = SsrcTransaction.buildForDevice(device.getDeviceId(), channel.getId(), "talk",sendRtpItem.getApp(), stream, sendRtpItem.getSsrc(), mediaServerItem.getId(), response, InviteSessionType.TALK);
-            sessionManager.put(ssrcTransaction);
+            SsrcTransaction ssrcTransaction = SsrcTransaction.buildForDevice(device.getDeviceId(),
+                    channel.getId(), response.getCallIdHeader().getCallId(), sendRtpItem.getApp(),
+                    stream, sendRtpItem.getSsrc(), mediaServerItem.getId(), response,
+                    InviteSessionType.TALK);
+            registerTransaction(device, channel, ssrcTransaction);
             okEvent.response(e);
         }, timeout);
+    }
+
+    /** 注册新事务；同一 stream 存在旧设备侧 Dialog 时先发 BYE 再覆盖 */
+    private void registerTransaction(Device device, DeviceChannel channel, SsrcTransaction newTransaction) {
+        if (newTransaction == null) {
+            return;
+        }
+        SsrcTransaction oldTransaction = sessionManager.getSsrcTransactionByStream(
+                newTransaction.getApp(), newTransaction.getStream());
+        if (oldTransaction != null && oldTransaction.getPlatformId() == null
+                && !sameDialog(oldTransaction, newTransaction)) {
+            if (oldTransaction.getSipTransactionInfo() != null) {
+                try {
+                    if (InviteSessionType.BROADCAST.equals(oldTransaction.getType())) {
+                        streamByeCmdForDeviceInvite(device, channel.getDeviceId(),
+                                oldTransaction.getSipTransactionInfo(), null);
+                    } else {
+                        streamByeCmd(device, channel.getDeviceId(),
+                                oldTransaction.getSipTransactionInfo(), null);
+                    }
+                    sessionManager.removeByCallId(oldTransaction.getCallId());
+                } catch (Exception e) {
+                    log.warn("[注册SIP事务] 旧 Dialog BYE 失败，保留事务等待后续清理, callId={}",
+                            oldTransaction.getCallId(), e);
+                }
+            } else {
+                log.warn("[注册SIP事务] 旧事务缺少 SipTransactionInfo，无法主动 BYE, callId={}",
+                        oldTransaction.getCallId());
+            }
+        }
+        sessionManager.put(newTransaction);
+    }
+
+    private boolean sameDialog(SsrcTransaction left, SsrcTransaction right) {
+        String leftCallId = left.getSipTransactionInfo() != null
+                ? left.getSipTransactionInfo().getCallId() : left.getCallId();
+        String rightCallId = right.getSipTransactionInfo() != null
+                ? right.getSipTransactionInfo().getCallId() : right.getCallId();
+        return Objects.equals(leftCallId, rightCallId);
     }
 
     /**
@@ -624,9 +667,14 @@ public class SIPCommander implements ISIPCommander {
         }
 
         log.info("[发送BYE] 设备： device: {}, channel: {}, callId: {}", device.getDeviceId(), channelId, ssrcTransaction.getCallId());
-        sessionManager.removeByCallId(ssrcTransaction.getCallId());
         Request byteRequest = headerProvider.createByteRequest(device, channelId, ssrcTransaction.getSipTransactionInfo());
         sipSender.transmitRequest(sipLayer.getLocalIp(device.getLocalIp()), byteRequest, null, okEvent);
+        // 发送成功后再清理事务，避免构造/发送失败时事务已丢失
+        String removeCallId = ssrcTransaction.getCallId();
+        if (removeCallId == null && ssrcTransaction.getSipTransactionInfo() != null) {
+            removeCallId = ssrcTransaction.getSipTransactionInfo().getCallId();
+        }
+        sessionManager.removeByCallId(removeCallId);
     }
 
     @Override
@@ -1156,14 +1204,9 @@ public class SIPCommander implements ISIPCommander {
 
     }
 
-    /**
-     * 订阅、取消订阅移动位置
-     *
-     * @param device 视频设备
-     * @return true = 命令发送成功
-     */
+    /** 订阅、取消订阅移动位置（transactionInfo 非空时为续订，复用原 Dialog） */
     @Override
-    public SIPRequest mobilePositionSubscribe(Device device, SIPRequest requestOld, SipSubscribe.Event okEvent, SipSubscribe.Event errorEvent) throws InvalidArgumentException, SipException, ParseException {
+    public SIPRequest mobilePositionSubscribe(Device device, SipTransactionInfo sipTransactionInfo, SipSubscribe.Event okEvent, SipSubscribe.Event errorEvent) throws InvalidArgumentException, SipException, ParseException {
 
         StringBuffer subscribePostitionXml = new StringBuffer(200);
         String charset = device.getCharset();
@@ -1181,31 +1224,26 @@ public class SIPCommander implements ISIPCommander {
 
         CallIdHeader callIdHeader;
 
-        if (requestOld != null) {
-            callIdHeader = SipFactory.getInstance().createHeaderFactory().createCallIdHeader(requestOld.getCallIdHeader().getCallId());
+        if (sipTransactionInfo != null) {
+            callIdHeader = SipFactory.getInstance().createHeaderFactory().createCallIdHeader(sipTransactionInfo.getCallId());
         } else {
             callIdHeader = sipSender.getNewCallIdHeader(sipLayer.getLocalIp(device.getLocalIp()),device.getTransport());
         }
-        SIPRequest request = (SIPRequest) headerProvider.createSubscribeRequest(device, subscribePostitionXml.toString(), requestOld, device.getSubscribeCycleForMobilePosition(), "presence",callIdHeader); //Position;id=" + tm.substring(tm.length() - 4));
+
+        int cycle = device.getSubscribeCycleForMobilePosition();
+        if (cycle > 0) {
+            // 移动位置订阅有效期不小于 30 秒
+            cycle = Math.max(cycle, 30);
+        }
+        SIPRequest request = (SIPRequest) headerProvider.createSubscribeRequest(device, subscribePostitionXml.toString(), sipTransactionInfo, cycle, "presence",callIdHeader);
 
         sipSender.transmitRequest(sipLayer.getLocalIp(device.getLocalIp()), request, errorEvent, okEvent);
         return request;
     }
 
-    /**
-     * 订阅、取消订阅报警信息
-     *
-     * @param device        视频设备
-     * @param expires       订阅过期时间（0 = 取消订阅）
-     * @param startPriority 报警起始级别（可选）
-     * @param endPriority   报警终止级别（可选）
-     * @param alarmMethod   报警方式条件（可选）
-     * @param startTime     报警发生起始时间（可选）
-     * @param endTime       报警发生终止时间（可选）
-     * @return true = 命令发送成功
-     */
+    /** 订阅、取消订阅报警信息（transactionInfo 非空时为续订，复用原 Dialog） */
     @Override
-    public void alarmSubscribe(Device device, int expires, String startPriority, String endPriority, String alarmMethod, String startTime, String endTime) throws InvalidArgumentException, SipException, ParseException {
+    public SIPRequest alarmSubscribe(Device device, SipTransactionInfo sipTransactionInfo, SipSubscribe.Event okEvent, SipSubscribe.Event errorEvent) throws InvalidArgumentException, SipException, ParseException {
 
         StringBuffer cmdXml = new StringBuffer(200);
         String charset = device.getCharset();
@@ -1214,32 +1252,29 @@ public class SIPCommander implements ISIPCommander {
         cmdXml.append("<CmdType>Alarm</CmdType>\r\n");
         cmdXml.append("<SN>" + (int) ((Math.random() * 9 + 1) * 100000) + "</SN>\r\n");
         cmdXml.append("<DeviceID>" + device.getDeviceId() + "</DeviceID>\r\n");
-        if (!ObjectUtils.isEmpty(startPriority)) {
-            cmdXml.append("<StartAlarmPriority>" + startPriority + "</StartAlarmPriority>\r\n");
-        }
-        if (!ObjectUtils.isEmpty(endPriority)) {
-            cmdXml.append("<EndAlarmPriority>" + endPriority + "</EndAlarmPriority>\r\n");
-        }
-        if (!ObjectUtils.isEmpty(alarmMethod)) {
-            cmdXml.append("<AlarmMethod>" + alarmMethod + "</AlarmMethod>\r\n");
-        }
-        if (!ObjectUtils.isEmpty(startTime)) {
-            cmdXml.append("<StartAlarmTime>" + startTime + "</StartAlarmTime>\r\n");
-        }
-        if (!ObjectUtils.isEmpty(endTime)) {
-            cmdXml.append("<EndAlarmTime>" + endTime + "</EndAlarmTime>\r\n");
-        }
         cmdXml.append("</Query>\r\n");
 
+        CallIdHeader callIdHeader;
 
+        if (sipTransactionInfo != null) {
+            callIdHeader = SipFactory.getInstance().createHeaderFactory().createCallIdHeader(sipTransactionInfo.getCallId());
+        } else {
+            callIdHeader = sipSender.getNewCallIdHeader(sipLayer.getLocalIp(device.getLocalIp()),device.getTransport());
+        }
 
-        Request request = headerProvider.createSubscribeRequest(device, cmdXml.toString(), null, expires, "presence",sipSender.getNewCallIdHeader(sipLayer.getLocalIp(device.getLocalIp()),device.getTransport()));
-        sipSender.transmitRequest(sipLayer.getLocalIp(device.getLocalIp()), request);
-
+        int cycle = device.getSubscribeCycleForAlarm();
+        if (cycle > 0) {
+            // 报警订阅有效期不小于 30 秒
+            cycle = Math.max(cycle, 30);
+        }
+        SIPRequest request = (SIPRequest) headerProvider.createSubscribeRequest(device, cmdXml.toString(), sipTransactionInfo, cycle, "presence", callIdHeader);
+        sipSender.transmitRequest(sipLayer.getLocalIp(device.getLocalIp()), request, errorEvent, okEvent);
+        return request;
     }
 
+    /** 订阅、取消订阅目录信息（transactionInfo 非空时为续订，复用原 Dialog） */
     @Override
-    public SIPRequest catalogSubscribe(Device device, SIPRequest requestOld, SipSubscribe.Event okEvent, SipSubscribe.Event errorEvent) throws InvalidArgumentException, SipException, ParseException {
+    public SIPRequest catalogSubscribe(Device device, SipTransactionInfo sipTransactionInfo, SipSubscribe.Event okEvent, SipSubscribe.Event errorEvent) throws InvalidArgumentException, SipException, ParseException {
 
         StringBuffer cmdXml = new StringBuffer(200);
         String charset = device.getCharset();
@@ -1252,14 +1287,18 @@ public class SIPCommander implements ISIPCommander {
 
         CallIdHeader callIdHeader;
 
-        if (requestOld != null) {
-            callIdHeader = SipFactory.getInstance().createHeaderFactory().createCallIdHeader(requestOld.getCallIdHeader().getCallId());
+        if (sipTransactionInfo != null) {
+            callIdHeader = SipFactory.getInstance().createHeaderFactory().createCallIdHeader(sipTransactionInfo.getCallId());
         } else {
             callIdHeader = sipSender.getNewCallIdHeader(sipLayer.getLocalIp(device.getLocalIp()),device.getTransport());
         }
 
-        // 有效时间默认为60秒以上
-        SIPRequest request = (SIPRequest) headerProvider.createSubscribeRequest(device, cmdXml.toString(), requestOld, device.getSubscribeCycleForCatalog(), "Catalog",
+        int cycle = device.getSubscribeCycleForCatalog();
+        if (cycle > 0) {
+            // 目录订阅有效期不小于 30 秒
+            cycle = Math.max(cycle, 30);
+        }
+        SIPRequest request = (SIPRequest) headerProvider.createSubscribeRequest(device, cmdXml.toString(), sipTransactionInfo, cycle, "Catalog",
                 callIdHeader);
         sipSender.transmitRequest(sipLayer.getLocalIp(device.getLocalIp()), request, errorEvent, okEvent);
         return request;

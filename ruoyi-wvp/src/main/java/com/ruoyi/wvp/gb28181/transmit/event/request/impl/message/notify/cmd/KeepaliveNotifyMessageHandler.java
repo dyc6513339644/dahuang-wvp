@@ -1,13 +1,12 @@
 package com.ruoyi.wvp.gb28181.transmit.event.request.impl.message.notify.cmd;
 
-import com.ruoyi.wvp.common.VideoManagerConstants;
-import com.ruoyi.wvp.conf.DynamicTask;
 import com.ruoyi.wvp.conf.UserSetting;
 import com.ruoyi.wvp.gb28181.bean.Device;
 import com.ruoyi.wvp.gb28181.bean.Platform;
 import com.ruoyi.wvp.gb28181.bean.RemoteAddressInfo;
 import com.ruoyi.wvp.gb28181.bean.SipMsgInfo;
 import com.ruoyi.wvp.gb28181.service.IDeviceService;
+import com.ruoyi.wvp.gb28181.task.deviceStatus.DeviceStatusManager;
 import com.ruoyi.wvp.gb28181.transmit.event.request.SIPRequestProcessorParent;
 import com.ruoyi.wvp.gb28181.transmit.event.request.impl.message.IMessageHandler;
 import com.ruoyi.wvp.gb28181.transmit.event.request.impl.message.notify.NotifyMessageHandler;
@@ -52,7 +51,7 @@ public class KeepaliveNotifyMessageHandler extends SIPRequestProcessorParent imp
     private UserSetting userSetting;
 
     @Autowired
-    private DynamicTask dynamicTask;
+    private DeviceStatusManager deviceStatusManager;
 
     @Override
     public void afterPropertiesSet() throws Exception {
@@ -111,8 +110,11 @@ public class KeepaliveNotifyMessageHandler extends SIPRequestProcessorParent imp
                 device.setLocalIp(request.getLocalAddress().getHostAddress());
                 // 设备地址变化会引起目录订阅任务失效，需要重新添加
                 if (device.getSubscribeCycleForCatalog() > 0) {
+                    // removeCatalogSubscribe 内部会把周期置 0 用于发取消订阅，回调里要恢复原周期再重新订阅
+                    int catalogCycle = device.getSubscribeCycleForCatalog();
                     deviceService.removeCatalogSubscribe(device, result -> {
-                        deviceService.addCatalogSubscribe(device);
+                        device.setSubscribeCycleForCatalog(catalogCycle);
+                        deviceService.addCatalogSubscribe(device, null);
                     });
                 }
             }
@@ -129,11 +131,14 @@ public class KeepaliveNotifyMessageHandler extends SIPRequestProcessorParent imp
                     deviceService.online(device, null);
                 }
             }
-            // 刷新过期任务
-            String registerExpireTaskKey = VideoManagerConstants.REGISTER_EXPIRE_TASK_KEY_PREFIX + device.getDeviceId();
-            // 如果三次心跳失败，则设置设备离线
-            dynamicTask.startDelay(registerExpireTaskKey, () -> deviceService.offline(device.getDeviceId(), "三次心跳超时"),
-                    device.getHeartBeatInterval() * 1000 * device.getHeartBeatCount());
+            // 刷新在线状态过期时间
+            int heartBeatSecond = 180;
+            if (device.getHeartBeatCount() != null && device.getHeartBeatInterval() != null
+                    && device.getHeartBeatCount() > 0 && device.getHeartBeatInterval() > 0) {
+                heartBeatSecond = device.getHeartBeatCount() * device.getHeartBeatInterval();
+            }
+            int expireSecond = device.getExpires() > 0 ? Math.min(device.getExpires(), heartBeatSecond) : heartBeatSecond;
+            deviceStatusManager.add(device.getDeviceId(), System.currentTimeMillis() + expireSecond * 1000L);
 
         }
     }

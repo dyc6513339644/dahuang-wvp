@@ -2,6 +2,7 @@ package com.ruoyi.wvp.controller;
 
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.exception.ControllerException;
 import com.ruoyi.wvp.gb28181.bean.CommonGBChannel;
@@ -9,6 +10,7 @@ import com.ruoyi.wvp.gb28181.service.IDeviceChannelService;
 import com.ruoyi.wvp.service.IRecordPlanService;
 import com.ruoyi.wvp.service.bean.RecordPlan;
 import com.ruoyi.common.enums.ErrorCode;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.wvp.vmanager.recordPlan.bean.RecordPlanParam;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
@@ -60,6 +62,14 @@ public class RecordPlanController extends BaseController {
     @ResponseBody
     @PostMapping("/link")
     public AjaxResult link(@RequestBody RecordPlanParam param) {
+        // allLink 非空按其取值；否则传 planId 为关联，不传 planId 为取消
+        boolean isLink = param.getAllLink() != null ? param.getAllLink() : param.getPlanId() != null;
+        if (isLink && !hasPermi("wvp:record:channelAdd")) {
+            throw new ControllerException(ErrorCode.ERROR403.getCode(), "无权限关联通道");
+        }
+        if (!isLink && !hasPermi("wvp:record:channelDelete")) {
+            throw new ControllerException(ErrorCode.ERROR403.getCode(), "无权限取消关联");
+        }
         if (param.getAllLink() != null) {
             if (param.getAllLink()) {
                 recordPlanService.linkAll(param.getPlanId());
@@ -92,6 +102,7 @@ public class RecordPlanController extends BaseController {
      * @param planId 计划ID
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:record:list')")
     @ResponseBody
     @GetMapping("/get/{planId}")
     public AjaxResult get(@PathVariable Long planId) {
@@ -183,6 +194,15 @@ public class RecordPlanController extends BaseController {
         }
         recordPlanService.delete(planId);
         return success();
+    }
+
+    /** 判断当前用户是否具备指定权限 */
+    private boolean hasPermi(String permission) {
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        if (loginUser == null || loginUser.getPermissions() == null) {
+            return false;
+        }
+        return loginUser.getPermissions().contains("*:*:*") || loginUser.getPermissions().contains(permission);
     }
 
 }

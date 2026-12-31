@@ -1,6 +1,5 @@
 package com.ruoyi.web.controller.common;
 
-import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.config.RuoYiConfig;
 import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -11,7 +10,6 @@ import com.ruoyi.framework.config.ServerConfig;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
-import org.apache.commons.compress.utils.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,14 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URLDecoder;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -158,25 +150,4 @@ public class CommonController {
         }
     }
 
-
-    /**
-     * 图片文件在线预览
-     *
-     * @param resp 响应数据
-     */
-    @Anonymous
-    @GetMapping("/file/view")
-    public void fileView(HttpServletResponse resp, String fileUrl) {
-        try {
-            fileUrl = URLDecoder.decode(fileUrl, "UTF-8");
-            final InputStream in = Files.newInputStream(new File(fileUrl).toPath());
-            resp.setContentType(MediaType.IMAGE_PNG_VALUE);
-            ServletOutputStream outputStream = resp.getOutputStream();
-            IOUtils.copy(in, resp.getOutputStream());
-            in.close();
-            outputStream.close();
-        } catch (IOException e) {
-            resp.setStatus(HttpServletResponse.SC_NO_CONTENT);
-        }
-    }
 }

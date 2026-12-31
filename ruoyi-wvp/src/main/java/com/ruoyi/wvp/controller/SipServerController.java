@@ -8,7 +8,6 @@ import com.ruoyi.wvp.conf.SipConfig;
 import com.ruoyi.wvp.gb28181.SipLayer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,9 +29,6 @@ public class SipServerController extends BaseController {
 
     @Autowired
     private SipConfig sipConfig;
-
-    @Autowired
-    private ThreadPoolTaskExecutor taskExecutor;
 
     /**
      * 获取SIP服务状态
@@ -85,25 +81,5 @@ public class SipServerController extends BaseController {
             log.error("停止SIP服务失败", e);
             return error("停止失败：" + e.getMessage());
         }
-    }
-
-    /**
-     * 重启SIP服务
-     */
-    @Log(title = "SIP服务管理", businessType = BusinessType.OTHER)
-    @PreAuthorize("@ss.hasPermi('wvp:sip:server:control')")
-    @PostMapping("/restart")
-    public AjaxResult restart() {
-        taskExecutor.execute(() -> {
-            try {
-                // 延迟3秒执行，确保HTTP响应先返回
-                Thread.sleep(3000);
-                sipLayer.restart();
-                log.info("[SIP服务] 重启完成");
-            } catch (Exception e) {
-                log.error("[SIP服务] 重启失败", e);
-            }
-        });
-        return success("SIP服务重启指令已发送，请稍后刷新查看状态");
     }
 }

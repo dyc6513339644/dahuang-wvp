@@ -20,6 +20,7 @@ import javax.sip.SipException;
 import java.text.ParseException;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  *  位置信息管理
@@ -50,6 +51,7 @@ public class MobilePositionController {
      * @param end 结束时间
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:query,wvp:device:gb:list')")
     @GetMapping("/history/{deviceId}")
     public List<MobilePosition> positions(@PathVariable String deviceId,
                                           @RequestParam(required = false) String channelId,
@@ -70,6 +72,7 @@ public class MobilePositionController {
      * @param deviceId 设备ID
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:query,wvp:device:gb:list')")
     @GetMapping("/latest/{deviceId}")
     public MobilePosition latestPosition(@PathVariable String deviceId) {
         return mobilePositionService.queryLatestPosition(deviceId);
@@ -80,6 +83,7 @@ public class MobilePositionController {
      * @param deviceId 设备ID
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:query,wvp:device:gb:list')")
     @GetMapping("/realtime/{deviceId}")
     public DeferredResult<MobilePosition> realTimePosition(@PathVariable String deviceId) {
         Device device = deviceService.getDeviceByDeviceId(deviceId);
@@ -118,6 +122,7 @@ public class MobilePositionController {
      * @param interval 上报时间间隔
      * @return true = 命令发送成功
      */
+    @PreAuthorize("@ss.hasPermi('wvp:device:subscribeMobilePosition')")
     @GetMapping("/subscribe/{deviceId}")
     public void positionSubscribe(@PathVariable String deviceId,
                                                     @RequestParam String expires,

@@ -30,6 +30,9 @@ public class AlarmQueryVo {
     /** 处理状态 */
     private Integer handleStatus;
 
+    /** 审核状态：0待审核 1已发布 2已驳回（仅审核列表使用） */
+    private Integer auditStatus;
+
     /** 关键字：设备编号/设备名称/通道名称 */
     private String keyword;
 

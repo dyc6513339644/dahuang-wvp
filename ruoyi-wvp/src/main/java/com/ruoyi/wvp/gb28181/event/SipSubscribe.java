@@ -34,19 +34,24 @@ public class SipSubscribe {
         if (delayQueue.isEmpty()) {
             return;
         }
-        try {
-            SipEvent take = delayQueue.take();
-            // 出现超时异常
-            if(take.getErrorEvent() != null) {
-                EventResult<Object> eventResult = new EventResult<>();
-                eventResult.type = EventResultType.timeout;
-                eventResult.msg = "消息超时未回复";
-                eventResult.statusCode = -1024;
-                take.getErrorEvent().response(eventResult);
+        SipEvent take;
+        while ((take = delayQueue.poll()) != null) {
+            try {
+                // 先摘除成功才回调，避免与响应线程重复触发
+                if (!subscribes.remove(take.getKey(), take)) {
+                    continue;
+                }
+                // 出现超时异常
+                if(take.getErrorEvent() != null) {
+                    EventResult<Object> eventResult = new EventResult<>();
+                    eventResult.type = EventResultType.timeout;
+                    eventResult.msg = "消息超时未回复";
+                    eventResult.statusCode = -1024;
+                    take.getErrorEvent().response(eventResult);
+                }
+            } catch (Exception e) {
+                log.error("[SIP订阅到期] 回调处理异常, key: {}", take.getKey(), e);
             }
-            subscribes.remove(take.getKey());
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
         }
     }
 

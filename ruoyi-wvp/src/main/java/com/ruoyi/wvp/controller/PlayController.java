@@ -105,7 +105,7 @@ public class PlayController extends BaseController {
      * @param channelId 通道国标编号
      * @return
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:start')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:live:play,wvp:push:play')")
     @GetMapping("/start/{deviceId}/{channelId}")
     public DeferredResult<WVPResult<StreamContent>> play(HttpServletRequest request, @PathVariable String deviceId, @PathVariable String channelId) {
         log.info("[开始点播] deviceId：{}, channelId：{}, ", deviceId, channelId);
@@ -149,8 +149,7 @@ public class PlayController extends BaseController {
             wvpResult.setMsg("点播超时");
             requestMessage.setData(wvpResult);
             resultHolder.invokeAllResult(requestMessage);
-            inviteStreamService.removeInviteInfoByDeviceAndChannel(InviteSessionType.PLAY, channel.getId());
-            deviceChannelService.stopPlay(channel.getId());
+            playService.playTimeout(device, channel);
         });
 
         // 录像查询以channelId作为deviceId查询
@@ -372,7 +371,7 @@ public class PlayController extends BaseController {
      * @param channelId 通道国标编号
      * @return
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:stop')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:stop,wvp:live:stop')")
     @GetMapping("/stop/{deviceId}/{channelId}")
     public AjaxResult playStop(@PathVariable String deviceId, @PathVariable String channelId) {
         log.debug(String.format("设备预览/回放停止API调用，streamId：%s_%s", deviceId, channelId));
@@ -417,6 +416,7 @@ public class PlayController extends BaseController {
      * @param key 视频流key
      * @param mediaServerId 流媒体服务ID
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:stop,wvp:live:stop')")
     @PostMapping("/convertStop/{key}")
     public void playConvertStop(@PathVariable String key, String mediaServerId) {
         if (mediaServerId == null) {
@@ -442,6 +442,7 @@ public class PlayController extends BaseController {
      * @param broadcastMode
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:map:play,wvp:live:play')")
     @GetMapping("/broadcast/{deviceId}/{channelId}")
     @PostMapping("/broadcast/{deviceId}/{channelId}")
     public AudioBroadcastResult broadcastApi(@PathVariable String deviceId, @PathVariable String channelId, Integer timeout, Boolean broadcastMode) {
@@ -467,6 +468,7 @@ public class PlayController extends BaseController {
      * @param deviceId 设备Id
      * @param channelId 通道Id
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:stop,wvp:map:play,wvp:live:play')")
     @GetMapping("/broadcast/stop/{deviceId}/{channelId}")
     @PostMapping("/broadcast/stop/{deviceId}/{channelId}")
     public void stopBroadcast(@PathVariable String deviceId, @PathVariable String channelId) {
@@ -480,6 +482,7 @@ public class PlayController extends BaseController {
         playService.stopAudioBroadcast(device, channel);
     }
 
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:live:play,wvp:push:play')")
     @GetMapping("/ssrc")
     public JSONObject getSSRC() {
         if (log.isDebugEnabled()) {
@@ -509,6 +512,7 @@ public class PlayController extends BaseController {
      * @param channelId 通道国标编号
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:live:play,wvp:push:play')")
     @GetMapping("/snap")
     public DeferredResult<String> getSnap(String deviceId, String channelId) {
         if (log.isDebugEnabled()) {

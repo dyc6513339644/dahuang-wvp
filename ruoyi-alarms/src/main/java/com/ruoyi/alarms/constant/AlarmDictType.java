@@ -17,6 +17,9 @@ public class AlarmDictType {
     /** 处理状态：0未处理 1已处理 2已忽略 */
     public static final String HANDLE_STATUS = "alarm_handle_status";
 
+    /** 审核状态：0待审核 1已发布 2已驳回 */
+    public static final String AUDIT_STATUS = "alarm_audit_status";
+
     /**
      * 协议类型：GB28181/ISUP/ONVIF/PUSH/PULL/OTHER。
      * <p>

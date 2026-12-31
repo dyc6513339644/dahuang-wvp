@@ -98,6 +98,7 @@ public class GroupController extends BaseController {
      * @param businessGroup
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:group:list')")
     @ResponseBody
     @GetMapping("/path")
     public List<Group> getPath(String deviceId, String businessGroup) {

@@ -46,7 +46,7 @@ public class AlarmFilterServiceImpl implements IAlarmFilterService {
         if (value.length() > 100) {
             throw new ServiceException("报警原始码长度不能超过 100 个字符");
         }
-        // 判重只在同类型内进行，国标与 ISUP 可以各自维护同名原始码
+        // 判重只在同类型内进行，不同协议类型可各自维护同名原始码
         Long exists = alarmFilterItemMapper.selectCount(new LambdaQueryWrapper<AlarmFilterItem>()
                 .eq(AlarmFilterItem::getDictType, dictType)
                 .eq(AlarmFilterItem::getDictValue, value));

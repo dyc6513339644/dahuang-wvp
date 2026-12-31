@@ -69,14 +69,22 @@ public class ConfigDownloadResponseMessageHandler extends SIPRequestProcessorPar
             log.debug(json.toJSONString());
         }
         JSONObject basicParam = json.getJSONObject("BasicParam");
-        Integer heartBeatInterval = basicParam.getInteger("HeartBeatInterval");
-        Integer heartBeatCount = basicParam.getInteger("HeartBeatCount");
-        Integer positionCapability = basicParam.getInteger("PositionCapability");
-        device.setHeartBeatInterval(heartBeatInterval);
-        device.setHeartBeatCount(heartBeatCount);
-        device.setPositionCapability(positionCapability);
-
-        deviceService.updateDeviceHeartInfo(device);
+        if (basicParam != null) {
+            // 设备未上报或上报非正数时保留原值，避免心跳参数被覆盖成 null 后心跳任务计算超时时间抛 NPE
+            Integer heartBeatInterval = basicParam.getInteger("HeartBeatInterval");
+            Integer heartBeatCount = basicParam.getInteger("HeartBeatCount");
+            Integer positionCapability = basicParam.getInteger("PositionCapability");
+            if (heartBeatInterval != null && heartBeatInterval > 0) {
+                device.setHeartBeatInterval(heartBeatInterval);
+            }
+            if (heartBeatCount != null && heartBeatCount > 0) {
+                device.setHeartBeatCount(heartBeatCount);
+            }
+            if (positionCapability != null) {
+                device.setPositionCapability(positionCapability);
+            }
+            deviceService.updateDeviceHeartInfo(device);
+        }
 
 
 

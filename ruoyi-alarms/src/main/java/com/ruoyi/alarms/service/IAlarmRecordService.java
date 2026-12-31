@@ -1,7 +1,9 @@
 package com.ruoyi.alarms.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.ruoyi.alarms.domain.AlarmAuditLog;
 import com.ruoyi.alarms.domain.AlarmRecord;
+import com.ruoyi.alarms.domain.bo.AlarmAuditBo;
 import com.ruoyi.alarms.domain.bo.AlarmCleanBo;
 import com.ruoyi.alarms.domain.bo.AlarmHandleBo;
 import com.ruoyi.alarms.domain.vo.AlarmQueryVo;
@@ -12,8 +14,11 @@ import java.util.Map;
 /** 报警信息管理服务 */
 public interface IAlarmRecordService {
 
-    /** 分页查询报警 */
+    /** 分页查询已发布报警 */
     IPage<AlarmRecord> selectPage(AlarmQueryVo queryVo);
+
+    /** 分页查询报警审核列表（可按审核状态筛选，不限制已发布） */
+    IPage<AlarmRecord> selectAuditPage(AlarmQueryVo queryVo);
 
     /** 查询报警详情 */
     AlarmRecord selectRecordById(Long id);
@@ -26,6 +31,12 @@ public interface IAlarmRecordService {
 
     /** 标记处理/忽略 */
     int handle(AlarmHandleBo bo, String username);
+
+    /** 审核通过并发布 / 驳回（支持批量） */
+    int audit(AlarmAuditBo bo, String username);
+
+    /** 查询单条报警的审核事件记录 */
+    List<AlarmAuditLog> listAuditLogs(Long alarmId);
 
     /** 删除报警 */
     int deleteByIds(Long[] ids);

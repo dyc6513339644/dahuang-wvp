@@ -34,6 +34,7 @@ import java.net.URL;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * 拉流代理控制器（基于 Device + DeviceChannel 表）
@@ -69,6 +70,7 @@ public class StreamProxyController extends BaseController {
     /**
      * 分页查询拉流代理列表（直接查 wvp_device，protocol_type='STREAM_PROXY'）
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:proxy:list')")
     @GetMapping("/list")
     public TableDataInfo list(@RequestParam(required = false) String query, @RequestParam(required = false) Boolean onLine) {
         startPage();
@@ -79,6 +81,7 @@ public class StreamProxyController extends BaseController {
     /**
      * 保存（新增或更新）拉流代理
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:add,wvp:device:edit,wvp:device:proxy:add,wvp:device:proxy:edit')")
     @PostMapping("/save")
     @DS("master")
     public AjaxResult save(@RequestBody StreamProxyParam param) {
@@ -89,6 +92,7 @@ public class StreamProxyController extends BaseController {
     /**
      * 删除拉流代理
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:remove,wvp:device:proxy:remove')")
     @DeleteMapping("/delete/{id}")
     public AjaxResult delete(@PathVariable int id) {
         streamProxyService.delete(id);
@@ -98,6 +102,7 @@ public class StreamProxyController extends BaseController {
     /**
      * 获取拉流代理详情
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:query,wvp:device:proxy:list')")
     @GetMapping("/detail/{id}")
     public AjaxResult detail(@PathVariable int id) {
         return AjaxResult.success(streamProxyService.getStreamProxy(id));
@@ -106,6 +111,7 @@ public class StreamProxyController extends BaseController {
     /**
      * 获取ffmpeg命令列表
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:query,wvp:device:proxy:list')")
     @GetMapping("/ffmpegcmds/{mediaServerId}")
     public AjaxResult getFFmpegCMDs(@PathVariable String mediaServerId) {
         MediaServer mediaServer = mediaServerService.getOne(mediaServerId);
@@ -116,6 +122,7 @@ public class StreamProxyController extends BaseController {
     /**
      * 获取拉流代理统计概览
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:proxy:list')")
     @GetMapping("/overview")
     public AjaxResult overview() {
         ResourceBaseInfo resourceBaseInfo = streamProxyService.getOverview();
@@ -125,6 +132,7 @@ public class StreamProxyController extends BaseController {
     /**
      * 启动拉流代理播放（id 为通道 ID，对应 wvp_device_channel.id）
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:live:play')")
     @GetMapping("/start")
     public DeferredResult<WVPResult<StreamContent>> start(HttpServletRequest request, @RequestParam int id) {
         // 查询通道
@@ -185,6 +193,7 @@ public class StreamProxyController extends BaseController {
     /**
      * 停止拉流代理
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:stop,wvp:live:stop')")
     @GetMapping("/stop")
     public AjaxResult stop(@RequestParam(required = false) Integer id,
                            @RequestParam(required = false) String app,

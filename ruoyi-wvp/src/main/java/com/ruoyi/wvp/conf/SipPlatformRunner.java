@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 /**
- * 系统启动时控制上级平台重新注册
+ * 系统启动时注销上级平台残留注册，启动后由定时丢失检测自动重新注册
  * @author lin
  */
 @Slf4j
@@ -45,24 +45,23 @@ public class SipPlatformRunner implements CommandLineRunner {
             platformCatch.setPlatform(platform);
             platformCatch.setId(platform.getServerGBId());
             redisCatchStorage.updatePlatformCatchInfo(platformCatch);
-            if (platformCatchOld != null) {
-                // 取消订阅
+
+            // 启动时默认离线，同时清理上次运行残留的注册/心跳任务
+            platformService.offline(platform, true);
+
+            if (platformCatchOld != null && platformCatchOld.getSipTransactionInfo() != null) {
+                // 注销旧的注册会话，注销后由 statusLostCheck 定时检测并重新注册
                 try {
                     log.info("[平台主动注销] {}({})", platform.getName(), platform.getServerGBId());
-                    sipCommanderForPlatform.unregister(platform, platformCatchOld.getSipTransactionInfo(), null, (eventResult)->{
-                        platformService.login(platform);
+                    sipCommanderForPlatform.unregister(platform, platformCatchOld.getSipTransactionInfo(), null, (eventResult) -> {
+                        log.info("[国标级联] 启动注销成功， 平台：{}", platform.getServerGBId());
                     });
                 } catch (Exception e) {
                     log.error("[命令发送失败] 国标级联 注销: {}", e.getMessage());
-                    platformService.offline(platform, true);
-                    continue;
                 }
-            }else {
-                platformService.login(platform);
             }
-
-            // 设置平台离线
-            platformService.offline(platform, false);
         }
+        // 启动后立即检测一次，启用但未注册的平台立即发起注册
+        platformService.statusLostCheck();
     }
 }

@@ -129,6 +129,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         FROM wvp_device de
         <where>
             <if test="protocolType != null  and protocolType != ''"> and protocol_type = #{protocolType}</if>
+            <if test="protocolTypes != null and protocolTypes.size() > 0">
+                and protocol_type in
+                <foreach collection="protocolTypes" item="protocolType" open="(" separator="," close=")">
+                    #{protocolType}
+                </foreach>
+            </if>
             <if test='key != null and key != ""'>
                 AND (de.name LIKE CONCAT('%', #{key}, '%') OR de.device_id LIKE CONCAT('%', #{key}, '%'))
             </if>
@@ -147,6 +153,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         FROM wvp_device de
         <where>
             <if test="reqVo.protocolType != null  and reqVo.protocolType != ''"> and protocol_type = #{reqVo.protocolType}</if>
+            <if test="reqVo.protocolTypes != null and reqVo.protocolTypes.size() > 0">
+                and protocol_type in
+                <foreach collection="reqVo.protocolTypes" item="protocolType" open="(" separator="," close=")">
+                    #{protocolType}
+                </foreach>
+            </if>
             <if test='reqVo.key != null and reqVo.key != ""'>
                 AND (de.name LIKE CONCAT('%', #{reqVo.key}, '%') OR de.device_id LIKE CONCAT('%', #{reqVo.key}, '%'))
             </if>

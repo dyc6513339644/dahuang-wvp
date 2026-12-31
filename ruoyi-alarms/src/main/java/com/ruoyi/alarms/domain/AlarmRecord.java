@@ -78,6 +78,18 @@ public class AlarmRecord extends BaseEntity {
     /** 处理备注 */
     private String handleRemark;
 
+    /** 审核状态：0待审核 1已发布 2已驳回 */
+    private Integer auditStatus;
+
+    /** 审核人 */
+    private String auditBy;
+
+    /** 审核时间 */
+    private String auditTime;
+
+    /** 审核备注 */
+    private String auditRemark;
+
     /**
      * 报警类型名称（非表字段）：始终取字典 alarm_type 的最新名称。
      * <p>
@@ -100,5 +112,27 @@ public class AlarmRecord extends BaseEntity {
     /** 处理状态名称（非表字段）：取字典 alarm_handle_status */
     public String getHandleStatusName() {
         return AlarmDictUtils.label(AlarmDictType.HANDLE_STATUS, handleStatus);
+    }
+
+    /** 审核状态名称（非表字段）：取字典 alarm_audit_status，字典未命中时回退内置文案 */
+    public String getAuditStatusName() {
+        String label = AlarmDictUtils.label(AlarmDictType.AUDIT_STATUS, auditStatus);
+        if (auditStatus == null) {
+            return "";
+        }
+        String code = String.valueOf(auditStatus);
+        if (label != null && !label.isEmpty() && !code.equals(label)) {
+            return label;
+        }
+        if (auditStatus == 0) {
+            return "待审核";
+        }
+        if (auditStatus == 1) {
+            return "已发布";
+        }
+        if (auditStatus == 2) {
+            return "已驳回";
+        }
+        return label == null ? "" : label;
     }
 }

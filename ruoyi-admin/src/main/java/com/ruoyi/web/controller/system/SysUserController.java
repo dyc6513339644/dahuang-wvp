@@ -25,6 +25,7 @@ import com.ruoyi.common.core.domain.entity.SysRole;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.PasswordPolicy;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.sign.RsaUtils;
@@ -128,10 +129,16 @@ public class SysUserController extends BaseController {
             return error("新增用户'" + user.getUserName() + "'失败，邮箱账号已存在");
         }
         user.setCreateBy(getUsername());
-        // RSA 私钥解密后 BCrypt 加密
+        // RSA 私钥解密，校验口令复杂度后 BCrypt 加密
         try
         {
-            user.setPassword(SecurityUtils.encryptPassword(RsaUtils.decryptByPrivateKey(user.getPassword())));
+            String plainPassword = RsaUtils.decryptByPrivateKey(user.getPassword());
+            String pwdError = PasswordPolicy.validate(plainPassword);
+            if (pwdError != null)
+            {
+                return AjaxResult.error(pwdError);
+            }
+            user.setPassword(SecurityUtils.encryptPassword(plainPassword));
         }
         catch (Exception e)
         {
@@ -184,10 +191,16 @@ public class SysUserController extends BaseController {
     public AjaxResult resetPwd(@RequestBody SysUser user) {
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
-        // RSA 私钥解密
+        // RSA 私钥解密，校验口令复杂度后 BCrypt 加密
         try
         {
-            user.setPassword(SecurityUtils.encryptPassword(RsaUtils.decryptByPrivateKey(user.getPassword())));
+            String plainPassword = RsaUtils.decryptByPrivateKey(user.getPassword());
+            String pwdError = PasswordPolicy.validate(plainPassword);
+            if (pwdError != null)
+            {
+                return AjaxResult.error(pwdError);
+            }
+            user.setPassword(SecurityUtils.encryptPassword(plainPassword));
         }
         catch (Exception e)
         {

@@ -136,7 +136,7 @@ public class GBRecordController extends BaseController {
 	 * @param downloadSpeed 下载倍速
 	 * @return
 	 */
-	@PreAuthorize("@ss.hasPermi('gb:record:download') or @ss.hasPermi('wvp:record:list')")
+	@PreAuthorize("@ss.hasPermi('gb:record:download') or @ss.hasPermi('wvp:record:list') or @ss.hasPermi('wvp:record:download') or @ss.hasPermi('wvp:localRecord:download')")
 	@GetMapping("/download/start")
 	public DeferredResult<WVPResult<StreamContent>> download(HttpServletRequest request,  String deviceId, String channelId,
 															 String startTime, String endTime, String downloadSpeed) {
@@ -208,6 +208,7 @@ public class GBRecordController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param stream 流ID
 	 */
+	@PreAuthorize("@ss.hasPermi('gb:record:download') or @ss.hasPermi('wvp:record:list') or @ss.hasPermi('wvp:record:download') or @ss.hasPermi('wvp:localRecord:download')")
 	@GetMapping("/download/stop/{deviceId}/{channelId}/{stream}")
 	public void playStop(@PathVariable String deviceId, @PathVariable String channelId, @PathVariable String stream) {
 
@@ -239,6 +240,7 @@ public class GBRecordController extends BaseController {
 	 * @param stream 流ID
 	 * @return
 	 */
+	@PreAuthorize("@ss.hasPermi('gb:record:download') or @ss.hasPermi('wvp:record:list') or @ss.hasPermi('wvp:record:download') or @ss.hasPermi('wvp:localRecord:download')")
 	@GetMapping("/download/progress/{deviceId}/{channelId}/{stream}")
 	public AjaxResult getProgress(@PathVariable String deviceId, @PathVariable String channelId, @PathVariable String stream) {
 		Device device = deviceService.getDeviceByDeviceId(deviceId);

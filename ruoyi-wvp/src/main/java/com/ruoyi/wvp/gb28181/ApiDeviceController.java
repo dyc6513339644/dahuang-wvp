@@ -26,6 +26,7 @@ import javax.sip.InvalidArgumentException;
 import javax.sip.SipException;
 import java.text.ParseException;
 import java.util.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * API兼容：设备信息
@@ -56,6 +57,7 @@ public class ApiDeviceController {
      * @param online
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list')")
     @GetMapping(value = "/list")
     public JSONObject list( @RequestParam(required = false)Integer start,
                             @RequestParam(required = false)Integer limit,
@@ -105,6 +107,7 @@ public class ApiDeviceController {
         return result;
     }
 
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:query,wvp:channel:gb:list')")
     @GetMapping(value = "/channellist")
     public JSONObject channellist( String serial,
                                    @RequestParam(required = false)String channel_type,
@@ -186,8 +189,9 @@ public class ApiDeviceController {
      * @param timeout 超时时间(秒) 默认值: 15
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:query,wvp:device:gb:list')")
     @GetMapping(value = "/fetchpreset")
-    private DeferredResult<Object>  list(String serial,
+    public DeferredResult<Object>  list(String serial,
                       @RequestParam(required = false)Integer channel,
                       @RequestParam(required = false)String code,
                       @RequestParam(required = false)Boolean fill,

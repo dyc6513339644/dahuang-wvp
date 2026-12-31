@@ -5,7 +5,6 @@ import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
-import com.ruoyi.wvp.conf.DynamicTask;
 import com.ruoyi.common.exception.ControllerException;
 import com.ruoyi.wvp.gb28181.bean.ChangeAudio;
 import com.ruoyi.wvp.gb28181.bean.Device;
@@ -15,9 +14,9 @@ import com.ruoyi.wvp.gb28181.service.IDeviceChannelService;
 import com.ruoyi.wvp.gb28181.service.IDeviceService;
 import com.ruoyi.wvp.mapper.UserChannelMapper;
 import com.ruoyi.wvp.gb28181.service.IInviteStreamService;
-import com.ruoyi.wvp.gb28181.task.ISubscribeTask;
-import com.ruoyi.wvp.gb28181.task.impl.CatalogSubscribeTask;
-import com.ruoyi.wvp.gb28181.task.impl.MobilePositionSubscribeTask;
+import com.ruoyi.wvp.gb28181.task.deviceSubscribe.SubscribeTaskRunner;
+import com.ruoyi.wvp.gb28181.task.deviceSubscribe.impl.SubscribeTaskForCatalog;
+import com.ruoyi.wvp.gb28181.task.deviceSubscribe.impl.SubscribeTaskForMobilPosition;
 import com.ruoyi.wvp.gb28181.transmit.callback.DeferredResultHolder;
 import com.ruoyi.wvp.gb28181.transmit.callback.RequestMessage;
 import com.ruoyi.wvp.gb28181.transmit.cmd.ISIPCommander;
@@ -74,7 +73,7 @@ public class DeviceQueryController extends BaseController {
     private UserChannelMapper userChannelMapper;
 
     @Autowired
-    private DynamicTask dynamicTask;
+    private SubscribeTaskRunner subscribeTaskRunner;
 
     /**
      * 使用ID查询国标设备
@@ -82,7 +81,7 @@ public class DeviceQueryController extends BaseController {
      * @param deviceId 设备国标编号
      * @return 国标设备
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:query')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:query,wvp:device:gb:list')")
     @GetMapping("/devices/{deviceId}")
     public AjaxResult devices(@PathVariable String deviceId) {
         return success(deviceService.getDeviceByDeviceId(deviceId));
@@ -95,7 +94,7 @@ public class DeviceQueryController extends BaseController {
      * @param onLine 在线状态过滤（true 在线 / false 离线，不传则不过滤）
      * @return 国标列表
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list')")
     @GetMapping("/deviceList")
     public AjaxResult deviceList(Device device,
                                  @RequestParam(value = "onLine", required = false) Boolean onLine) {
@@ -113,7 +112,7 @@ public class DeviceQueryController extends BaseController {
      * @param onLine 在线状态过滤（true 在线 / false 离线，不传则不过滤）
      * @return 分页国标列表
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list')")
     @GetMapping("/devices")
     public TableDataInfo devices(Device device,
                                  @RequestParam(value = "onLine", required = false) Boolean onLine) {
@@ -135,7 +134,7 @@ public class DeviceQueryController extends BaseController {
      * @param channelType 设备/子目录-> false/true
      * @return
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:channels')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:channels,wvp:channel:gb:list')")
     @GetMapping("/devices/channels")
     public TableDataInfo channels(String deviceId, int pageNum, int pageSize, @RequestParam(required = false) String query, @RequestParam(required = false) Boolean online, @RequestParam(required = false) Boolean channelType) {
         if (ObjectUtils.isEmpty(query)) {
@@ -151,7 +150,7 @@ public class DeviceQueryController extends BaseController {
      * @return
      */
 
-    @PreAuthorize("@ss.hasPermi('wvp:device:channels')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:channels,wvp:channel:gb:list')")
     @GetMapping("/devices/allChannelsForMap")
     public TableDataInfo allChannelsForMap( @RequestParam(required = false) String query) {
         if (ObjectUtils.isEmpty(query)) {
@@ -168,14 +167,14 @@ public class DeviceQueryController extends BaseController {
      * @param deviceId 设备国标编号
      * @return 设备通道列表
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:channels')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:channels,wvp:channel:gb:list')")
     @GetMapping("/devices/channels/all")
     public AjaxResult channelsAll(String deviceId) {
         List<DeviceChannel> list = deviceChannelService.queryChaneListByDeviceId(deviceId);
         return success(list);
     }
 
-    @PreAuthorize("@ss.hasPermi('wvp:device:channels')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:channels,wvp:channel:gb:list')")
     @GetMapping("/devices/channels/allForPage")
     public TableDataInfo channelsAllForPage(@RequestParam(required = false) String query,int pageNum, int pageSize) {
         List<DeviceChannel> list = deviceChannelService.queryAllChannelsForPage(query,pageNum, pageSize);
@@ -185,7 +184,7 @@ public class DeviceQueryController extends BaseController {
     /**
      * 同步设备通道
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:sync')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:sync,wvp:device:gb:sync')")
     @PostMapping("/devices/{deviceId}/sync")
     public AjaxResult devicesSync(@PathVariable String deviceId) {
         if (log.isDebugEnabled()) {
@@ -214,7 +213,7 @@ public class DeviceQueryController extends BaseController {
      * @param deviceId 设备id
      * @return
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:remove')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:remove,wvp:device:gb:remove')")
     @DeleteMapping("/devices/{deviceId}/delete")
     public AjaxResult delete(@PathVariable String deviceId) {
         if (log.isDebugEnabled()) {
@@ -224,18 +223,6 @@ public class DeviceQueryController extends BaseController {
         boolean isSuccess = deviceService.delete(deviceId);
         if (isSuccess) {
             inviteStreamService.clearInviteInfo(deviceId);
-            // 停止此设备的订阅更新
-            Set<String> allKeys = dynamicTask.getAllKeys();
-            for (String key : allKeys) {
-                if (key.startsWith(deviceId)) {
-                    Runnable runnable = dynamicTask.get(key);
-                    if (runnable instanceof ISubscribeTask) {
-                        ISubscribeTask subscribeTask = (ISubscribeTask) runnable;
-                        subscribeTask.stop(null);
-                    }
-                    dynamicTask.stop(key);
-                }
-            }
             JSONObject json = new JSONObject();
             json.put("deviceId", deviceId);
             return success(json.toString());
@@ -257,7 +244,7 @@ public class DeviceQueryController extends BaseController {
      * @param channelType 通道类型
      * @return 子通道列表
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:channels')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:channels,wvp:channel:gb:list')")
     @GetMapping("/sub_channels/channels")
     public TableDataInfo subChannels(String deviceId, String channelId, int page, int count, @RequestParam(required = false) String query, @RequestParam(required = false) Boolean online, @RequestParam(required = false) Boolean channelType) {
         DeviceChannel deviceChannel = deviceChannelService.getOne(deviceId, channelId);
@@ -274,6 +261,7 @@ public class DeviceQueryController extends BaseController {
      *
      * @param changeAudio 音频切换
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:edit,wvp:channel:gb:edit')")
     @PostMapping("/channel/audio")
     public AjaxResult changeAudio(@RequestBody ChangeAudio changeAudio) {
         Assert.notNull(changeAudio.getChannelId(), "通道的数据库ID不可为NULL");
@@ -287,7 +275,7 @@ public class DeviceQueryController extends BaseController {
      *
      * @param channel
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:channelStreamIdentification')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:channelStreamIdentification,wvp:channel:gb:stream')")
     @PostMapping("/channel/stream/identification/update/")
     public AjaxResult updateChannelStreamIdentification(@RequestBody DeviceChannel channel) {
         deviceChannelService.updateChannelStreamIdentification(channel);
@@ -302,7 +290,7 @@ public class DeviceQueryController extends BaseController {
      * @return
      * @return
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:updateTransport')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:updateTransport,wvp:device:gb:updateTransport')")
     @PostMapping("/transport/{deviceId}/{streamMode}")
     public AjaxResult updateTransport(@PathVariable String deviceId, @PathVariable String streamMode) {
         Device device = deviceService.getDeviceByDeviceId(deviceId);
@@ -317,6 +305,7 @@ public class DeviceQueryController extends BaseController {
      * @param device 设备信息
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:device:add')")
     @PostMapping("/device/add/")
     public void addDevice(@RequestBody Device device) {
         if (device == null || device.getDeviceId() == null) {
@@ -337,7 +326,7 @@ public class DeviceQueryController extends BaseController {
      * @param device 设备信息
      * @return
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:edit')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:edit,wvp:device:gb:edit')")
     @PostMapping("/device/update/")
     public AjaxResult updateDevice(@RequestBody Device device) {
         if (device == null || device.getDeviceId() == null || device.getId() <= 0) {
@@ -352,6 +341,7 @@ public class DeviceQueryController extends BaseController {
      *
      * @param deviceId 设备id
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:query,wvp:device:gb:list')")
     @GetMapping("/devices/{deviceId}/status")
     public DeferredResult<ResponseEntity<String>> deviceStatusApi(@PathVariable String deviceId) {
         if (log.isDebugEnabled()) {
@@ -402,6 +392,7 @@ public class DeviceQueryController extends BaseController {
      * @param endTime       报警发生终止时间（可选）
      * @return true = 命令发送成功
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:query,wvp:device:gb:list')")
     @GetMapping("/alarm/{deviceId}")
     public DeferredResult<ResponseEntity<String>> alarmApi(@PathVariable String deviceId, @RequestParam(required = false) String startPriority, @RequestParam(required = false) String endPriority, @RequestParam(required = false) String alarmMethod, @RequestParam(required = false) String alarmType, @RequestParam(required = false) String startTime, @RequestParam(required = false) String endTime) {
         if (log.isDebugEnabled()) {
@@ -442,7 +433,7 @@ public class DeviceQueryController extends BaseController {
      * @param deviceId
      * @return
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:sync')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:sync,wvp:device:gb:sync')")
     @PostMapping("/{deviceId}/sync_status")
     public AjaxResult getSyncStatus(@PathVariable String deviceId) {
         SyncStatus channelSyncStatus = deviceService.getChannelSyncStatus(deviceId);
@@ -463,19 +454,15 @@ public class DeviceQueryController extends BaseController {
      * @param deviceId 设备国标编号
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:query,wvp:device:gb:list')")
     @GetMapping("/{deviceId}/subscribe_info")
     public WVPResult<Map<String, Integer>> getSubscribeInfo(@PathVariable String deviceId) {
-        Set<String> allKeys = dynamicTask.getAllKeys();
         Map<String, Integer> dialogStateMap = new HashMap<>();
-        for (String key : allKeys) {
-            if (key.startsWith(deviceId)) {
-                ISubscribeTask subscribeTask = (ISubscribeTask) dynamicTask.get(key);
-                if (subscribeTask instanceof CatalogSubscribeTask) {
-                    dialogStateMap.put("catalog", 1);
-                } else if (subscribeTask instanceof MobilePositionSubscribeTask) {
-                    dialogStateMap.put("mobilePosition", 1);
-                }
-            }
+        if (subscribeTaskRunner.containsKey(SubscribeTaskForCatalog.name + "_" + deviceId)) {
+            dialogStateMap.put("catalog", 1);
+        }
+        if (subscribeTaskRunner.containsKey(SubscribeTaskForMobilPosition.name + "_" + deviceId)) {
+            dialogStateMap.put("mobilePosition", 1);
         }
         WVPResult<Map<String, Integer>> wvpResult = new WVPResult<>();
         wvpResult.setCode(0);
@@ -512,6 +499,7 @@ public class DeviceQueryController extends BaseController {
      * @param id 通道的Id
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:query,wvp:channel:gb:list')")
     @GetMapping("/channel/raw")
     public DeviceChannel getRawChannel(int id) {
         return deviceChannelService.getRawChannel(id);
@@ -548,6 +536,7 @@ public class DeviceQueryController extends BaseController {
     /**
      * 查询当前用户有权限的设备列表（无关联数据则返回全部）
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list')")
     @GetMapping("/userDeviceList")
     public AjaxResult userDeviceList(Device device,
                                      @RequestParam(value = "onLine", required = false) Boolean onLine) {
@@ -564,6 +553,7 @@ public class DeviceQueryController extends BaseController {
     /**
      * 查询当前用户有权限的通道列表（无关联数据则返回全部）
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:query,wvp:channel:gb:list')")
     @GetMapping("/userChannels/all")
     public AjaxResult userChannelsAll(@RequestParam(required = false) String deviceId,
                                        @RequestParam(required = false) String query,

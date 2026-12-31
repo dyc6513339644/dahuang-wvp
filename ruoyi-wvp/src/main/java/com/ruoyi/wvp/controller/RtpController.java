@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * 第三方服务对接
@@ -67,6 +68,7 @@ public class RtpController {
      * @param callBack 回调地址，如果收流超时会通道回调通知，回调为get请求，参数为callId
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:rtp:control')")
     @GetMapping(value = "/receive/open")
     @ResponseBody
     public OtherRtpSendInfo openRtpServer(Boolean isSend, @RequestParam(required = false)String ssrc, String callId, String stream, Integer tcpMode, String callBack) {
@@ -151,6 +153,7 @@ public class RtpController {
      *
      * @param stream 流的ID
      */
+    @PreAuthorize("@ss.hasPermi('wvp:rtp:control')")
     @GetMapping(value = "/receive/close")
     @ResponseBody
     public void closeRtpServer(String stream) {
@@ -183,6 +186,7 @@ public class RtpController {
      * @param ptForAudio rtp的音频pt
      * @param ptForVideo rtp的视频pt
      */
+    @PreAuthorize("@ss.hasPermi('wvp:rtp:control')")
     @GetMapping(value = "/send/start")
     @ResponseBody
     public void sendRTP(String ssrc,
@@ -299,6 +303,7 @@ public class RtpController {
      *
      * @param callId 整个过程的唯一标识，不传则使用随机端口发流
      */
+    @PreAuthorize("@ss.hasPermi('wvp:rtp:control')")
     @GetMapping(value = "/send/stop")
     @ResponseBody
     public void closeSendRTP(String callId) {

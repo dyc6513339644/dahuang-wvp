@@ -54,7 +54,8 @@ spring:
     druid:
       # 主库数据源
       master:
-        url: jdbc:sqlite:wvp.db
+        # SQLite 开启 WAL + 10s busy_timeout，降低目录同步等批量写入期间的 database is locked 概率（URL 参数由 sqlite-jdbc 作为 PRAGMA 应用）
+        url: "jdbc:sqlite:wvp.db?busy_timeout=10000&journal_mode=WAL"
         username:
         password:
 #        url: jdbc:mysql://127.0.0.1:3306/dahuang-wvp-pro?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&rewriteBatchedStatements=true&allowMultiQueries=true

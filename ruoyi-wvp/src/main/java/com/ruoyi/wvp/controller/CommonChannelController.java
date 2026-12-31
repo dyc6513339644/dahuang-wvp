@@ -4,6 +4,7 @@ package com.ruoyi.wvp.controller;
 import com.github.pagehelper.PageInfo;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.media.domain.StreamInfo;
 import com.ruoyi.wvp.common.StreamUrlHelper;
@@ -34,6 +35,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import com.ruoyi.media.domain.MediaServer;
 
 
@@ -69,7 +71,7 @@ public class CommonChannelController extends BaseController {
      * @param id 通道的数据库自增Id
      * @return
      */
-    @PreAuthorize("@ss.hasPermi('wvp:channel:query')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:query,wvp:device:list')")
     @GetMapping(value = "/one/{id}")
     public AjaxResult getOne(@PathVariable int id) {
         return success(channelService.getOne(id));
@@ -80,6 +82,7 @@ public class CommonChannelController extends BaseController {
      *
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:query,wvp:device:list')")
     @GetMapping("/industry/list")
     public AjaxResult getIndustryCodeList() {
         return success(channelService.getIndustryCodeList());
@@ -90,6 +93,7 @@ public class CommonChannelController extends BaseController {
      *
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:query,wvp:device:list')")
     @GetMapping("/type/list")
     public AjaxResult getDeviceTypeList() {
         return success(channelService.getDeviceTypeList());
@@ -100,6 +104,7 @@ public class CommonChannelController extends BaseController {
      *
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:query,wvp:device:list')")
     @GetMapping("/network/identification/list")
     public AjaxResult getNetworkIdentificationTypeList() {
         return success(channelService.getNetworkIdentificationTypeList());
@@ -110,9 +115,14 @@ public class CommonChannelController extends BaseController {
      *
      * @param channel
      */
-    @PreAuthorize("@ss.hasPermi('wvp:channel:edit')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:edit,wvp:channel:gb:edit,wvp:channel:onvif:edit,wvp:channel:push:edit,wvp:channel:proxy:edit')")
     @PostMapping("/update")
     public AjaxResult update(@RequestBody CommonGBChannel channel) {
+        CommonGBChannel dbChannel = channel == null ? null : channelService.getOne(channel.getGbId());
+        Integer dataType = dbChannel == null ? null : dbChannel.getDataType();
+        if (!canOperateChannelDataType(dataType, "edit", "wvp:channel:edit")) {
+            return error("无权限修改该协议通道");
+        }
         channelService.update(channel);
         return success();
     }
@@ -122,11 +132,53 @@ public class CommonChannelController extends BaseController {
      *
      * @param channel
      */
-    @PreAuthorize("@ss.hasPermi('wvp:channel:edit')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:edit,wvp:channel:gb:edit,wvp:channel:onvif:edit,wvp:channel:push:edit,wvp:channel:proxy:edit')")
     @PostMapping("/customGb/update")
     public AjaxResult updateCustomGb(@RequestBody CommonGBChannel channel) {
+        CommonGBChannel dbChannel = channelService.getOne(channel.getGbId());
+        if (!canOperateChannelDataType(dbChannel == null ? null : dbChannel.getDataType(), "edit", "wvp:channel:edit")) {
+            return error("无权限编辑该协议通道");
+        }
         channelService.updateCustomGbInfo(channel);
         return success();
+    }
+
+    /** 判断当前用户是否具备指定数据类型通道的操作权限（旧权限优先放行） */
+    private boolean canOperateChannelDataType(Integer dataType, String action, String... legacyPerms) {
+        LoginUser loginUser = getLoginUser();
+        Set<String> permissions = loginUser == null ? null : loginUser.getPermissions();
+        if (permissions == null) {
+            return false;
+        }
+        if (permissions.contains("*:*:*")) {
+            return true;
+        }
+        for (String legacy : legacyPerms) {
+            if (permissions.contains(legacy)) {
+                return true;
+            }
+        }
+        String shortName = channelShortName(dataType);
+        return shortName != null && permissions.contains("wvp:channel:" + shortName + ":" + action);
+    }
+
+    /** 通道数据类型（1 国标 / 2 推流 / 3 拉流 / 4 ONVIF）转协议简称，其他返回 null */
+    private String channelShortName(Integer dataType) {
+        if (dataType == null) {
+            return null;
+        }
+        switch (dataType) {
+            case 1:
+                return "gb";
+            case 2:
+                return "push";
+            case 3:
+                return "proxy";
+            case 4:
+                return "onvif";
+            default:
+                return null;
+        }
     }
 
     /**
@@ -134,9 +186,13 @@ public class CommonChannelController extends BaseController {
      *
      * @param id
      */
-    @PreAuthorize("@ss.hasPermi('wvp:channel:edit')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:edit,wvp:channel:gb:edit,wvp:channel:onvif:edit,wvp:channel:push:edit,wvp:channel:proxy:edit')")
     @PostMapping("/reset/{id}")
     public AjaxResult reset(@PathVariable Integer id) {
+        CommonGBChannel channel = channelService.getOne(id);
+        if (!canOperateChannelDataType(channel == null ? null : channel.getDataType(), "edit", "wvp:channel:edit")) {
+            return error("无权限重置该协议通道");
+        }
         channelService.reset(id);
         return success();
     }
@@ -144,9 +200,13 @@ public class CommonChannelController extends BaseController {
     /**
      * 删除通道
      */
-    @PreAuthorize("@ss.hasPermi('wvp:channel:edit')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:edit,wvp:channel:delete,wvp:channel:gb:delete,wvp:channel:onvif:delete,wvp:channel:push:delete,wvp:channel:proxy:delete')")
     @PostMapping("/delete/{id}")
     public AjaxResult delete(@PathVariable Integer id) {
+        CommonGBChannel channel = channelService.getOne(id);
+        if (!canOperateChannelDataType(channel == null ? null : channel.getDataType(), "delete", "wvp:channel:delete", "wvp:channel:edit")) {
+            return error("无权限删除该协议通道");
+        }
         channelService.delete(id);
         return success();
     }
@@ -154,10 +214,14 @@ public class CommonChannelController extends BaseController {
     /**
      * 更新通道地图位置
      */
-    @PreAuthorize("@ss.hasPermi('wvp:channel:edit')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:edit,wvp:channel:map,wvp:channel:gb:map,wvp:channel:onvif:map,wvp:channel:push:map,wvp:channel:proxy:map,wvp:live:map')")
     @PostMapping("/map/update")
     public AjaxResult updateMapLocation(@RequestBody Map<String, Object> params) {
         int id = Integer.parseInt(params.get("id").toString());
+        CommonGBChannel channel = channelService.getOne(id);
+        if (!canOperateChannelDataType(channel == null ? null : channel.getDataType(), "map", "wvp:channel:map", "wvp:channel:edit", "wvp:live:map")) {
+            return error("无权限修改该协议通道位置");
+        }
         String longitude = (String) params.get("longitude");
         String latitude = (String) params.get("latitude");
         String address = (String) params.get("address");
@@ -171,8 +235,12 @@ public class CommonChannelController extends BaseController {
      * @param channel 通道
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:edit,wvp:channel:gb:edit,wvp:channel:onvif:edit,wvp:channel:push:edit,wvp:channel:proxy:edit')")
     @PostMapping("/add")
     public AjaxResult add(@RequestBody CommonGBChannel channel) {
+        if (!canOperateChannelDataType(channel == null ? null : channel.getDataType(), "edit", "wvp:channel:edit")) {
+            return error("无权限新增该协议通道");
+        }
         channelService.add(channel);
         return success(channel);
     }
@@ -188,6 +256,7 @@ public class CommonChannelController extends BaseController {
      * @param channelType 通道类型， 0：国标设备，1：推流设备，2：拉流代理
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:query,wvp:device:list')")
     @GetMapping("/list")
     public PageInfo<CommonGBChannel> queryList(int page, int count,
                                                @RequestParam(required = false) String query,
@@ -279,6 +348,7 @@ public class CommonChannelController extends BaseController {
         return success();
     }
 
+    @PreAuthorize("@ss.hasPermi('wvp:channel:addRegionChannel')")
     @PostMapping("/region/device/add")
     public void addChannelToRegionByGbDevice(@RequestBody ChannelToRegionByGbDeviceParam param) {
         Assert.notEmpty(param.getDeviceIds(), "参数异常");
@@ -286,6 +356,7 @@ public class CommonChannelController extends BaseController {
         channelService.addChannelToRegionByGbDevice(param.getCivilCode(), param.getDeviceIds());
     }
 
+    @PreAuthorize("@ss.hasPermi('wvp:channel:deleteRegionChannel')")
     @PostMapping("/region/device/delete")
     public void deleteChannelToRegionByGbDevice(@RequestBody ChannelToRegionByGbDeviceParam param) {
         Assert.notEmpty(param.getDeviceIds(), "参数异常");
@@ -297,6 +368,7 @@ public class CommonChannelController extends BaseController {
      *
      * @param param
      */
+    @PreAuthorize("@ss.hasPermi('wvp:channel:addGroupChannel')")
     @PostMapping("/group/add")
     public AjaxResult addChannelToGroup(@RequestBody ChannelToGroupParam param) {
         Assert.notEmpty(param.getChannelIds(), "通道ID不可为空");
@@ -330,12 +402,14 @@ public class CommonChannelController extends BaseController {
         channelService.addChannelToGroupByGbDevice(param.getParentId(), param.getBusinessGroup(), param.getDeviceIds());
     }
 
+    @PreAuthorize("@ss.hasPermi('wvp:channel:deleteGroupChannel')")
     @PostMapping("/group/device/delete")
     public void deleteChannelToGroupByGbDevice(@RequestBody ChannelToGroupByGbDeviceParam param) {
         Assert.notEmpty(param.getDeviceIds(), "参数异常");
         channelService.deleteChannelToGroupByGbDevice(param.getDeviceIds());
     }
 
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:channel:gb:edit,wvp:device:gb:edit')")
     @GetMapping("/play")
     public DeferredResult<WVPResult<StreamContent>> deleteChannelToGroupByGbDevice(HttpServletRequest request, Integer channelId) {
         Assert.notNull(channelId, "参数异常");

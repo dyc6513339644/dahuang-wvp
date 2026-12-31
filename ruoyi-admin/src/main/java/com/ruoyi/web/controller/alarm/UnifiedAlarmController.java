@@ -1,7 +1,9 @@
 package com.ruoyi.web.controller.alarm;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.ruoyi.alarms.domain.AlarmAuditLog;
 import com.ruoyi.alarms.domain.AlarmRecord;
+import com.ruoyi.alarms.domain.bo.AlarmAuditBo;
 import com.ruoyi.alarms.domain.bo.AlarmCleanBo;
 import com.ruoyi.alarms.domain.bo.AlarmHandleBo;
 import com.ruoyi.alarms.domain.ref.AlarmFilterItem;
@@ -118,6 +120,37 @@ public class UnifiedAlarmController extends BaseController {
         return success(alarmRecordService.selectRecordById(id));
     }
 
+    // ==================== 审核 ====================
+
+    /** 报警审核分页列表（可按审核状态筛选，默认全部；审核通过并发布后才进入报警管理/移动端/大屏） */
+    @PreAuthorize("@ss.hasPermi('wvp:alarms:audit:list')")
+    @GetMapping("/audit/list")
+    public AjaxResult auditList(AlarmQueryVo queryVo) {
+        IPage<AlarmRecord> page = alarmRecordService.selectAuditPage(queryVo);
+        AjaxResult result = success();
+        result.put("total", page.getTotal());
+        result.put("pageNum", page.getCurrent());
+        result.put("pageSize", page.getSize());
+        result.put("records", page.getRecords());
+        return result;
+    }
+
+    /** 审核通过并发布 / 驳回（支持批量） */
+    @PreAuthorize("@ss.hasPermi('wvp:alarms:audit')")
+    @Log(title = "报警审核", businessType = BusinessType.UPDATE)
+    @PutMapping("/audit")
+    public AjaxResult audit(@Validated @RequestBody AlarmAuditBo bo) {
+        return toAjax(alarmRecordService.audit(bo, getUsername()));
+    }
+
+    /** 单条报警的审核事件记录 */
+    @PreAuthorize("@ss.hasPermi('wvp:alarms:audit:list')")
+    @GetMapping("/audit/log/{alarmId}")
+    public AjaxResult auditLogs(@PathVariable Long alarmId) {
+        List<AlarmAuditLog> logs = alarmRecordService.listAuditLogs(alarmId);
+        return success(logs);
+    }
+
     // ==================== 维护 ====================
 
     /** 修改报警（描述/类型/级别/备注） */
@@ -153,7 +186,7 @@ public class UnifiedAlarmController extends BaseController {
     }
 
     // ==================== 过滤规则 ====================
-    // 规则存字典表：alarm_filter 管国标，isup_alarm_filter 管海康 ISUP，两套互不影响。
+    // 规则存字典表：alarm_filter 管国标，isup_alarm_filter 管海康 ISUP，规则互不影响。
     // 命中原始码的报警在入库前就被丢弃，既不落库也不触发抓图。
 
     /** 过滤规则列表，默认返回国标规则 */

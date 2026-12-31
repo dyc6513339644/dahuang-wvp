@@ -62,6 +62,11 @@ public interface IPlatformService {
     void login(Platform parentPlatform);
 
     /**
+     * 检测启用但未注册/未心跳的平台并自动重新注册
+     */
+    void statusLostCheck();
+
+    /**
      * 向上级平台发送位置订阅
      * @param platformId 平台
      */

@@ -37,6 +37,9 @@ public interface IDeviceService {
      */
     boolean addCatalogSubscribe(Device device);
 
+    /** 添加/续订目录订阅，transactionInfo 非空时复用原 Dialog */
+    boolean addCatalogSubscribe(Device device, SipTransactionInfo transactionInfo);
+
     /**
      * 移除目录订阅
      *
@@ -52,6 +55,9 @@ public interface IDeviceService {
      * @return 布尔
      */
     boolean addMobilePositionSubscribe(Device device);
+
+    /** 添加/续订移动位置订阅，transactionInfo 非空时复用原 Dialog */
+    boolean addMobilePositionSubscribe(Device device, SipTransactionInfo transactionInfo);
 
     /**
      * 移除移动位置订阅
@@ -224,6 +230,9 @@ public interface IDeviceService {
      * @return 布尔
      */
     boolean addAlarmSubscribe(Device device);
+
+    /** 添加/续订报警订阅，transactionInfo 非空时复用原 Dialog */
+    boolean addAlarmSubscribe(Device device, SipTransactionInfo transactionInfo);
 
     /**
      * 移除报警订阅

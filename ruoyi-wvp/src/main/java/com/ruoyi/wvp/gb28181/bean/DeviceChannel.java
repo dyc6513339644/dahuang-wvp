@@ -345,6 +345,16 @@ public class DeviceChannel extends CommonGBChannel {
         }
         // 音频默认开启，不再按编码类型(138)判断
         deviceChannel.setHasAudio(true);
+        // 目录项未带 Status（部分 NVR/IPC 不上报）默认按在线处理，ONLINE/OFFLINE/OK 等非标取值也归一到 ON/OFF，
+        // 否则状态为空会导致入库存成 status=null、on_line=0，出现设备在线而通道离线
+        String status = deviceChannel.getStatus();
+        if (status == null || status.trim().isEmpty()) {
+            deviceChannel.setStatus("ON");
+        } else if ("OFF".equalsIgnoreCase(status.trim()) || "OFFLINE".equalsIgnoreCase(status.trim())) {
+            deviceChannel.setStatus("OFF");
+        } else {
+            deviceChannel.setStatus("ON");
+        }
         return deviceChannel;
     }
 

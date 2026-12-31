@@ -244,112 +244,134 @@ public interface DeviceChannelMapper {
     @Update(value = {"UPDATE wvp_device_channel SET status='ON', on_line=#{onLine} WHERE id=#{id}"})
     void updateOnline(@Param("id") int id, @Param("onLine") Boolean onLine);
 
+    /** 按 id 全量更新单条通道（SQLite 只能准备单条语句，批量由逐条执行实现） */
     @Update({"<script>" +
-            "<foreach collection='updateChannels' item='item' separator=';'>" +
             " UPDATE" +
             " wvp_device_channel" +
-            " SET update_time=#{item.updateTime}" +
-            ", device_id=#{item.deviceId}" +
-            ", data_type=#{item.dataType}" +
-            ", data_device_id=#{item.dataDeviceId}" +
-            ", name=#{item.name}" +
-            ", manufacturer=#{item.manufacturer}" +
-            ", db_model=#{item.dbModel}" +
-            ", owner=#{item.owner}" +
-            ", civil_code=#{item.civilCode}" +
-            ", block=#{item.block}" +
-            ", address=#{item.address}" +
-            ", parental=#{item.parental}" +
-            ", parent_id=#{item.parentId}" +
-            ", safety_way=#{item.safetyWay}" +
-            ", register_way=#{item.registerWay}" +
-            ", cert_num=#{item.certNum}" +
-            ", certifiable=#{item.certifiable}" +
-            ", err_code=#{item.errCode}" +
-            ", end_time=#{item.endTime}" +
-            ", secrecy=#{item.secrecy}" +
-            ", ip_address=#{item.ipAddress}" +
-            ", port=#{item.port}" +
-            ", password=#{item.password}" +
-            ", status=#{item.status}" +
-            ", on_line=#{item.onLine}" +
-            ", longitude=#{item.longitude}" +
-            ", latitude=#{item.latitude}" +
-            ", ptz_type=#{item.ptzType}" +
-            ", position_type=#{item.positionType}" +
-            ", room_type=#{item.roomType}" +
-            ", use_type=#{item.useType}" +
-            ", supply_light_type=#{item.supplyLightType}" +
-            ", direction_type=#{item.directionType}" +
-            ", resolution=#{item.resolution}" +
-            ", business_group_id=#{item.businessGroupId}" +
-            ", download_speed=#{item.downloadSpeed}" +
-            ", svc_space_support_mod=#{item.svcSpaceSupportMod}" +
-            ", svc_time_support_mode=#{item.svcTimeSupportMode}" +
-            ", sub_count=#{item.subCount}" +
-            ", stream_id=#{item.streamId}" +
-            ", has_audio=#{item.hasAudio}" +
-            ", gps_time=#{item.gpsTime}" +
-            ", stream_identification=#{item.streamIdentification}" +
-            ", channel_type=#{item.channelType}" +
-            " WHERE id=#{item.id}" +
-            "</foreach>" +
+            " SET update_time=#{updateTime}" +
+            ", device_id=#{deviceId}" +
+            ", data_type=#{dataType}" +
+            ", data_device_id=#{dataDeviceId}" +
+            ", name=#{name}" +
+            ", manufacturer=#{manufacturer}" +
+            ", db_model=#{dbModel}" +
+            ", owner=#{owner}" +
+            ", civil_code=#{civilCode}" +
+            ", block=#{block}" +
+            ", address=#{address}" +
+            ", parental=#{parental}" +
+            ", parent_id=#{parentId}" +
+            ", safety_way=#{safetyWay}" +
+            ", register_way=#{registerWay}" +
+            ", cert_num=#{certNum}" +
+            ", certifiable=#{certifiable}" +
+            ", err_code=#{errCode}" +
+            ", end_time=#{endTime}" +
+            ", secrecy=#{secrecy}" +
+            ", ip_address=#{ipAddress}" +
+            ", port=#{port}" +
+            ", password=#{password}" +
+            ", status=#{status}" +
+            ", on_line=#{onLine}" +
+            ", longitude=#{longitude}" +
+            ", latitude=#{latitude}" +
+            ", ptz_type=#{ptzType}" +
+            ", position_type=#{positionType}" +
+            ", room_type=#{roomType}" +
+            ", use_type=#{useType}" +
+            ", supply_light_type=#{supplyLightType}" +
+            ", direction_type=#{directionType}" +
+            ", resolution=#{resolution}" +
+            ", business_group_id=#{businessGroupId}" +
+            ", download_speed=#{downloadSpeed}" +
+            ", svc_space_support_mod=#{svcSpaceSupportMod}" +
+            ", svc_time_support_mode=#{svcTimeSupportMode}" +
+            ", sub_count=#{subCount}" +
+            ", stream_id=#{streamId}" +
+            ", has_audio=#{hasAudio}" +
+            ", gps_time=#{gpsTime}" +
+            ", stream_identification=#{streamIdentification}" +
+            ", channel_type=#{channelType}" +
+            " WHERE id=#{id}" +
             "</script>"})
-    int batchUpdate(@Param("updateChannels") List<DeviceChannel> updateChannels);
+    int updateChannelAll(DeviceChannel channel);
+
+    /** 批量更新通道：逐条执行单行 UPDATE，兼容 SQLite/MySQL/PG/DM（原 foreach separator=';' 在 SQLite 报 ArrayIndexOutOfBoundsException） */
+    default int batchUpdate(List<DeviceChannel> updateChannels) {
+        if (updateChannels == null || updateChannels.isEmpty()) {
+            return 0;
+        }
+        int rows = 0;
+        for (DeviceChannel channel : updateChannels) {
+            rows += updateChannelAll(channel);
+        }
+        return rows;
+    }
 
 
+    /** 按 data_type + data_device_id + device_id 全量更新单条通道（通知场景） */
     @Update({"<script>" +
-            "<foreach collection='updateChannels' item='item' separator=';'>" +
             " UPDATE" +
             " wvp_device_channel" +
-            " SET update_time=#{item.updateTime}" +
-            ", device_id=#{item.deviceId}" +
-            ", data_type=#{item.dataType}" +
-            ", data_device_id=#{item.dataDeviceId}" +
-            ", name=#{item.name}" +
-            ", manufacturer=#{item.manufacturer}" +
-            ", db_model=#{item.dbModel}" +
-            ", owner=#{item.owner}" +
-            ", civil_code=#{item.civilCode}" +
-            ", block=#{item.block}" +
-            ", address=#{item.address}" +
-            ", parental=#{item.parental}" +
-            ", parent_id=#{item.parentId}" +
-            ", safety_way=#{item.safetyWay}" +
-            ", register_way=#{item.registerWay}" +
-            ", cert_num=#{item.certNum}" +
-            ", certifiable=#{item.certifiable}" +
-            ", err_code=#{item.errCode}" +
-            ", end_time=#{item.endTime}" +
-            ", secrecy=#{item.secrecy}" +
-            ", ip_address=#{item.ipAddress}" +
-            ", port=#{item.port}" +
-            ", password=#{item.password}" +
-            ", status=#{item.status}" +
-            ", on_line=#{item.onLine}" +
-            ", longitude=#{item.longitude}" +
-            ", latitude=#{item.latitude}" +
-            ", ptz_type=#{item.ptzType}" +
-            ", position_type=#{item.positionType}" +
-            ", room_type=#{item.roomType}" +
-            ", use_type=#{item.useType}" +
-            ", supply_light_type=#{item.supplyLightType}" +
-            ", direction_type=#{item.directionType}" +
-            ", resolution=#{item.resolution}" +
-            ", business_group_id=#{item.businessGroupId}" +
-            ", download_speed=#{item.downloadSpeed}" +
-            ", svc_space_support_mod=#{item.svcSpaceSupportMod}" +
-            ", svc_time_support_mode=#{item.svcTimeSupportMode}" +
-            ", sub_count=#{item.subCount}" +
-            ", stream_id=#{item.streamId}" +
-            ", has_audio=#{item.hasAudio}" +
-            ", gps_time=#{item.gpsTime}" +
-            ", stream_identification=#{item.streamIdentification}" +
-            ", channel_type=#{item.channelType}" +
-            " WHERE data_type = #{item.dataType} and data_device_id = #{item.dataDeviceId} and device_id=#{item.deviceId}" +
-            "</foreach>" +
+            " SET update_time=#{updateTime}" +
+            ", device_id=#{deviceId}" +
+            ", data_type=#{dataType}" +
+            ", data_device_id=#{dataDeviceId}" +
+            ", name=#{name}" +
+            ", manufacturer=#{manufacturer}" +
+            ", db_model=#{dbModel}" +
+            ", owner=#{owner}" +
+            ", civil_code=#{civilCode}" +
+            ", block=#{block}" +
+            ", address=#{address}" +
+            ", parental=#{parental}" +
+            ", parent_id=#{parentId}" +
+            ", safety_way=#{safetyWay}" +
+            ", register_way=#{registerWay}" +
+            ", cert_num=#{certNum}" +
+            ", certifiable=#{certifiable}" +
+            ", err_code=#{errCode}" +
+            ", end_time=#{endTime}" +
+            ", secrecy=#{secrecy}" +
+            ", ip_address=#{ipAddress}" +
+            ", port=#{port}" +
+            ", password=#{password}" +
+            ", status=#{status}" +
+            ", on_line=#{onLine}" +
+            ", longitude=#{longitude}" +
+            ", latitude=#{latitude}" +
+            ", ptz_type=#{ptzType}" +
+            ", position_type=#{positionType}" +
+            ", room_type=#{roomType}" +
+            ", use_type=#{useType}" +
+            ", supply_light_type=#{supplyLightType}" +
+            ", direction_type=#{directionType}" +
+            ", resolution=#{resolution}" +
+            ", business_group_id=#{businessGroupId}" +
+            ", download_speed=#{downloadSpeed}" +
+            ", svc_space_support_mod=#{svcSpaceSupportMod}" +
+            ", svc_time_support_mode=#{svcTimeSupportMode}" +
+            ", sub_count=#{subCount}" +
+            ", stream_id=#{streamId}" +
+            ", has_audio=#{hasAudio}" +
+            ", gps_time=#{gpsTime}" +
+            ", stream_identification=#{streamIdentification}" +
+            ", channel_type=#{channelType}" +
+            " WHERE data_type = #{dataType} and data_device_id = #{dataDeviceId} and device_id=#{deviceId}" +
             "</script>"})
-    int batchUpdateForNotify(List<DeviceChannel> updateChannels);
+    int updateChannelAllForNotify(DeviceChannel channel);
+
+    /** 批量通知更新通道：逐条执行单行 UPDATE */
+    default int batchUpdateForNotify(List<DeviceChannel> updateChannels) {
+        if (updateChannels == null || updateChannels.isEmpty()) {
+            return 0;
+        }
+        int rows = 0;
+        for (DeviceChannel channel : updateChannels) {
+            rows += updateChannelAllForNotify(channel);
+        }
+        return rows;
+    }
 
     @Update(" update wvp_device_channel" +
             " set sub_count = (select *" +
@@ -430,18 +452,26 @@ public interface DeviceChannelMapper {
 
 
     @Delete({"<script>" +
-            "<foreach collection='deleteChannelList' item='item' separator=';'>" +
-            "DELETE FROM wvp_device_channel WHERE id=#{item.id}" +
-            "</foreach>" +
+            "DELETE FROM wvp_device_channel WHERE id IN " +
+            "<foreach collection='deleteChannelList' item='item' open='(' separator=',' close=')'>#{item.id}</foreach>" +
             "</script>"})
     int batchDel(List<DeviceChannel> deleteChannelList);
 
-    @Update({"<script>" +
-            "<foreach collection='channels' item='item' separator=';'>" +
-            "UPDATE wvp_device_channel SET status=#{item.status}, on_line=#{item.onLine} WHERE data_type = #{item.dataType} and device_id=#{item.deviceId}" +
-            "</foreach>" +
-            "</script>"})
-    int batchUpdateStatus(List<DeviceChannel> channels);
+    @Update("UPDATE wvp_device_channel SET status=#{status}, on_line=#{onLine} WHERE data_type=#{dataType} and device_id=#{deviceId}")
+    void updateStatusByDeviceId(DeviceChannel channel);
+
+    /** 批量更新通道状态：逐条执行单行 UPDATE（SQLite 不支持多语句拼接） */
+    default int batchUpdateStatus(List<DeviceChannel> channels) {
+        if (channels == null || channels.isEmpty()) {
+            return 0;
+        }
+        int rows = 0;
+        for (DeviceChannel channel : channels) {
+            updateStatusByDeviceId(channel);
+            rows++;
+        }
+        return rows;
+    }
 
     @Select("select count(1) from wvp_device_channel where status = 'ON'")
     int getOnlineCount();
@@ -460,18 +490,27 @@ public interface DeviceChannelMapper {
     void updateAllChannelStreamIdentification(@Param("streamIdentification") String streamIdentification);
 
     @Update({"<script>" +
-            "<foreach collection='channelList' item='item' separator=';'>" +
-            " UPDATE" +
-            " wvp_device_channel" +
-            " SET update_time=#{item.updateTime}" +
-            "<if test='item.longitude != null'>, longitude=#{item.longitude}</if>" +
-            "<if test='item.latitude != null'>, latitude=#{item.latitude}</if>" +
-            "<if test='item.gpsTime != null'>, gps_time=#{item.gpsTime}</if>" +
-            "<if test='item.id > 0'>WHERE id=#{item.id}</if>" +
-            "<if test='item.id == 0'>WHERE data_type = #{item.dataType} and data_device_id=#{item.dataDeviceId} AND device_id=#{item.deviceId}</if>" +
-            "</foreach>" +
+            " UPDATE wvp_device_channel" +
+            " SET update_time=#{updateTime}" +
+            "<if test='longitude != null'>, longitude=#{longitude}</if>" +
+            "<if test='latitude != null'>, latitude=#{latitude}</if>" +
+            "<if test='gpsTime != null'>, gps_time=#{gpsTime}</if>" +
+            "<choose>" +
+            "<when test='id > 0'>WHERE id=#{id}</when>" +
+            "<otherwise>WHERE data_type = #{dataType} and data_device_id=#{dataDeviceId} AND device_id=#{deviceId}</otherwise>" +
+            "</choose>" +
             "</script>"})
-    void batchUpdatePosition(@Param("channelList") List<DeviceChannel> channelList);
+    int updatePositionByCondition(DeviceChannel channel);
+
+    /** 批量更新通道位置：逐条执行单行 UPDATE */
+    default void batchUpdatePosition(List<DeviceChannel> channelList) {
+        if (channelList == null || channelList.isEmpty()) {
+            return;
+        }
+        for (DeviceChannel channel : channelList) {
+            updatePositionByCondition(channel);
+        }
+    }
 
     @SelectProvider(type = DeviceChannelProvider.class, method = "getOne")
     DeviceChannel getOne(@Param("id") int id);
@@ -593,12 +632,18 @@ public interface DeviceChannelMapper {
             " </script>"})
     void changeAudio(@Param("channelId") int channelId, @Param("audio") boolean audio);
 
-    @Update("<script> " +
-            "<foreach collection='gpsMsgInfoList' index='index' item='item' separator=';'> " +
-            "UPDATE wvp_device_channel SET gb_longitude = #{item.lng}, gb_latitude=#{item.lat} WHERE id = #{item.channelId}" +
-            "</foreach> " +
-            "</script>")
-    void updateStreamGPS(List<GPSMsgInfo> gpsMsgInfoList);
+    @Update("UPDATE wvp_device_channel SET gb_longitude = #{lng}, gb_latitude = #{lat} WHERE id = #{channelId}")
+    int updateChannelGps(GPSMsgInfo gpsMsgInfo);
+
+    /** 批量更新 GPS：逐条执行单行 UPDATE（SQLite 不支持多语句拼接） */
+    default void updateStreamGPS(List<GPSMsgInfo> gpsMsgInfoList) {
+        if (gpsMsgInfoList == null || gpsMsgInfoList.isEmpty()) {
+            return;
+        }
+        for (GPSMsgInfo gpsMsgInfo : gpsMsgInfoList) {
+            updateChannelGps(gpsMsgInfo);
+        }
+    }
 
     @Update("UPDATE wvp_device_channel SET status=#{status}, on_line=#{onLine} WHERE data_type=#{dataType} and data_device_id=#{dataDeviceId} AND device_id=#{deviceId}")
     void updateStatus(DeviceChannel channel);

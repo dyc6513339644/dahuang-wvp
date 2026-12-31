@@ -180,4 +180,9 @@ public class UserSetting {
      */
     private String jwkFile = "classpath:jwk.json";
 
+    /**
+     * 国标级联录像查询回复每页条数，小于等于0不分页
+     */
+    private Integer recordInfoPageSize = 1000;
+
 }

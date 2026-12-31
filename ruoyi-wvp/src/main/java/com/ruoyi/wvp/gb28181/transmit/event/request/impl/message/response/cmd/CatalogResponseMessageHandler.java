@@ -189,7 +189,6 @@ public class CatalogResponseMessageHandler extends SIPRequestProcessorParent imp
         }
     }
 
-    @Transactional
     public boolean saveData(Device device, int sn) {
 
         boolean result = true;

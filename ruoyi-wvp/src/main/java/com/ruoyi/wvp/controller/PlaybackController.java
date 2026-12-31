@@ -159,6 +159,7 @@ public class PlaybackController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param stream 流ID
 	 */
+	@PreAuthorize("@ss.hasPermi('gb:playback:start')")
 	@GetMapping("/stop/{deviceId}/{channelId}/{stream}")
 	public AjaxResult playStop(
 			@PathVariable String deviceId,
@@ -185,6 +186,7 @@ public class PlaybackController extends BaseController {
 	 *
 	 * @param streamId 回放流ID
 	 */
+	@PreAuthorize("@ss.hasPermi('gb:playback:start')")
 	@GetMapping("/pause/{streamId}")
 	public void playPause(@PathVariable String streamId) {
 		log.info("playPause: "+streamId);
@@ -203,6 +205,7 @@ public class PlaybackController extends BaseController {
 	 *
 	 * @param streamId 回放流ID
 	 */
+	@PreAuthorize("@ss.hasPermi('gb:playback:start')")
 	@GetMapping("/resume/{streamId}")
 	public void playResume(@PathVariable String streamId) {
 		log.info("playResume: "+streamId);
@@ -221,6 +224,7 @@ public class PlaybackController extends BaseController {
 	 * @param streamId 回放流ID
 	 * @param seekTime 拖动偏移量，单位s
 	 */
+	@PreAuthorize("@ss.hasPermi('gb:playback:start')")
 	@GetMapping("/seek/{streamId}/{seekTime}")
 	public void playSeek(@PathVariable String streamId, @PathVariable long seekTime) {
 		log.info("playSeek: "+streamId+", "+seekTime);
@@ -245,6 +249,7 @@ public class PlaybackController extends BaseController {
 	 * @param streamId 回放流ID
 	 * @param speed 倍速0.25 0.5 1、2、4
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('gb:playback:start,wvp:play:start,wvp:live:play')")
 	@GetMapping("/speed/{streamId}/{speed}")
 	public void playSpeed(@PathVariable String streamId, @PathVariable Double speed) {
 		log.info("playSpeed: "+streamId+", "+speed);

@@ -10,6 +10,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 
 /**
@@ -31,6 +32,7 @@ public class SseController {
      *
      * @param browserId 浏览器ID
      */
+    @PreAuthorize("@ss.hasPermi('wvp:server:query')")
     @GetMapping("/emit")
     public SseEmitter emit(HttpServletResponse response, @RequestParam String browserId) throws IOException, InterruptedException {
 //        response.setContentType("text/event-stream");

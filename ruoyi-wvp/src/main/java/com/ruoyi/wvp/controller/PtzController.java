@@ -23,6 +23,7 @@ import javax.sip.InvalidArgumentException;
 import javax.sip.SipException;
 import java.text.ParseException;
 import java.util.UUID;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * 前端设备控制
@@ -54,6 +55,7 @@ public class PtzController extends BaseController {
 	 * @param parameter2 数据二(对应国标文档指令格式中的字节6, 范围0-255)
 	 * @param combindCode2 组合码二(对应国标文档指令格式中的字节7, 范围0-15)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/common/{deviceId}/{channelId}")
 	public void frontEndCommand(@PathVariable String deviceId,@PathVariable String channelId,Integer cmdCode, Integer parameter1, Integer parameter2, Integer combindCode2){
 
@@ -91,6 +93,7 @@ public class PtzController extends BaseController {
 	 * @param verticalSpeed 垂直速度(0-255)
 	 * @param zoomSpeed 缩放速度(0-15)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/ptz/{deviceId}/{channelId}")
 	public void ptz(@PathVariable String deviceId,@PathVariable String channelId, String command, Integer horizonSpeed, Integer verticalSpeed, Integer zoomSpeed){
 
@@ -164,6 +167,7 @@ public class PtzController extends BaseController {
 	 * @param command 控制指令,允许值: in, out, stop
 	 * @param speed 光圈速度(0-255)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/fi/iris/{deviceId}/{channelId}")
 	public void iris(@PathVariable String deviceId,@PathVariable String channelId, String command, Integer speed){
 
@@ -202,6 +206,7 @@ public class PtzController extends BaseController {
 	 * @param command 控制指令,允许值: near, far, stop
 	 * @param speed 聚焦速度(0-255)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/fi/focus/{deviceId}/{channelId}")
 	public void focus(@PathVariable String deviceId,@PathVariable String channelId, String command, Integer speed){
 
@@ -239,6 +244,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @return
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/preset/query/{deviceId}/{channelId}")
 	public DeferredResult<String> queryPreset(@PathVariable String deviceId, @PathVariable String channelId) {
 		if (log.isDebugEnabled()) {
@@ -287,6 +293,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param presetId 预置位编号(1-255)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/preset/add/{deviceId}/{channelId}")
 	public void addPreset(@PathVariable String deviceId, @PathVariable String channelId, Integer presetId) {
 		if (presetId == null || presetId < 1 || presetId > 255) {
@@ -302,6 +309,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param presetId 预置位编号(1-255)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/preset/call/{deviceId}/{channelId}")
 	public void callPreset(@PathVariable String deviceId, @PathVariable String channelId, Integer presetId) {
 		if (presetId == null || presetId < 1 || presetId > 255) {
@@ -317,6 +325,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param presetId 预置位编号(1-255)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/preset/delete/{deviceId}/{channelId}")
 	public void deletePreset(@PathVariable String deviceId, @PathVariable String channelId, Integer presetId) {
 		if (presetId == null || presetId < 1 || presetId > 255) {
@@ -333,6 +342,7 @@ public class PtzController extends BaseController {
 	 * @param cruiseId 巡航组号(0-255)
 	 * @param presetId 预置位编号(1-255)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/cruise/point/add/{deviceId}/{channelId}")
 	public void addCruisePoint(@PathVariable String deviceId, @PathVariable String channelId, Integer cruiseId, Integer presetId) {
 		if (presetId == null || cruiseId == null || presetId < 1 || presetId > 255 || cruiseId < 0 || cruiseId > 255) {
@@ -349,6 +359,7 @@ public class PtzController extends BaseController {
 	 * @param cruiseId 巡航组号(1-255)
 	 * @param presetId 预置位编号(0-255, 为0时删除整个巡航)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/cruise/point/delete/{deviceId}/{channelId}")
 	public void deleteCruisePoint(@PathVariable String deviceId, @PathVariable String channelId, Integer cruiseId, Integer presetId) {
 		if (presetId == null || presetId < 0 || presetId > 255) {
@@ -368,6 +379,7 @@ public class PtzController extends BaseController {
 	 * @param cruiseId 巡航组号(0-255)
 	 * @param speed 巡航速度(1-4095)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/cruise/speed/{deviceId}/{channelId}")
 	public void setCruiseSpeed(@PathVariable String deviceId, @PathVariable String channelId, Integer cruiseId, Integer speed) {
 		if (cruiseId == null || cruiseId < 0 || cruiseId > 255) {
@@ -389,6 +401,7 @@ public class PtzController extends BaseController {
 	 * @param cruiseId 巡航组号
 	 * @param time 巡航停留时间(1-4095)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/cruise/time/{deviceId}/{channelId}")
 	public void setCruiseTime(@PathVariable String deviceId, @PathVariable String channelId, Integer cruiseId, Integer time) {
 		if (cruiseId == null || cruiseId < 0 || cruiseId > 255) {
@@ -409,6 +422,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param cruiseId 巡航组号
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/cruise/start/{deviceId}/{channelId}")
 	public void startCruise(@PathVariable String deviceId, @PathVariable String channelId, Integer cruiseId) {
 		if (cruiseId == null || cruiseId < 0 || cruiseId > 255) {
@@ -424,6 +438,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param cruiseId 巡航组号
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/cruise/stop/{deviceId}/{channelId}")
 	public void stopCruise(@PathVariable String deviceId, @PathVariable String channelId, Integer cruiseId) {
 		if (cruiseId == null || cruiseId < 0 || cruiseId > 255) {
@@ -439,6 +454,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param scanId 扫描组号(0-255)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/scan/start/{deviceId}/{channelId}")
 	public void startScan(@PathVariable String deviceId, @PathVariable String channelId, Integer scanId) {
 		if (scanId == null || scanId < 0 || scanId > 255 ) {
@@ -454,6 +470,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param scanId 扫描组号(0-255)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/scan/stop/{deviceId}/{channelId}")
 	public void stopScan(@PathVariable String deviceId, @PathVariable String channelId, Integer scanId) {
 		if (scanId == null || scanId < 0 || scanId > 255 ) {
@@ -469,6 +486,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param scanId 扫描组号(0-255)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/scan/set/left/{deviceId}/{channelId}")
 	public void setScanLeft(@PathVariable String deviceId, @PathVariable String channelId, Integer scanId) {
 		if (scanId == null || scanId < 0 || scanId > 255 ) {
@@ -484,6 +502,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param scanId 扫描组号(0-255)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/scan/set/right/{deviceId}/{channelId}")
 	public void setScanRight(@PathVariable String deviceId, @PathVariable String channelId, Integer scanId) {
 		if (scanId == null || scanId < 0 || scanId > 255 ) {
@@ -501,6 +520,7 @@ public class PtzController extends BaseController {
 	 * @param scanId 扫描组号(0-255)
 	 * @param speed 自动扫描速度(1-4095)
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/scan/set/speed/{deviceId}/{channelId}")
 	public void setScanSpeed(@PathVariable String deviceId, @PathVariable String channelId, Integer scanId, Integer speed) {
 		if (scanId == null || scanId < 0 || scanId > 255 ) {
@@ -521,6 +541,7 @@ public class PtzController extends BaseController {
 	 * @param channelId 通道国标编号
 	 * @param command 控制指令,允许值: on, off
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/wiper/{deviceId}/{channelId}")
 	public void wiper(@PathVariable String deviceId,@PathVariable String channelId, String command){
 
@@ -550,6 +571,7 @@ public class PtzController extends BaseController {
 	 * @param command 控制指令,允许值: on, off
 	 * @param switchId 开关编号
 	 */
+	@PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
 	@GetMapping("/auxiliary/{deviceId}/{channelId}")
 	public void auxiliarySwitch(@PathVariable String deviceId,@PathVariable String channelId, String command, Integer switchId){
 

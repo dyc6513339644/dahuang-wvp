@@ -26,7 +26,7 @@ public final class AlarmDictUtils {
     /** 本地缓存有效期（毫秒）：字典改动最多 60 秒后生效 */
     private static final long CACHE_TTL_MS = 60_000L;
 
-    /** 字典类型数量固定（当前 4 个），key 不会无限增长 */
+    /** 字典类型数量固定（当前 5 个），key 不会无限增长 */
     private static final Map<String, Snapshot> CACHE = new ConcurrentHashMap<>(8);
 
     private AlarmDictUtils() {

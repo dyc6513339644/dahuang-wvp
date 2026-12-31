@@ -9,7 +9,7 @@
         INSERT INTO wvp_alarms
         (protocol_type, device_id, device_name, channel_id, channel_name,
          alarm_code, alarm_type, alarm_type_name, alarm_level, alarm_method, alarm_time,
-         alarm_desc, longitude, latitude, image_url, handle_status,
+         alarm_desc, longitude, latitude, image_url, handle_status, audit_status,
          handle_by, handle_time, handle_remark, create_time)
         VALUES
         <foreach collection="list" item="it" separator=",">
@@ -17,7 +17,7 @@
             #{it.channelId}, #{it.channelName}, #{it.alarmCode}, #{it.alarmType},
             #{it.alarmTypeName}, #{it.alarmLevel}, #{it.alarmMethod}, #{it.alarmTime},
             #{it.alarmDesc}, #{it.longitude}, #{it.latitude}, #{it.imageUrl},
-            #{it.handleStatus}, #{it.handleBy}, #{it.handleTime},
+            #{it.handleStatus}, #{it.auditStatus}, #{it.handleBy}, #{it.handleTime},
             #{it.handleRemark}, #{it.createTime})
         </foreach>
     </insert>

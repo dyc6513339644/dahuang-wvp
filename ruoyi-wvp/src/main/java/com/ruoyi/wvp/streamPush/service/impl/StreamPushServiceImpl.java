@@ -101,17 +101,17 @@ public class StreamPushServiceImpl implements IStreamPushService {
         }
         redisCatchStorage.updateStreamAuthorityInfo(event.getApp(), event.getStream(), streamAuthorityInfo);
 
-        // deviceId = app_stream（语音/广播对讲等 app 固定的流类型，用 app+stream 保证 device_id 唯一）
-        String deviceId = event.getApp() + "_" + event.getStream();
+        // 普通推流 deviceId = app（与手动新增一致），语音/广播对讲用 app_stream 仅做缓存键
+        String cacheKey = event.getApp() + "_" + event.getStream();
 
         // 语音/广播对讲流走纯内存缓存，不落DB（临时流无需持久化）
         boolean isBroadcastOrTalk = "broadcast".equals(event.getApp()) || "talk".equals(event.getApp());
         if (isBroadcastOrTalk) {
             talkCacheManager.put(event.getApp(), event.getStream(), event.getApp(),
                     event.getMediaServer().getId(), DateUtil.getNow());
-            log.info("[语音流上线-缓存] app: {}, stream: {}, deviceId: {}", event.getApp(), event.getStream(), deviceId);
+            log.info("[语音流上线-缓存] app: {}, stream: {}, cacheKey: {}", event.getApp(), event.getStream(), cacheKey);
         } else {
-            handlePushArrival(event, deviceId);
+            handlePushArrival(event, event.getApp());
         }
 
         // 冗余数据，自己系统中自用
@@ -143,6 +143,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
             device.setMediaServerId(event.getMediaServer().getId());
             device.setOnLine(true);
             device.setStartOfflinePush(true);
+            device.setPassword(UUID.randomUUID().toString().replace("-", ""));
             device.setCreateTime(DateUtil.getNow());
             device.setUpdateTime(DateUtil.getNow());
             device.setPushTime(DateUtil.getNow());
@@ -169,9 +170,8 @@ public class StreamPushServiceImpl implements IStreamPushService {
             deviceInDb.setUpdateTime(DateUtil.getNow());
             deviceMapper.updatePushDevice(deviceInDb);
 
-            // 同步通道状态，channel deviceId = stream
-            String channelDeviceId = event.getStream();
-            CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+            // 同步通道状态，按推流设备主键查通道（channel deviceId 可能重复）
+            CommonGBChannel channel = commonGBChannelMapper.queryByDataId(ChannelDataType.STREAM_PUSH.value, deviceInDb.getId());
             if (channel != null && !"ON".equals(channel.getGbStatus())) {
                 commonGBChannelMapper.updateStatusById(channel.getGbId(), "ON");
             }
@@ -206,24 +206,24 @@ public class StreamPushServiceImpl implements IStreamPushService {
             }
         }
 
-        // deviceId = app_stream（与上线时一致，保证唯一性）
-        String deviceId = event.getApp() + "_" + event.getStream();
+        // 语音/广播对讲缓存键为 app_stream；普通推流设备 deviceId = app（与上线时一致）
+        String cacheKey = event.getApp() + "_" + event.getStream();
 
         // 语音/广播对讲流从缓存移除，不查DB
         boolean isBroadcastOrTalk = "broadcast".equals(event.getApp()) || "talk".equals(event.getApp());
         if (isBroadcastOrTalk) {
-            talkCacheManager.remove(deviceId);
-            log.info("[语音流离线-缓存] deviceId: {}, stream: {}", deviceId, event.getStream());
+            talkCacheManager.remove(cacheKey);
+            log.info("[语音流离线-缓存] cacheKey: {}, stream: {}", cacheKey, event.getStream());
             return;
         }
 
         // 检查是否有国标编码，有国标编码的不删除，只标记离线
-        String channelDeviceId = event.getStream();
+        String deviceId = event.getApp();
         Device device = deviceMapper.getPushDeviceByDeviceId(deviceId);
         if (device == null) {
             return;
         }
-        CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+        CommonGBChannel channel = commonGBChannelMapper.queryByDataId(ChannelDataType.STREAM_PUSH.value, device.getId());
         if (channel != null && !ObjectUtils.isEmpty(channel.getGbDeviceId())) {
             // 有国标编码，只标记离线
             device.setOnLine(false);
@@ -277,9 +277,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
         List<Device> devices = deviceMapper.getPushDeviceListByMediaServerId(mediaServerId);
         List<StreamPush> result = new ArrayList<>();
         for (Device device : devices) {
-            // channel deviceId = app + "01"
-            String channelDeviceId = device.getDeviceId() + "01";
-            CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+            CommonGBChannel channel = getPushChannel(device);
             result.add(StreamPush.buildFromDevice(device, channel));
         }
         return result;
@@ -298,8 +296,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
         if (device == null) {
             return null;
         }
-        // channel deviceId = stream
-        CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(stream);
+        CommonGBChannel channel = getPushChannel(device);
         return StreamPush.buildFromDevice(device, channel);
     }
 
@@ -321,6 +318,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
         device.setName(stream.getName());
         device.setOnLine(false);
         device.setStartOfflinePush(stream.isStartOfflinePush());
+        device.setPassword(UUID.randomUUID().toString().replace("-", ""));
         device.setCreateTime(DateUtil.getNow());
         device.setUpdateTime(DateUtil.getNow());
         deviceMapper.addPushDevice(device);
@@ -366,8 +364,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
         }
 
         // 更新通道名称（与设备名称保持一致）
-        String channelDeviceId = device.getDeviceId() + "01";
-        CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+        CommonGBChannel channel = getPushChannel(device);
         if (channel != null) {
             if (!ObjectUtils.isEmpty(streamPush.getName())) {
                 channel.setName(streamPush.getName());
@@ -404,8 +401,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
         device.setUpdateTime(DateUtil.getNow());
         deviceMapper.updatePushDeviceStatus(device);
 
-        String channelDeviceId = streamPush.getStream();
-        CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+        CommonGBChannel channel = getPushChannel(device);
         if (channel != null) {
             if (userSetting.getUsePushingAsStatus()) {
                 commonGBChannelMapper.updateStatusById(channel.getGbId(), "OFF");
@@ -482,8 +478,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
                 device.setUpdateTime(DateUtil.getNow());
                 deviceMapper.updatePushDeviceStatus(device);
 
-                String channelDeviceId = device.getDeviceId() + "01";
-                CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+                CommonGBChannel channel = getPushChannel(device);
                 if (channel != null && "ON".equals(channel.getGbStatus())) {
                     commonGBChannelMapper.updateStatusById(channel.getGbId(), "OFF");
                 }
@@ -525,8 +520,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
                 device.setUpdateTime(DateUtil.getNow());
                 deviceMapper.updatePushDeviceStatus(device);
 
-                String channelDeviceId = device.getDeviceId() + "01";
-                CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+                CommonGBChannel channel = getPushChannel(device);
                 if (channel != null && "ON".equals(channel.getGbStatus())) {
                     commonGBChannelMapper.updateStatusById(channel.getGbId(), "OFF");
                 }
@@ -568,8 +562,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
             return;
         }
         for (Device device : devices) {
-            String channelDeviceId = device.getDeviceId() + "01";
-            CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+            CommonGBChannel channel = getPushChannel(device);
             if (channel != null) {
                 commonGBChannelMapper.updateStatusById(channel.getGbId(), "OFF");
             }
@@ -586,8 +579,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
                 device.setUpdateTime(DateUtil.getNow());
                 deviceMapper.updatePushDeviceStatus(device);
 
-                String channelDeviceId = item.getApp() + "01";
-                CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+                CommonGBChannel channel = getPushChannel(device);
                 if (channel != null) {
                     commonGBChannelMapper.updateStatusById(channel.getGbId(), "OFF");
                 }
@@ -605,8 +597,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
                 device.setUpdateTime(DateUtil.getNow());
                 deviceMapper.updatePushDeviceStatus(device);
 
-                String channelDeviceId = item.getApp() + "01";
-                CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+                CommonGBChannel channel = getPushChannel(device);
                 if (channel != null) {
                     commonGBChannelMapper.updateStatusById(channel.getGbId(), "ON");
                 }
@@ -636,8 +627,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
         List<Device> devices = deviceMapper.getPushDeviceList();
         Map<String, StreamPush> result = new HashMap<>();
         for (Device device : devices) {
-            String channelDeviceId = device.getDeviceId() + "01";
-            CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+            CommonGBChannel channel = getPushChannel(device);
             StreamPush push = StreamPush.buildFromDevice(device, channel);
             result.put(device.getDeviceId(), push);
         }
@@ -654,8 +644,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
         List<Device> devices = deviceMapper.getPushDeviceList();
         Map<String, StreamPush> result = new HashMap<>();
         for (Device device : devices) {
-            String channelDeviceId = device.getDeviceId() + "01";
-            CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+            CommonGBChannel channel = getPushChannel(device);
             if (channel != null && !ObjectUtils.isEmpty(channel.getGbDeviceId())) {
                 StreamPush push = StreamPush.buildFromDevice(device, channel);
                 result.put(channel.getGbDeviceId(), push);
@@ -681,8 +670,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
         device.setUpdateTime(DateUtil.getNow());
         deviceMapper.updatePushDevice(device);
 
-        String channelDeviceId = streamPush.getStream();
-        CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(channelDeviceId);
+        CommonGBChannel channel = getPushChannel(device);
         if (channel != null) {
             String status = pushIng ? "ON" : "OFF";
             commonGBChannelMapper.updateStatusById(channel.getGbId(), status);
@@ -704,8 +692,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
                 mediaServerService.closeStreams(mediaServer, app, stream);
             }
         }
-        // channel deviceId = stream
-        CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(stream);
+        CommonGBChannel channel = getPushChannel(device);
         if (channel != null) {
             gbChannelService.delete(channel.getGbId());
         }
@@ -728,8 +715,7 @@ public class StreamPushServiceImpl implements IStreamPushService {
                 mediaServerService.closeStreams(mediaServer, app, stream);
             }
         }
-        // channel deviceId = stream
-        CommonGBChannel channel = commonGBChannelMapper.queryByDeviceId(stream);
+        CommonGBChannel channel = getPushChannel(device);
         if (channel != null) {
             gbChannelService.delete(channel.getGbId());
         }
@@ -762,5 +748,13 @@ public class StreamPushServiceImpl implements IStreamPushService {
             channels.add(channel);
         }
         gbChannelService.updateGpsByDeviceIdForStreamPush(channels);
+    }
+
+    /** 按推流设备主键查询通道，避免 device_id 重复导致查询多行 */
+    private CommonGBChannel getPushChannel(Device device) {
+        if (device == null) {
+            return null;
+        }
+        return commonGBChannelMapper.queryByDataId(ChannelDataType.STREAM_PUSH.value, device.getId());
     }
 }

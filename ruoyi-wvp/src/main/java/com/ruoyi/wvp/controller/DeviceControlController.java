@@ -53,6 +53,7 @@ public class DeviceControlController extends BaseController {
      *
      * @param deviceId 设备国标编号
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:edit,wvp:device:gb:edit')")
     @GetMapping("/teleboot/{deviceId}")
     public void teleBootApi(@PathVariable String deviceId) {
         if (log.isDebugEnabled()) {
@@ -166,6 +167,7 @@ public class DeviceControlController extends BaseController {
      * @param    alarmMethod 报警方式（可选）
      * @param    alarmType 报警类型（可选）
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:edit,wvp:device:gb:edit')")
     @GetMapping("/reset_alarm/{deviceId}")
     public DeferredResult<ResponseEntity<WVPResult<String>>> resetAlarmApi(@PathVariable String deviceId, String channelId,
                                                                            @RequestParam(required = false) String alarmMethod,
@@ -208,6 +210,7 @@ public class DeviceControlController extends BaseController {
      * @param    deviceId 设备ID
      * @param    channelId 通道ID
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:edit,wvp:device:gb:edit')")
     @GetMapping("/i_frame/{deviceId}")
     public JSONObject iFrame(@PathVariable String deviceId,
                              @RequestParam(required = false) String channelId) {
@@ -237,6 +240,7 @@ public class DeviceControlController extends BaseController {
      * @param presetIndex 调用预置位编号（可选）
      * @param channelId   通道编码（可选）
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
     @GetMapping("/home_position")
     public DeferredResult<WVPResult<String>> homePositionApi(String deviceId, String channelId, Boolean enabled,
                                                              @RequestParam(required = false) Integer resetTime,
@@ -286,6 +290,7 @@ public class DeviceControlController extends BaseController {
      * @param lengthy   拉框宽度像素值
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
     @GetMapping("drag_zoom/zoom_in")
     public void dragZoomIn(@RequestParam String deviceId,
                            @RequestParam(required = false) String channelId,
@@ -329,6 +334,7 @@ public class DeviceControlController extends BaseController {
      * @param lengthy   拉框宽度像素值
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
     @GetMapping("/drag_zoom/zoom_out")
     public void dragZoomOut(@RequestParam String deviceId,
                             @RequestParam(required = false) String channelId,

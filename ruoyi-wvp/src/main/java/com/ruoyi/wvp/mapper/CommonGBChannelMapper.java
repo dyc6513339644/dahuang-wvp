@@ -200,12 +200,17 @@ public interface CommonGBChannelMapper {
         return updateStatusAndOnLineForListById(commonGBChannels, status, "ON".equalsIgnoreCase(status));
     }
 
-    @Update("<script> " +
-            "<foreach collection='commonGBChannels' index='index' item='item' separator=';'> " +
-            "UPDATE wvp_device_channel SET gb_status = #{status}, status = #{status}, on_line = #{onLine} WHERE id = #{item.gbId}" +
-            "</foreach> " +
-            "</script>")
-    int updateStatusAndOnLineForListById(@Param("commonGBChannels") List<CommonGBChannel> commonGBChannels, @Param("status") String status, @Param("onLine") Boolean onLine);
+    /** 按通道 id 批量更新状态：逐条复用 updateStatusAndOnLineById（SQLite 不支持多语句拼接） */
+    default int updateStatusAndOnLineForListById(List<CommonGBChannel> commonGBChannels, String status, Boolean onLine) {
+        if (commonGBChannels == null || commonGBChannels.isEmpty()) {
+            return 0;
+        }
+        int rows = 0;
+        for (CommonGBChannel item : commonGBChannels) {
+            rows += updateStatusAndOnLineById(item.getGbId(), status, onLine);
+        }
+        return rows;
+    }
 
     @SelectProvider(type = ChannelProvider.class, method = "queryInListByStatus")
     List<CommonGBChannel> queryInListByStatus(@Param("commonGBChannelList") List<CommonGBChannel> commonGBChannelList, @Param("status") String status);
@@ -265,12 +270,20 @@ public interface CommonGBChannelMapper {
             " </script>")
     int batchAdd(List<CommonGBChannel> commonGBChannels);
 
-    @Update("<script> " +
-            "<foreach collection='commonGBChannels' index='index' item='item' separator=';'> " +
-            "UPDATE wvp_device_channel SET gb_status = #{item.gbStatus} WHERE id = #{item.gbId}" +
-            "</foreach> " +
-            "</script>")
-    int updateStatus(List<CommonGBChannel> commonGBChannels);
+    @Update("UPDATE wvp_device_channel SET gb_status = #{gbStatus} WHERE id = #{gbId}")
+    int updateGbStatusById(@Param("gbId") int gbId, @Param("gbStatus") String gbStatus);
+
+    /** 批量更新通道 gb_status：逐条执行单行 UPDATE */
+    default int updateStatus(List<CommonGBChannel> commonGBChannels) {
+        if (commonGBChannels == null || commonGBChannels.isEmpty()) {
+            return 0;
+        }
+        int rows = 0;
+        for (CommonGBChannel item : commonGBChannels) {
+            rows += updateGbStatusById(item.getGbId(), item.getGbStatus());
+        }
+        return rows;
+    }
 
     @Update(value = {" <script>" +
             " UPDATE wvp_device_channel " +
@@ -427,48 +440,59 @@ public interface CommonGBChannelMapper {
     int updateGroup(@Param("parentId") String parentId, @Param("businessGroup") String businessGroup,
                     @Param("channelList") List<CommonGBChannel> channelList);
 
+    /** 全量更新单条国标通道 */
     @Update({"<script>" +
-            "<foreach collection='commonGBChannels' item='item' separator=';'>" +
             " UPDATE" +
             " wvp_device_channel" +
-            " SET update_time=#{item.updateTime}" +
-            ", gb_device_id=#{item.gbDeviceId}" +
-            ", gb_name=#{item.gbName}" +
-            ", gb_manufacturer=#{item.gbManufacturer}" +
-            ", gb_model=#{item.gbModel}" +
-            ", gb_owner=#{item.gbOwner}" +
-            ", gb_civil_code=#{item.gbCivilCode}" +
-            ", gb_block=#{item.gbBlock}" +
-            ", gb_address=#{item.gbAddress}" +
-            ", address=#{item.address}" +
-            ", gb_parental=#{item.gbParental}" +
-            ", gb_safety_way=#{item.gbSafetyWay}" +
-            ", gb_register_way=#{item.gbRegisterWay}" +
-            ", gb_cert_num=#{item.gbCertNum}" +
-            ", gb_certifiable=#{item.gbCertifiable}" +
-            ", gb_err_code=#{item.gbErrCode}" +
-            ", gb_end_time=#{item.gbEndTime}" +
-            ", gb_ip_address=#{item.gbIpAddress}" +
-            ", gb_port=#{item.gbPort}" +
-            ", gb_password=#{item.gbPassword}" +
-            ", gb_status=#{item.gbStatus}" +
-            ", gb_longitude=#{item.gbLongitude}" +
-            ", gb_latitude=#{item.gbLatitude}" +
-            ", gb_ptz_type=#{item.gbPtzType}" +
-            ", gb_position_type=#{item.gbPositionType}" +
-            ", gb_room_type=#{item.gbRoomType}" +
-            ", gb_use_type=#{item.gbUseType}" +
-            ", gb_supply_light_type=#{item.gbSupplyLightType}" +
-            ", gb_direction_type=#{item.gbDirectionType}" +
-            ", gb_resolution=#{item.gbResolution}" +
-            ", gb_business_group_id=#{item.gbBusinessGroupId}" +
-            ", gb_download_speed=#{item.gbDownloadSpeed}" +
-            ", gb_svc_space_support_mod=#{item.gbSvcSpaceSupportMod}" +
-            ", gb_svc_time_support_mode=#{item.gbSvcTimeSupportMode}" +
-            " WHERE id=#{item.gbId}" +
-            "</foreach>" +
+            " SET update_time=#{updateTime}" +
+            ", gb_device_id=#{gbDeviceId}" +
+            ", gb_name=#{gbName}" +
+            ", gb_manufacturer=#{gbManufacturer}" +
+            ", gb_model=#{gbModel}" +
+            ", gb_owner=#{gbOwner}" +
+            ", gb_civil_code=#{gbCivilCode}" +
+            ", gb_block=#{gbBlock}" +
+            ", gb_address=#{gbAddress}" +
+            ", address=#{address}" +
+            ", gb_parental=#{gbParental}" +
+            ", gb_safety_way=#{gbSafetyWay}" +
+            ", gb_register_way=#{gbRegisterWay}" +
+            ", gb_cert_num=#{gbCertNum}" +
+            ", gb_certifiable=#{gbCertifiable}" +
+            ", gb_err_code=#{gbErrCode}" +
+            ", gb_end_time=#{gbEndTime}" +
+            ", gb_ip_address=#{gbIpAddress}" +
+            ", gb_port=#{gbPort}" +
+            ", gb_password=#{gbPassword}" +
+            ", gb_status=#{gbStatus}" +
+            ", gb_longitude=#{gbLongitude}" +
+            ", gb_latitude=#{gbLatitude}" +
+            ", gb_ptz_type=#{gbPtzType}" +
+            ", gb_position_type=#{gbPositionType}" +
+            ", gb_room_type=#{gbRoomType}" +
+            ", gb_use_type=#{gbUseType}" +
+            ", gb_supply_light_type=#{gbSupplyLightType}" +
+            ", gb_direction_type=#{gbDirectionType}" +
+            ", gb_resolution=#{gbResolution}" +
+            ", gb_business_group_id=#{gbBusinessGroupId}" +
+            ", gb_download_speed=#{gbDownloadSpeed}" +
+            ", gb_svc_space_support_mod=#{gbSvcSpaceSupportMod}" +
+            ", gb_svc_time_support_mode=#{gbSvcTimeSupportMode}" +
+            " WHERE id=#{gbId}" +
             "</script>"})
-    int batchUpdate(List<CommonGBChannel> commonGBChannels);
+    int updateGbChannelAll(CommonGBChannel commonGBChannel);
+
+    /** 批量全量更新国标通道：逐条执行单行 UPDATE（SQLite 不支持多语句拼接） */
+    default int batchUpdate(List<CommonGBChannel> commonGBChannels) {
+        if (commonGBChannels == null || commonGBChannels.isEmpty()) {
+            return 0;
+        }
+        int rows = 0;
+        for (CommonGBChannel item : commonGBChannels) {
+            rows += updateGbChannelAll(item);
+        }
+        return rows;
+    }
 
     @SelectProvider(type = ChannelProvider.class, method = "queryWithPlatform")
     List<CommonGBChannel> queryWithPlatform(@Param("platformId") Integer platformId);
@@ -495,14 +519,18 @@ public interface CommonGBChannelMapper {
             "WHERE id=#{id}")
     void updateMapLocation(@Param("id") int id, @Param("longitude") String longitude, @Param("latitude") String latitude, @Param("address") String address, @Param("updateTime") String updateTime);
 
-    @Update(value = {" <script>" +
-            " <foreach collection='channels' item='item' separator=';' >" +
-            " UPDATE wvp_device_channel " +
-            " SET gb_longitude=#{item.gbLongitude}, gb_latitude=#{item.gbLatitude} " +
-            " WHERE data_type = #{dataType} AND gb_device_id=#{item.gbDeviceId} "+
-             "</foreach>"+
-            " </script>"})
-    void updateGpsByDeviceIdForStreamPush(@Param("dataType") Integer dataType,  List<CommonGBChannel> channels);
+    @Update("UPDATE wvp_device_channel SET gb_longitude=#{item.gbLongitude}, gb_latitude=#{item.gbLatitude} WHERE data_type = #{dataType} AND gb_device_id=#{item.gbDeviceId}")
+    int updateGpsByDeviceIdForStreamPushOne(@Param("dataType") Integer dataType, @Param("item") CommonGBChannel item);
+
+    /** 按设备批量更新 GPS：逐条执行单行 UPDATE（SQLite 不支持多语句拼接） */
+    default void updateGpsByDeviceIdForStreamPush(Integer dataType, List<CommonGBChannel> channels) {
+        if (channels == null || channels.isEmpty()) {
+            return;
+        }
+        for (CommonGBChannel item : channels) {
+            updateGpsByDeviceIdForStreamPushOne(dataType, item);
+        }
+    }
 
     @SelectProvider(type = ChannelProvider.class, method = "queryList")
     List<CommonGBChannel> queryList(@Param("query") String query, @Param("online") Boolean online,

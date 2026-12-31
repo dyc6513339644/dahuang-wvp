@@ -49,6 +49,7 @@ public class PlatformController extends BaseController {
      *
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:platform:list')")
     @GetMapping("/server_config")
     public AjaxResult serverConfig() {
         JSONObject result = new JSONObject();
@@ -65,6 +66,7 @@ public class PlatformController extends BaseController {
      * @param id 平台国标编号
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:platform:list')")
     @GetMapping("/info/{id}")
     public Platform getPlatform(@PathVariable String id) {
         Platform parentPlatform = platformService.queryPlatformByServerGBId(id);
@@ -242,6 +244,7 @@ public class PlatformController extends BaseController {
      * @param serverGBId 上级平台的国标编号
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:platform:list')")
     @GetMapping("/exit/{serverGBId}")
     @ResponseBody
     public AjaxResult exitPlatform(@PathVariable String serverGBId) {
@@ -337,6 +340,7 @@ public class PlatformController extends BaseController {
         return success();
     }
 
+    @PreAuthorize("@ss.hasPermi('wvp:platform:channelAdd')")
     @PostMapping("/channel/device/add")
     @ResponseBody
     public AjaxResult addChannelByDevice(@RequestBody UpdateChannelParam param) {
@@ -347,6 +351,7 @@ public class PlatformController extends BaseController {
         return success();
     }
 
+    @PreAuthorize("@ss.hasPermi('wvp:platform:channelRemove')")
     @PostMapping("/channel/device/remove")
     @ResponseBody
     public AjaxResult removeChannelByDevice(@RequestBody UpdateChannelParam param) {
@@ -357,6 +362,7 @@ public class PlatformController extends BaseController {
         return success();
     }
 
+    @PreAuthorize("@ss.hasPermi('wvp:platform:edit')")
     @PostMapping("/channel/custom/update")
     @ResponseBody
     public void updateCustomChannel(@RequestBody PlatformChannel channel) {

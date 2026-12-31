@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 我的收藏（多级收藏夹）
  * <p>
- * 收藏数据按登录用户隔离，权限沿用设备查看权限 wvp:device:list，
- * 与设备树、通道列表的可见范围保持一致。
+ * 收藏数据按登录用户隔离，收藏操作已补独立权限 wvp:favorites:*（查询/收藏/取消/收藏夹维护），
+ * 旧设备查看权限 wvp:device:list 及各协议设备查询权限仍保留兼容。
  *
  * @author ruoyi
  */
@@ -41,7 +41,7 @@ public class FavoritesController extends BaseController {
      * 我的收藏夹列表（平铺返回，含 parentId / 通道数量 / 子夹数量），
      * 前端按 parentId 组装多级树；根目录「我的收藏」不占表记录
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list,wvp:device:onvif:list,wvp:device:push:list,wvp:device:proxy:list,wvp:favorites:list')")
     @GetMapping("/group/list")
     public AjaxResult groupList() {
         return success(favoritesGroupService.listMyGroups());
@@ -50,7 +50,7 @@ public class FavoritesController extends BaseController {
     /**
      * 新建收藏夹，parentId 为空或 0 表示创建在顶级
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list,wvp:device:onvif:list,wvp:device:push:list,wvp:device:proxy:list,wvp:favorites:group:add')")
     @PostMapping("/group/add")
     public AjaxResult groupAdd(@RequestBody FavoritesGroup group) {
         return success(favoritesGroupService.addGroup(group.getParentId(), group.getFavoritesName()));
@@ -59,7 +59,7 @@ public class FavoritesController extends BaseController {
     /**
      * 重命名收藏夹
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list,wvp:device:onvif:list,wvp:device:push:list,wvp:device:proxy:list,wvp:favorites:group:rename')")
     @PostMapping("/group/rename")
     public AjaxResult groupRename(@RequestBody FavoritesGroup group) {
         favoritesGroupService.renameGroup(group.getId(), group.getFavoritesName());
@@ -69,7 +69,7 @@ public class FavoritesController extends BaseController {
     /**
      * 删除收藏夹（连带删除其下所有子收藏夹与收藏）
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list,wvp:device:onvif:list,wvp:device:push:list,wvp:device:proxy:list,wvp:favorites:group:remove')")
     @DeleteMapping("/group/{id}")
     public AjaxResult groupRemove(@PathVariable Long id) {
         favoritesGroupService.removeGroup(id);
@@ -84,7 +84,7 @@ public class FavoritesController extends BaseController {
      * @param favoritesId 收藏夹id，为空或 0 时取根目录（「我的收藏」本身）
      * @param key         通道名称关键字，可为空
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list,wvp:device:onvif:list,wvp:device:push:list,wvp:device:proxy:list,wvp:favorites:list')")
     @GetMapping("/list")
     public AjaxResult list(@RequestParam(value = "favoritesId", required = false) Long favoritesId,
                            @RequestParam(value = "key", required = false) String key) {
@@ -94,7 +94,7 @@ public class FavoritesController extends BaseController {
     /**
      * 已收藏的通道主键集合（不区分收藏夹），用于「我的收藏」数量角标与是否已收藏的判断
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list,wvp:device:onvif:list,wvp:device:push:list,wvp:device:proxy:list,wvp:favorites:list')")
     @GetMapping("/ids")
     public AjaxResult ids() {
         return success(favoritesChannelService.listMyChannelIds());
@@ -106,7 +106,7 @@ public class FavoritesController extends BaseController {
      *
      * @param channelId 通道主键 wvp_device_channel.id
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list,wvp:device:onvif:list,wvp:device:push:list,wvp:device:proxy:list,wvp:favorites:list')")
     @GetMapping("/channel/{channelId}")
     public AjaxResult getByChannel(@PathVariable Long channelId) {
         return success(favoritesChannelService.getMyFavoriteByChannel(channelId));
@@ -116,7 +116,7 @@ public class FavoritesController extends BaseController {
      * 添加到收藏：同一通道再次收藏不会新增记录，而是更新其归属收藏夹；
      * 未指定 favoritesId（或为 0）时收藏到根目录
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list,wvp:device:onvif:list,wvp:device:push:list,wvp:device:proxy:list,wvp:favorites:add')")
     @PostMapping("/add")
     public AjaxResult add(@RequestBody FavoritesChannel request) {
         favoritesChannelService.addFavorite(request);
@@ -129,7 +129,7 @@ public class FavoritesController extends BaseController {
      * @param channelId   通道主键 wvp_device_channel.id
      * @param favoritesId 收藏夹id，为空时移除该通道在所有收藏夹中的收藏，0 表示只移除根目录下的
      */
-    @PreAuthorize("@ss.hasPermi('wvp:device:list')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:device:list,wvp:device:gb:list,wvp:device:onvif:list,wvp:device:push:list,wvp:device:proxy:list,wvp:favorites:remove')")
     @DeleteMapping("/{channelId}")
     public AjaxResult remove(@PathVariable Long channelId,
                              @RequestParam(value = "favoritesId", required = false) Long favoritesId) {

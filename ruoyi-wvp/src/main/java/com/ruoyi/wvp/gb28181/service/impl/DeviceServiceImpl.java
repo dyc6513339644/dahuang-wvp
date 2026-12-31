@@ -4,22 +4,24 @@ import com.alibaba.fastjson2.JSON;
 import com.baomidou.dynamic.datasource.annotation.DS;
 import com.ruoyi.common.annotation.DataScope;
 import com.ruoyi.wvp.common.CommonCallback;
-import com.ruoyi.wvp.common.VideoManagerConstants;
 import com.ruoyi.wvp.common.enums.ChannelDataType;
-import com.ruoyi.wvp.conf.DynamicTask;
 import com.ruoyi.wvp.conf.UserSetting;
 import com.ruoyi.common.exception.ControllerException;
 import com.ruoyi.common.utils.DatabaseDialectHolder;
 import com.ruoyi.wvp.gb28181.bean.*;
 import com.ruoyi.media.domain.SendRtpInfo;
+import com.ruoyi.wvp.gb28181.event.device.DeviceOfflineEvent;
 import com.ruoyi.wvp.gb28181.service.IDeviceService;
 import com.ruoyi.wvp.gb28181.service.IInviteStreamService;
 import com.ruoyi.wvp.gb28181.session.AudioBroadcastManager;
 import com.ruoyi.wvp.gb28181.session.SipInviteSessionManager;
-import com.ruoyi.wvp.gb28181.task.ISubscribeTask;
-import com.ruoyi.wvp.gb28181.task.impl.CatalogSubscribeTask;
-import com.ruoyi.wvp.gb28181.task.impl.MobilePositionSubscribeTask;
-import com.ruoyi.wvp.gb28181.task.impl.AlarmSubscribeTask;
+import com.ruoyi.wvp.gb28181.task.deviceStatus.DeviceStatusManager;
+import com.ruoyi.wvp.gb28181.task.deviceSubscribe.SubscribeTask;
+import com.ruoyi.wvp.gb28181.task.deviceSubscribe.SubscribeTaskInfo;
+import com.ruoyi.wvp.gb28181.task.deviceSubscribe.SubscribeTaskRunner;
+import com.ruoyi.wvp.gb28181.task.deviceSubscribe.impl.SubscribeTaskForAlarm;
+import com.ruoyi.wvp.gb28181.task.deviceSubscribe.impl.SubscribeTaskForCatalog;
+import com.ruoyi.wvp.gb28181.task.deviceSubscribe.impl.SubscribeTaskForMobilPosition;
 import com.ruoyi.wvp.gb28181.transmit.cmd.ISIPCommander;
 import com.ruoyi.wvp.gb28181.transmit.event.request.impl.message.response.cmd.CatalogResponseMessageHandler;
 import com.ruoyi.wvp.mapper.DeviceChannelMapper;
@@ -32,18 +34,26 @@ import com.ruoyi.wvp.storager.IRedisCatchStorage;
 import com.ruoyi.wvp.utils.DateUtil;
 import com.ruoyi.common.enums.ErrorCode;
 import com.ruoyi.wvp.vmanager.bean.ResourceBaseInfo;
+import gov.nist.javax.sip.message.SIPResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 
 import javax.sip.InvalidArgumentException;
+import javax.sip.ResponseEvent;
 import javax.sip.SipException;
 import java.text.ParseException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -55,7 +65,10 @@ import java.util.concurrent.TimeUnit;
 public class DeviceServiceImpl implements IDeviceService {
 
     @Autowired
-    private DynamicTask dynamicTask;
+    private SubscribeTaskRunner subscribeTaskRunner;
+
+    @Autowired
+    private DeviceStatusManager deviceStatusManager;
 
     @Autowired
     private ISIPCommander sipCommander;
@@ -120,12 +133,15 @@ public class DeviceServiceImpl implements IDeviceService {
         }
         device.setUpdateTime(now);
         device.setKeepaliveTime(now);
-        if (device.getHeartBeatCount() == null) {
+        if (device.getHeartBeatCount() == null || device.getHeartBeatCount() <= 0) {
             // 读取设备配置， 获取心跳间隔和心跳超时次数， 在次之前暂时设置为默认值
             device.setHeartBeatCount(3);
+        }
+        if (device.getHeartBeatInterval() == null || device.getHeartBeatInterval() <= 0) {
             device.setHeartBeatInterval(60);
+        }
+        if (device.getPositionCapability() == null) {
             device.setPositionCapability(0);
-
         }
         if (sipTransactionInfo != null) {
             device.setSipTransactionInfo(sipTransactionInfo);
@@ -165,15 +181,15 @@ public class DeviceServiceImpl implements IDeviceService {
                 sync(device);
                 // TODO 如果设备下的通道级联到了其他平台，那么需要发送事件或者notify给上级平台
                 // 上线添加订阅
-                if (device.getSubscribeCycleForCatalog() > 0) {
+                if (device.getSubscribeCycleForCatalog() > 0 && !subscribeTaskRunner.containsKey(SubscribeTaskForCatalog.getKey(device))) {
                     // 查询在线设备那些开启了订阅，为设备开启定时的目录订阅
-                    addCatalogSubscribe(device);
+                    addCatalogSubscribe(device, null);
                 }
-                if (device.getSubscribeCycleForMobilePosition() > 0) {
-                    addMobilePositionSubscribe(device);
+                if (device.getSubscribeCycleForMobilePosition() > 0 && !subscribeTaskRunner.containsKey(SubscribeTaskForMobilPosition.getKey(device))) {
+                    addMobilePositionSubscribe(device, null);
                 }
-                if (device.getSubscribeCycleForAlarm() > 0) {
-                    addAlarmSubscribe(device);
+                if (device.getSubscribeCycleForAlarm() > 0 && !subscribeTaskRunner.containsKey(SubscribeTaskForAlarm.getKey(device))) {
+                    addAlarmSubscribe(device, null);
                 }
                 if (userSetting.getDeviceStatusNotify()) {
                     // 发送redis消息
@@ -190,11 +206,19 @@ public class DeviceServiceImpl implements IDeviceService {
             }
         }
 
-        // 刷新过期任务
-        String registerExpireTaskKey = VideoManagerConstants.REGISTER_EXPIRE_TASK_KEY_PREFIX + device.getDeviceId();
-        // 如果第一次注册那么必须在60 * 3时间内收到一个心跳，否则设备离线
-        dynamicTask.startDelay(registerExpireTaskKey, () -> offline(device.getDeviceId(), "三次心跳超时"), device.getHeartBeatInterval() * 1000 * device.getHeartBeatCount());
+        // 设备状态任务添加
+        deviceStatusManager.add(device.getDeviceId(), getDeviceExpireTime(device));
+    }
 
+    /** 计算设备在线状态到期时间戳（毫秒）：取注册有效期与心跳超时时间的较小值 */
+    private long getDeviceExpireTime(Device device) {
+        int heartBeatSecond = 180;
+        if (device.getHeartBeatCount() != null && device.getHeartBeatInterval() != null
+                && device.getHeartBeatCount() > 0 && device.getHeartBeatInterval() > 0) {
+            heartBeatSecond = device.getHeartBeatCount() * device.getHeartBeatInterval();
+        }
+        int expireSecond = device.getExpires() > 0 ? Math.min(device.getExpires(), heartBeatSecond) : heartBeatSecond;
+        return System.currentTimeMillis() + expireSecond * 1000L;
     }
 
     @Override
@@ -208,24 +232,56 @@ public class DeviceServiceImpl implements IDeviceService {
             log.info("[设备离线] 非国标设备，跳过SIP离线处理: {}", deviceId);
             return;
         }
-        // TODO 主动查询设备状态
         log.info("[设备离线] {}, device：{}， 心跳间隔： {}，心跳超时次数： {}， 上次心跳时间：{}， 上次注册时间： {}", reason, deviceId, device.getHeartBeatInterval(), device.getHeartBeatCount(), device.getKeepaliveTime(), device.getRegisterTime());
-        String registerExpireTaskKey = VideoManagerConstants.REGISTER_EXPIRE_TASK_KEY_PREFIX + deviceId;
-        dynamicTask.stop(registerExpireTaskKey);
-        if (device.isOnLine()) {
-            if (userSetting.getDeviceStatusNotify()) {
-                // 发送redis消息
-                redisCatchStorage.sendDeviceOrChannelStatus(device.getDeviceId(), null, false);
-            }
+        if (device.isOnLine() && userSetting.getDeviceStatusNotify()) {
+            // 发送redis消息
+            redisCatchStorage.sendDeviceOrChannelStatus(device.getDeviceId(), null, false);
         }
-
         device.setOnLine(false);
+        cleanOfflineDevice(device);
         redisCatchStorage.updateDevice(device);
         deviceMapper.update(device);
         //进行通道离线
         deviceChannelMapper.offlineByDeviceId(device.getId());
+    }
+
+    /** 批量离线（在线状态到期事件 / 定时状态检查） */
+    public void offline(List<Device> deviceList) {
+        if (deviceList == null || deviceList.isEmpty()) {
+            log.warn("[设备离线] 设备列表为空");
+            return;
+        }
+        for (Device device : deviceList) {
+            if (device == null || !isGB28181Protocol(device)) {
+                continue;
+            }
+            log.info("[设备离线] device：{}， 心跳间隔： {}，心跳超时次数： {}", device.getDeviceId(), device.getHeartBeatInterval(), device.getHeartBeatCount());
+            if (device.isOnLine() && userSetting.getDeviceStatusNotify()) {
+                redisCatchStorage.sendDeviceOrChannelStatus(device.getDeviceId(), null, false);
+            }
+            device.setOnLine(false);
+            cleanOfflineDevice(device);
+            redisCatchStorage.updateDevice(device);
+            deviceMapper.update(device);
+            //进行通道离线
+            deviceChannelMapper.offlineByDeviceId(device.getId());
+        }
+    }
+
+    /** 清理离线设备缓存、订阅任务、SSRC 与语音广播 */
+    private void cleanOfflineDevice(Device device) {
+        if (subscribeTaskRunner.containsKey(SubscribeTaskForCatalog.getKey(device))) {
+            subscribeTaskRunner.removeSubscribe(SubscribeTaskForCatalog.getKey(device));
+        }
+        if (subscribeTaskRunner.containsKey(SubscribeTaskForMobilPosition.getKey(device))) {
+            subscribeTaskRunner.removeSubscribe(SubscribeTaskForMobilPosition.getKey(device));
+        }
+        if (subscribeTaskRunner.containsKey(SubscribeTaskForAlarm.getKey(device))) {
+            subscribeTaskRunner.removeSubscribe(SubscribeTaskForAlarm.getKey(device));
+        }
+        deviceStatusManager.remove(device.getDeviceId());
         // 离线释放所有ssrc
-        List<SsrcTransaction> ssrcTransactions = sessionManager.getSsrcTransactionByDeviceId(deviceId);
+        List<SsrcTransaction> ssrcTransactions = sessionManager.getSsrcTransactionByDeviceId(device.getDeviceId());
         if (ssrcTransactions != null && ssrcTransactions.size() > 0) {
             for (SsrcTransaction ssrcTransaction : ssrcTransactions) {
                 mediaServerService.releaseSsrc(ssrcTransaction.getMediaServerId(), ssrcTransaction.getSsrc());
@@ -233,16 +289,12 @@ public class DeviceServiceImpl implements IDeviceService {
                 sessionManager.removeByCallId(ssrcTransaction.getCallId());
             }
         }
-        // 移除订阅
-        removeCatalogSubscribe(device, null);
-        removeMobilePositionSubscribe(device, null);
-        removeAlarmSubscribe(device, null);
 
-        List<AudioBroadcastCatch> audioBroadcastCatches = audioBroadcastManager.getByDeviceId(deviceId);
+        List<AudioBroadcastCatch> audioBroadcastCatches = audioBroadcastManager.getByDeviceId(device.getDeviceId());
         if (!audioBroadcastCatches.isEmpty()) {
             for (AudioBroadcastCatch audioBroadcastCatch : audioBroadcastCatches) {
 
-                SendRtpInfo sendRtpItem = sendRtpServerService.queryByChannelId(audioBroadcastCatch.getChannelId(), deviceId);
+                SendRtpInfo sendRtpItem = sendRtpServerService.queryByChannelId(audioBroadcastCatch.getChannelId(), device.getDeviceId());
                 if (sendRtpItem != null) {
                     sendRtpServerService.delete(sendRtpItem);
                     MediaServer mediaInfo = mediaServerService.getOne(sendRtpItem.getMediaServerId());
@@ -254,8 +306,155 @@ public class DeviceServiceImpl implements IDeviceService {
         }
     }
 
+    /** 启动完成后恢复 Redis 中残留的设备订阅任务 */
+    @EventListener(ApplicationReadyEvent.class)
+    public void onApplicationReady() {
+        recoverSubscribeTasks();
+    }
+
+    /** 设备状态检查，每6小时检查一次 */
+    @Scheduled(fixedDelay = 6, initialDelay = 6, timeUnit = TimeUnit.HOURS)
+    public void dbStatusCheck() {
+        Set<String> allDeviceIds = deviceStatusManager.getAll();
+        List<Device> onlineDevice = getAllOnlineDevice();
+        if (onlineDevice != null && !onlineDevice.isEmpty()) {
+            List<Device> offlineDevices = new ArrayList<>();
+            for (Device device : onlineDevice) {
+                if (allDeviceIds == null || !allDeviceIds.contains(device.getDeviceId())) {
+                    offlineDevices.add(device);
+                }
+            }
+            if (!offlineDevices.isEmpty()) {
+                offline(offlineDevices);
+            }
+        }
+        recoverSubscribeTasks();
+    }
+
+    /** 从 Redis 中恢复订阅任务（进程重启后延时队列为空） */
+    private void recoverSubscribeTasks() {
+        List<SubscribeTaskInfo> taskInfoList = subscribeTaskRunner.getAllTaskInfo();
+        if (taskInfoList == null || taskInfoList.isEmpty()) {
+            return;
+        }
+        for (SubscribeTaskInfo taskInfo : taskInfoList) {
+            if (taskInfo == null) {
+                continue;
+            }
+            Device device = getDeviceByDeviceId(taskInfo.getDeviceId());
+            if (device == null || !device.isOnLine() || taskInfo.getExpireTime() <= 0) {
+                subscribeTaskRunner.removeSubscribe(taskInfo.getKey());
+                continue;
+            }
+            SubscribeTask subscribeTask = null;
+            if (SubscribeTaskForCatalog.name.equals(taskInfo.getName())) {
+                subscribeTask = SubscribeTaskForCatalog.getInstance(device, this::catalogSubscribeExpire, taskInfo.getTransactionInfo());
+            } else if (SubscribeTaskForMobilPosition.name.equals(taskInfo.getName())) {
+                subscribeTask = SubscribeTaskForMobilPosition.getInstance(device, this::mobilPositionSubscribeExpire, taskInfo.getTransactionInfo());
+            } else if (SubscribeTaskForAlarm.name.equals(taskInfo.getName())) {
+                subscribeTask = SubscribeTaskForAlarm.getInstance(device, this::alarmSubscribeExpire, taskInfo.getTransactionInfo());
+            }
+            if (subscribeTask != null) {
+                // 按剩余有效期恢复，不改动设备配置的订阅周期
+                subscribeTask.setDelayTime(System.currentTimeMillis() + taskInfo.getExpireTime() * 1000L - 500L);
+                subscribeTaskRunner.addSubscribe(subscribeTask);
+            }
+        }
+    }
+
+    /** 监听设备在线状态到期事件 */
+    @Async("taskExecutor")
+    @EventListener
+    public void onApplicationEvent(DeviceOfflineEvent event) {
+        if (event.getDeviceIds() == null || event.getDeviceIds().isEmpty()) {
+            return;
+        }
+        log.info("[设备状态] 到期， 编号： {}", event.getDeviceIds());
+        List<Device> deviceList = new ArrayList<>();
+        for (String deviceId : event.getDeviceIds()) {
+            Device device = redisCatchStorage.getDevice(deviceId);
+            if (device == null) {
+                device = getDeviceByDeviceIdFromDb(deviceId);
+            }
+            if (device != null) {
+                deviceList.add(device);
+            }
+        }
+        offline(deviceList);
+    }
+
+    /** 订阅丢失检查，每10秒检查一次在线设备是否缺少订阅任务 */
+    @Scheduled(fixedDelay = 10, timeUnit = TimeUnit.SECONDS)
+    public void lostCheckForSubscribe() {
+        List<Device> deviceList = redisCatchStorage.getAllDevices();
+        if (deviceList == null || deviceList.isEmpty()) {
+            return;
+        }
+        for (Device device : deviceList) {
+            if (device == null || !device.isOnLine() || !isGB28181Protocol(device)) {
+                continue;
+            }
+            if (device.getSubscribeCycleForCatalog() > 0 && !subscribeTaskRunner.containsKey(SubscribeTaskForCatalog.getKey(device))) {
+                log.debug("[订阅丢失] 目录订阅， 编号： {}, 重新发起订阅", device.getDeviceId());
+                addCatalogSubscribe(device, null);
+            }
+            if (device.getSubscribeCycleForMobilePosition() > 0 && !subscribeTaskRunner.containsKey(SubscribeTaskForMobilPosition.getKey(device))) {
+                log.debug("[订阅丢失] 移动位置订阅， 编号： {}, 重新发起订阅", device.getDeviceId());
+                addMobilePositionSubscribe(device, null);
+            }
+            if (device.getSubscribeCycleForAlarm() > 0 && !subscribeTaskRunner.containsKey(SubscribeTaskForAlarm.getKey(device))) {
+                log.debug("[订阅丢失] 报警订阅， 编号： {}, 重新发起订阅", device.getDeviceId());
+                addAlarmSubscribe(device, null);
+            }
+        }
+    }
+
+    /** 目录订阅到期回调 */
+    private void catalogSubscribeExpire(String deviceId, SipTransactionInfo transactionInfo) {
+        Device device = getDeviceByDeviceId(deviceId);
+        if (device == null) {
+            log.info("[目录订阅] 到期， 编号： {}, 设备不存在， 忽略", deviceId);
+            return;
+        }
+        if (device.isOnLine() && device.getSubscribeCycleForCatalog() > 0) {
+            log.info("[目录订阅] 到期， 编号： {}", deviceId);
+            addCatalogSubscribe(device, transactionInfo);
+        }
+    }
+
+    /** 移动位置订阅到期回调 */
+    private void mobilPositionSubscribeExpire(String deviceId, SipTransactionInfo transactionInfo) {
+        Device device = getDeviceByDeviceId(deviceId);
+        if (device == null) {
+            log.info("[移动位置订阅] 到期， 编号： {}, 设备不存在， 忽略", deviceId);
+            return;
+        }
+        if (device.isOnLine() && device.getSubscribeCycleForMobilePosition() > 0) {
+            log.info("[移动位置订阅] 到期， 编号： {}", deviceId);
+            addMobilePositionSubscribe(device, transactionInfo);
+        }
+    }
+
+    /** 报警订阅到期回调 */
+    private void alarmSubscribeExpire(String deviceId, SipTransactionInfo transactionInfo) {
+        Device device = getDeviceByDeviceId(deviceId);
+        if (device == null) {
+            log.info("[报警订阅] 到期， 编号： {}, 设备不存在， 忽略", deviceId);
+            return;
+        }
+        if (device.isOnLine() && device.getSubscribeCycleForAlarm() > 0) {
+            log.info("[报警订阅] 到期， 编号： {}", deviceId);
+            addAlarmSubscribe(device, transactionInfo);
+        }
+    }
+
     @Override
     public boolean addCatalogSubscribe(Device device) {
+        return addCatalogSubscribe(device, null);
+    }
+
+    @Override
+    public boolean addCatalogSubscribe(Device device, SipTransactionInfo transactionInfo) {
         if (device == null || device.getSubscribeCycleForCatalog() < 0) {
             return false;
         }
@@ -263,15 +462,32 @@ public class DeviceServiceImpl implements IDeviceService {
             log.info("[添加目录订阅] 非国标设备，跳过: {}", device.getDeviceId());
             return false;
         }
-        log.info("[添加目录订阅] 设备{}", device.getDeviceId());
-        // 添加目录订阅
-        CatalogSubscribeTask catalogSubscribeTask = new CatalogSubscribeTask(device, sipCommander, dynamicTask);
-        // 刷新订阅
-        int subscribeCycleForCatalog = Math.max(device.getSubscribeCycleForCatalog(), 30);
-        // 设置最小值为30
-        dynamicTask.startCron(device.getDeviceId() + "catalog", catalogSubscribeTask, (subscribeCycleForCatalog - 1) * 1000);
-
-        catalogSubscribeTask.run();
+        if (transactionInfo == null) {
+            log.info("[添加目录订阅] 设备 {}", device.getDeviceId());
+        } else {
+            log.info("[目录订阅续期] 设备 {}", device.getDeviceId());
+        }
+        try {
+            sipCommander.catalogSubscribe(device, transactionInfo, eventResult -> {
+                ResponseEvent event = (ResponseEvent) eventResult.event;
+                log.info("[目录订阅]成功： {}", device.getDeviceId());
+                if (!subscribeTaskRunner.containsKey(SubscribeTaskForCatalog.getKey(device))) {
+                    SIPResponse response = (SIPResponse) event.getResponse();
+                    SipTransactionInfo transactionInfoForResponse = new SipTransactionInfo(response);
+                    SubscribeTask subscribeTask = SubscribeTaskForCatalog.getInstance(device, this::catalogSubscribeExpire, transactionInfoForResponse);
+                    if (subscribeTask != null) {
+                        subscribeTaskRunner.addSubscribe(subscribeTask);
+                    }
+                } else {
+                    subscribeTaskRunner.updateDelay(SubscribeTaskForCatalog.getKey(device), (device.getSubscribeCycleForCatalog() * 1000L - 500L) + System.currentTimeMillis());
+                }
+            }, eventResult -> {
+                log.warn("[目录订阅]失败，信令发送失败： {}-{} ", device.getDeviceId(), eventResult.msg);
+            });
+        } catch (InvalidArgumentException | SipException | ParseException e) {
+            log.error("[命令发送失败] 目录订阅: {}", e.getMessage());
+            return false;
+        }
         return true;
     }
 
@@ -290,31 +506,43 @@ public class DeviceServiceImpl implements IDeviceService {
             }
             return false;
         }
-        log.info("[移除目录订阅]: {}", device.getDeviceId());
-        String taskKey = device.getDeviceId() + "catalog";
-        if (device.isOnLine()) {
-            Runnable runnable = dynamicTask.get(taskKey);
-            if (runnable instanceof ISubscribeTask) {
-                ISubscribeTask subscribeTask = (ISubscribeTask) runnable;
-                subscribeTask.stop(callback);
-            } else {
-                log.info("[移除目录订阅]失败，未找到订阅任务 : {}", device.getDeviceId());
-                if (callback != null) {
-                    callback.run(false);
-                }
+        String key = SubscribeTaskForCatalog.getKey(device);
+        if (subscribeTaskRunner.containsKey(key)) {
+            log.info("[移除目录订阅]: {}", device.getDeviceId());
+            SipTransactionInfo transactionInfo = subscribeTaskRunner.getTransactionInfo(key);
+            if (transactionInfo == null) {
+                log.warn("[移除目录订阅] 未找到事务信息，{}", device.getDeviceId());
+            }
+            try {
+                device.setSubscribeCycleForCatalog(0);
+                sipCommander.catalogSubscribe(device, transactionInfo, eventResult -> {
+                    log.info("[取消目录订阅]成功： {}", device.getDeviceId());
+                    subscribeTaskRunner.removeSubscribe(key);
+                    if (callback != null) {
+                        callback.run(true);
+                    }
+                }, eventResult -> {
+                    log.warn("[取消目录订阅]失败，信令发送失败： {}-{} ", device.getDeviceId(), eventResult.msg);
+                });
+            } catch (Exception e) {
+                log.warn("[取消目录订阅]失败： {}-{} ", device.getDeviceId(), e.getMessage());
             }
         } else {
-            log.info("[移除移动位置订阅]失败，设备已经离线 : {}", device.getDeviceId());
+            log.info("[移除目录订阅]失败，未找到订阅任务 : {}", device.getDeviceId());
             if (callback != null) {
                 callback.run(false);
             }
         }
-        dynamicTask.stop(taskKey);
         return true;
     }
 
     @Override
     public boolean addMobilePositionSubscribe(Device device) {
+        return addMobilePositionSubscribe(device, null);
+    }
+
+    @Override
+    public boolean addMobilePositionSubscribe(Device device, SipTransactionInfo transactionInfo) {
         if (device == null || device.getSubscribeCycleForMobilePosition() < 0) {
             return false;
         }
@@ -322,14 +550,32 @@ public class DeviceServiceImpl implements IDeviceService {
             log.info("[添加移动位置订阅] 非国标设备，跳过: {}", device.getDeviceId());
             return false;
         }
-        log.info("[添加移动位置订阅] 设备{}", device.getDeviceId());
-        // 添加目录订阅
-        MobilePositionSubscribeTask mobilePositionSubscribeTask = new MobilePositionSubscribeTask(device, sipCommander, dynamicTask);
-        // 设置最小值为30
-        int subscribeCycleForCatalog = Math.max(device.getSubscribeCycleForMobilePosition(), 30);
-        // 刷新订阅
-        dynamicTask.startCron(device.getDeviceId() + "mobile_position", mobilePositionSubscribeTask, subscribeCycleForCatalog * 1000);
-        mobilePositionSubscribeTask.run();
+        if (transactionInfo == null) {
+            log.info("[添加移动位置订阅] 设备 {}", device.getDeviceId());
+        } else {
+            log.info("[移动位置订阅续期] 设备 {}", device.getDeviceId());
+        }
+        try {
+            sipCommander.mobilePositionSubscribe(device, transactionInfo, eventResult -> {
+                ResponseEvent event = (ResponseEvent) eventResult.event;
+                log.info("[移动位置订阅]成功： {}", device.getDeviceId());
+                if (!subscribeTaskRunner.containsKey(SubscribeTaskForMobilPosition.getKey(device))) {
+                    SIPResponse response = (SIPResponse) event.getResponse();
+                    SipTransactionInfo transactionInfoForResponse = new SipTransactionInfo(response);
+                    SubscribeTask subscribeTask = SubscribeTaskForMobilPosition.getInstance(device, this::mobilPositionSubscribeExpire, transactionInfoForResponse);
+                    if (subscribeTask != null) {
+                        subscribeTaskRunner.addSubscribe(subscribeTask);
+                    }
+                } else {
+                    subscribeTaskRunner.updateDelay(SubscribeTaskForMobilPosition.getKey(device), (device.getSubscribeCycleForMobilePosition() * 1000L - 500L) + System.currentTimeMillis());
+                }
+            }, eventResult -> {
+                log.warn("[移动位置订阅]失败，信令发送失败： {}-{} ", device.getDeviceId(), eventResult.msg);
+            });
+        } catch (InvalidArgumentException | SipException | ParseException e) {
+            log.error("[命令发送失败] 移动位置订阅: {}", e.getMessage());
+            return false;
+        }
         return true;
     }
 
@@ -348,26 +594,33 @@ public class DeviceServiceImpl implements IDeviceService {
             }
             return false;
         }
-        log.info("[移除移动位置订阅]: {}", device.getDeviceId());
-        String taskKey = device.getDeviceId() + "mobile_position";
-        if (device.isOnLine()) {
-            Runnable runnable = dynamicTask.get(taskKey);
-            if (runnable instanceof ISubscribeTask) {
-                ISubscribeTask subscribeTask = (ISubscribeTask) runnable;
-                subscribeTask.stop(callback);
-            } else {
-                log.info("[移除移动位置订阅]失败，未找到订阅任务 : {}", device.getDeviceId());
-                if (callback != null) {
-                    callback.run(false);
-                }
+        String key = SubscribeTaskForMobilPosition.getKey(device);
+        if (subscribeTaskRunner.containsKey(key)) {
+            log.info("[移除移动位置订阅]: {}", device.getDeviceId());
+            SipTransactionInfo transactionInfo = subscribeTaskRunner.getTransactionInfo(key);
+            if (transactionInfo == null) {
+                log.warn("[移除移动位置订阅] 未找到事务信息，{}", device.getDeviceId());
+            }
+            try {
+                device.setSubscribeCycleForMobilePosition(0);
+                sipCommander.mobilePositionSubscribe(device, transactionInfo, eventResult -> {
+                    log.info("[取消移动位置订阅]成功： {}", device.getDeviceId());
+                    subscribeTaskRunner.removeSubscribe(key);
+                    if (callback != null) {
+                        callback.run(true);
+                    }
+                }, eventResult -> {
+                    log.warn("[取消移动位置订阅]失败，信令发送失败： {}-{} ", device.getDeviceId(), eventResult.msg);
+                });
+            } catch (Exception e) {
+                log.warn("[取消移动位置订阅]失败： {}-{} ", device.getDeviceId(), e.getMessage());
             }
         } else {
-            log.info("[移除移动位置订阅]失败，设备已经离线 : {}", device.getDeviceId());
+            log.info("[移除移动位置订阅]失败，未找到订阅任务 : {}", device.getDeviceId());
             if (callback != null) {
                 callback.run(false);
             }
         }
-        dynamicTask.stop(taskKey);
         return true;
     }
 
@@ -445,6 +698,11 @@ public class DeviceServiceImpl implements IDeviceService {
 
     @Override
     public boolean addAlarmSubscribe(Device device) {
+        return addAlarmSubscribe(device, null);
+    }
+
+    @Override
+    public boolean addAlarmSubscribe(Device device, SipTransactionInfo transactionInfo) {
         if (device == null || device.getSubscribeCycleForAlarm() < 0) {
             return false;
         }
@@ -452,11 +710,32 @@ public class DeviceServiceImpl implements IDeviceService {
             log.info("[添加报警订阅] 非国标设备，跳过: {}", device.getDeviceId());
             return false;
         }
-        log.info("[添加报警订阅] 设备{}", device.getDeviceId());
-        AlarmSubscribeTask alarmSubscribeTask = new AlarmSubscribeTask(device, sipCommander, dynamicTask);
-        int cycle = Math.max(device.getSubscribeCycleForAlarm(), 30);
-        dynamicTask.startCron(device.getDeviceId() + "alarm", alarmSubscribeTask, (cycle - 1) * 1000);
-        alarmSubscribeTask.run();
+        if (transactionInfo == null) {
+            log.info("[添加报警订阅] 设备 {}", device.getDeviceId());
+        } else {
+            log.info("[报警订阅续期] 设备 {}", device.getDeviceId());
+        }
+        try {
+            sipCommander.alarmSubscribe(device, transactionInfo, eventResult -> {
+                ResponseEvent event = (ResponseEvent) eventResult.event;
+                log.info("[报警订阅]成功： {}", device.getDeviceId());
+                if (!subscribeTaskRunner.containsKey(SubscribeTaskForAlarm.getKey(device))) {
+                    SIPResponse response = (SIPResponse) event.getResponse();
+                    SipTransactionInfo transactionInfoForResponse = new SipTransactionInfo(response);
+                    SubscribeTask subscribeTask = SubscribeTaskForAlarm.getInstance(device, this::alarmSubscribeExpire, transactionInfoForResponse);
+                    if (subscribeTask != null) {
+                        subscribeTaskRunner.addSubscribe(subscribeTask);
+                    }
+                } else {
+                    subscribeTaskRunner.updateDelay(SubscribeTaskForAlarm.getKey(device), (device.getSubscribeCycleForAlarm() * 1000L - 500L) + System.currentTimeMillis());
+                }
+            }, eventResult -> {
+                log.warn("[报警订阅]失败，信令发送失败： {}-{} ", device.getDeviceId(), eventResult.msg);
+            });
+        } catch (InvalidArgumentException | SipException | ParseException e) {
+            log.error("[命令发送失败] 报警订阅: {}", e.getMessage());
+            return false;
+        }
         return true;
     }
 
@@ -475,26 +754,33 @@ public class DeviceServiceImpl implements IDeviceService {
             }
             return false;
         }
-        log.info("[移除报警订阅]: {}", device.getDeviceId());
-        String taskKey = device.getDeviceId() + "alarm";
-        if (device.isOnLine()) {
-            Runnable runnable = dynamicTask.get(taskKey);
-            if (runnable instanceof ISubscribeTask) {
-                ISubscribeTask subscribeTask = (ISubscribeTask) runnable;
-                subscribeTask.stop(callback);
-            } else {
-                log.info("[移除报警订阅]失败，未找到订阅任务 : {}", device.getDeviceId());
-                if (callback != null) {
-                    callback.run(false);
-                }
+        String key = SubscribeTaskForAlarm.getKey(device);
+        if (subscribeTaskRunner.containsKey(key)) {
+            log.info("[移除报警订阅]: {}", device.getDeviceId());
+            SipTransactionInfo transactionInfo = subscribeTaskRunner.getTransactionInfo(key);
+            if (transactionInfo == null) {
+                log.warn("[移除报警订阅] 未找到事务信息，{}", device.getDeviceId());
+            }
+            try {
+                device.setSubscribeCycleForAlarm(0);
+                sipCommander.alarmSubscribe(device, transactionInfo, eventResult -> {
+                    log.info("[取消报警订阅]成功： {}", device.getDeviceId());
+                    subscribeTaskRunner.removeSubscribe(key);
+                    if (callback != null) {
+                        callback.run(true);
+                    }
+                }, eventResult -> {
+                    log.warn("[取消报警订阅]失败，信令发送失败： {}-{} ", device.getDeviceId(), eventResult.msg);
+                });
+            } catch (Exception e) {
+                log.warn("[取消报警订阅]失败： {}-{} ", device.getDeviceId(), e.getMessage());
             }
         } else {
-            log.info("[移除报警订阅]失败，设备已经离线 : {}", device.getDeviceId());
+            log.info("[移除报警订阅]失败，未找到订阅任务 : {}", device.getDeviceId());
             if (callback != null) {
                 callback.run(false);
             }
         }
-        dynamicTask.stop(taskKey);
         return true;
     }
 
@@ -619,6 +905,16 @@ public class DeviceServiceImpl implements IDeviceService {
             throw new ControllerException(ErrorCode.ERROR100.getCode(), "未找到设备:" + deviceId);
         }
         platformChannelMapper.delChannelForDeviceId(deviceId);
+        if (subscribeTaskRunner.containsKey(SubscribeTaskForCatalog.getKey(device))) {
+            removeCatalogSubscribe(device, null);
+        }
+        if (subscribeTaskRunner.containsKey(SubscribeTaskForMobilPosition.getKey(device))) {
+            removeMobilePositionSubscribe(device, null);
+        }
+        if (subscribeTaskRunner.containsKey(SubscribeTaskForAlarm.getKey(device))) {
+            removeAlarmSubscribe(device, null);
+        }
+        deviceStatusManager.remove(deviceId);
         deviceChannelMapper.cleanChannelsByDeviceId(device.getId());
         deviceMapper.del(deviceId);
         redisCatchStorage.removeDevice(deviceId);
@@ -765,14 +1061,18 @@ public class DeviceServiceImpl implements IDeviceService {
             return;
         }
         if (!Objects.equals(deviceInDb.getHeartBeatCount(), device.getHeartBeatCount()) || !Objects.equals(deviceInDb.getHeartBeatInterval(), device.getHeartBeatInterval())) {
-            // 刷新过期任务
-            String registerExpireTaskKey = VideoManagerConstants.REGISTER_EXPIRE_TASK_KEY_PREFIX + device.getDeviceId();
-            // 如果第一次注册那么必须在60 * 3时间内收到一个心跳，否则设备离线
-            dynamicTask.startDelay(registerExpireTaskKey, () -> offline(device.getDeviceId(), "三次心跳超时"), device.getHeartBeatInterval() * 1000 * device.getHeartBeatCount());
+            if (device.getHeartBeatCount() == null || device.getHeartBeatCount() <= 0) {
+                device.setHeartBeatCount(3);
+            }
+            if (device.getHeartBeatInterval() == null || device.getHeartBeatInterval() <= 0) {
+                device.setHeartBeatInterval(60);
+            }
             deviceInDb.setHeartBeatCount(device.getHeartBeatCount());
             deviceInDb.setHeartBeatInterval(device.getHeartBeatInterval());
             deviceInDb.setPositionCapability(device.getPositionCapability());
             updateDevice(deviceInDb);
+            // 刷新在线状态过期时间
+            deviceStatusManager.add(device.getDeviceId(), getDeviceExpireTime(device));
         }
     }
 }

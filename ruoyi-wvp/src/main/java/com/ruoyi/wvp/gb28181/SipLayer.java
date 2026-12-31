@@ -3,6 +3,7 @@ package com.ruoyi.wvp.gb28181;
 
 import com.ruoyi.wvp.conf.SipConfig;
 import com.ruoyi.wvp.conf.UserSetting;
+import com.ruoyi.wvp.utils.LocalIpUtils;
 import com.ruoyi.wvp.gb28181.bean.GbStringMsgParserFactory;
 import com.ruoyi.wvp.gb28181.conf.DefaultProperties;
 import com.ruoyi.wvp.gb28181.transmit.ISIPProcessorObserver;
@@ -48,7 +49,7 @@ public class SipLayer implements CommandLineRunner {
 		sipConfig.ensureLoaded();
 
 		try {
-			if (ObjectUtils.isEmpty(sipConfig.getIp())) {
+			if (LocalIpUtils.isPlaceholderIp(sipConfig.getIp())) {
 				try {
 					// 获得本机的所有网络接口
 					Enumeration<NetworkInterface> nifs = NetworkInterface.getNetworkInterfaces();
@@ -88,7 +89,7 @@ public class SipLayer implements CommandLineRunner {
 					monitorIps.add(sipConfig.getIp());
 				}
 			}
-			if (ObjectUtils.isEmpty(sipConfig.getShowIp())){
+			if (LocalIpUtils.isPlaceholderIp(sipConfig.getShowIp())){
 				sipConfig.setShowIp(String.join(",", monitorIps));
 			}
 			SipFactory.getInstance().setPathName("gov.nist");

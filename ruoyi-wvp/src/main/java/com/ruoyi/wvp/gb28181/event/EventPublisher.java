@@ -3,6 +3,7 @@ package com.ruoyi.wvp.gb28181.event;
 
 import com.ruoyi.wvp.gb28181.bean.*;
 import com.ruoyi.wvp.gb28181.event.alarm.AlarmEvent;
+import com.ruoyi.wvp.gb28181.event.device.DeviceOfflineEvent;
 import com.ruoyi.wvp.gb28181.event.record.RecordEndEvent;
 import com.ruoyi.wvp.gb28181.event.subscribe.catalog.CatalogEvent;
 import com.ruoyi.wvp.gb28181.event.subscribe.mobilePosition.MobilePositionEvent;
@@ -76,5 +77,12 @@ public class EventPublisher {
 		RecordEndEvent outEvent = new RecordEndEvent(this);
 		outEvent.setRecordInfo(recordInfo);
 		applicationEventPublisher.publishEvent(outEvent);
+	}
+
+	/** 设备在线状态到期事件 */
+	public void deviceOfflineEventPublish(Set<String> deviceIds) {
+		DeviceOfflineEvent event = new DeviceOfflineEvent(this);
+		event.setDeviceIds(deviceIds);
+		applicationEventPublisher.publishEvent(event);
 	}
 }

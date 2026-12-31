@@ -350,7 +350,7 @@ CREATE TABLE `sys_config`  (
 -- Records of sys_config
 -- ----------------------------
 INSERT INTO `sys_config` VALUES (1, '主框架页-默认皮肤样式名称', 'sys.index.skinName', 'skin-blue', 'Y', 'admin', '2025-04-03 09:03:39', '', NULL, '蓝色 skin-blue、绿色 skin-green、紫色 skin-purple、红色 skin-red、黄色 skin-yellow');
-INSERT INTO `sys_config` VALUES (2, '用户管理-账号初始密码', 'sys.user.initPassword', '123456', 'Y', 'admin', '2025-04-03 09:03:39', '', NULL, '初始化密码 123456');
+INSERT INTO `sys_config` VALUES (2, '用户管理-账号初始密码', 'sys.user.initPassword', 'Dhwvp@2026', 'Y', 'admin', '2025-04-03 09:03:39', '', NULL, '初始化密码 Dhwvp@2026');
 INSERT INTO `sys_config` VALUES (3, '主框架页-侧边栏主题', 'sys.index.sideTheme', 'theme-dark', 'Y', 'admin', '2025-04-03 09:03:39', '', NULL, '深色主题theme-dark，浅色主题theme-light');
 INSERT INTO `sys_config` VALUES (4, '账号自助-验证码开关', 'sys.account.captchaEnabled', 'true', 'Y', 'admin', '2025-04-03 09:03:39', 'admin', '2026-10-19 21:38:00', '是否开启验证码功能（true开启，false关闭）');
 INSERT INTO `sys_config` VALUES (5, '账号自助-是否开启用户注册功能', 'sys.account.registerUser', 'false', 'Y', 'admin', '2025-04-03 09:03:39', '', NULL, '是否开启注册用户功能（true开启，false关闭）');
@@ -422,6 +422,7 @@ CREATE TABLE `sys_dict_data`  (
   `remark` TEXT NULL DEFAULT NULL,
   PRIMARY KEY (`dict_code`)
 );
+
 CREATE UNIQUE INDEX IF NOT EXISTS `uk_dict_type_value` ON `sys_dict_data` (`dict_type`, `dict_value`);
 
 -- ----------------------------
@@ -750,14 +751,6 @@ INSERT INTO `sys_menu` VALUES (2012, '录像计划', 2162, 1, 'recordPlan', 'wvp
 INSERT INTO `sys_menu` VALUES (2013, '分屏监控', 0, 1, 'wvpLive', 'wvp/live/index', NULL, 'wvpLive', 1, 0, 'C', '0', '0', '', 'el-icon-video-camera', 'admin', '2025-04-14 11:03:37', 'admin', '2026-06-20 22:57:28', '');
 INSERT INTO `sys_menu` VALUES (2014, '国标级联', 0, 6, 'platform', 'wvp/platform/index', NULL, 'platform', 1, 0, 'C', '0', '0', 'wvp:platform:list', 'el-icon-upload2', 'admin', '2025-04-16 10:06:03', 'admin', '2026-08-06 16:12:33', '');
 INSERT INTO `sys_menu` VALUES (2015, '设备接入', 0, 4, 'gbmanger', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'el-icon-video-camera-solid', 'admin', '2025-04-16 14:05:21', 'admin', '2026-08-06 16:12:03', '');
-INSERT INTO `sys_menu` VALUES (2016, '删除设备', 2015, 101, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:remove', '#', 'admin', '2025-04-18 09:01:18', '', NULL, '跨协议通用（原 5 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2017, '同步设备通道', 2015, 102, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:sync', '#', 'admin', '2025-04-18 09:02:25', '', NULL, '跨协议通用（原 5 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2018, '查询设备详情', 2015, 103, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:query', '#', 'admin', '2025-04-18 09:03:19', '', NULL, '跨协议通用（原 7 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2022, '修改设备', 2015, 104, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:edit', '#', 'admin', '2025-04-18 09:06:43', 'admin', '2026-11-08 21:55:46', '跨协议通用（原 6 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2030, '播放视频', 2015, 105, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:play:start', '#', 'admin', '2025-04-18 10:39:05', '', NULL, '跨协议通用（原 9 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2031, '停止播放', 2015, 106, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:play:stop', '#', 'admin', '2025-04-18 10:40:21', '', NULL, '跨协议通用（原 9 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2032, '查询通道', 2015, 107, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:channel:query', '#', 'admin', '2025-04-18 10:42:04', '', NULL, '跨协议通用（原 7 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2033, '修改通道', 2015, 108, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:channel:edit', '#', 'admin', '2025-04-18 10:43:00', '', NULL, '跨协议通用（原 7 条同名权限合并）');
 INSERT INTO `sys_menu` VALUES (2035, '播放', 2006, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:play', '#', 'admin', '2025-04-18 10:54:11', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2036, '下载', 2006, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:download', '#', 'admin', '2025-04-18 10:55:06', 'admin', '2025-04-18 10:56:03', '');
 INSERT INTO `sys_menu` VALUES (2040, '推流播放', 2015, 114, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:push:play', '#', 'admin', '2025-04-18 11:01:41', '', NULL, '跨协议通用（原 2 条同名权限合并）');
@@ -766,43 +759,33 @@ INSERT INTO `sys_menu` VALUES (2047, '编辑', 2014, 2, '', NULL, NULL, '', 1, 0
 INSERT INTO `sys_menu` VALUES (2048, '删除', 2014, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:delete', '#', 'admin', '2025-04-18 11:13:22', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2053, '推送通道', 2014, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:push', '#', 'admin', '2025-04-18 11:15:03', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2055, '通道共享', 2014, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:channelList', '#', 'admin', '2025-04-18 11:17:23', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2057, '新增设备', 2014, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:channelAdd', '#', 'admin', '2025-04-18 11:18:47', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2058, '删除设备', 2014, 7, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:channelRemove', '#', 'admin', '2025-04-18 11:19:22', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2057, '关联通道', 2014, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:channelAdd', '#', 'admin', '2025-04-18 11:18:47', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2058, '取消关联', 2014, 7, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:platform:channelRemove', '#', 'admin', '2025-04-18 11:19:22', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2060, '新增', 2012, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:add', '#', 'admin', '2025-04-18 11:23:48', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2061, '修改', 2012, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:edit', '#', 'admin', '2025-04-18 11:24:02', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2061, '编辑', 2012, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:edit', '#', 'admin', '2025-04-18 11:24:02', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2062, '删除', 2012, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:delete', '#', 'admin', '2025-04-18 11:24:16', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2063, '关联通道', 2012, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:channelList', '#', 'admin', '2025-04-18 11:27:25', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2064, '新增通道关联', 2012, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:channelAdd', '#', 'admin', '2025-04-18 11:29:23', 'admin', '2025-04-18 11:30:41', '');
-INSERT INTO `sys_menu` VALUES (2065, '删除通道关联', 2012, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:channelDelete', '#', 'admin', '2025-04-18 11:29:48', 'admin', '2025-04-18 11:30:46', '');
-INSERT INTO `sys_menu` VALUES (2079, '查看', 2000, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:server:query', '#', 'admin', '2025-04-18 11:58:39', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2064, '全部关联', 2012, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:channelAdd', '#', 'admin', '2025-04-18 11:29:23', 'admin', '2025-04-18 11:30:41', '');
+INSERT INTO `sys_menu` VALUES (2065, '全部取消', 2012, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:record:channelDelete', '#', 'admin', '2025-04-18 11:29:48', 'admin', '2025-04-18 11:30:46', '');
 INSERT INTO `sys_menu` VALUES (2089, '日志导出', 500, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'monitor:operlog:export', '#', 'admin', '2026-05-31 16:01:16', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2161, '电子地图', 0, 2, 'wvpgbMap', 'wvp/gbMap', NULL, 'wvpgbMap', 1, 0, 'C', '0', '0', '', 'el-icon-map-location', 'admin', '2026-05-26 07:59:53', 'admin', '2026-06-20 22:57:35', '');
 INSERT INTO `sys_menu` VALUES (2162, '录像管理', 0, 5, 'record', NULL, NULL, '', 1, 0, 'M', '0', '0', '', 'el-icon-c-scale-to-original', 'admin', '2026-06-20 23:41:43', 'admin', '2026-06-22 10:52:31', '');
-INSERT INTO `sys_menu` VALUES (2163, '云台控制', 2015, 109, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:play:ptz', '#', 'admin', '2026-07-30 20:44:31', '', '2026-07-30 20:44:31', '跨协议通用（原 8 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2164, '基础配置查看', 2000, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:baseconfig:query', '#', 'admin', '2026-07-30 20:48:42', '', '2026-07-30 20:48:42', '');
-INSERT INTO `sys_menu` VALUES (2165, '基础配置编辑', 2000, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:baseconfig:edit', '#', 'admin', '2026-07-30 20:49:11', '', '2026-07-30 20:49:11', '');
 INSERT INTO `sys_menu` VALUES (2166, '报警中心', 0, 3, 'alarm', NULL, NULL, '', 1, 0, 'M', '0', '0', NULL, 'el-icon-message-solid', 'admin', '2026-08-06 16:11:40', 'admin', '2026-12-13 09:35:00', '');
 INSERT INTO `sys_menu` VALUES (2169, '海康ISUP', 2015, 5, 'isup', 'wvp/isup/index', NULL, 'isup', 1, 0, 'C', '1', '0', 'isup:device:list', '#', 'admin', '2026-08-11 23:44:39', '', '2026-08-11 23:44:39', '');
 INSERT INTO `sys_menu` VALUES (2170, '协议管理', 1, 9, 'agreement', 'system/agreement/index', '', 'agreement', 1, 0, 'C', '0', '0', 'system:agreement:query', '', 'admin', '2026-09-14 10:00:07', 'admin', '2026-09-14 11:08:24', '协议管理菜单');
-INSERT INTO `sys_menu` VALUES (2173, '报警管理', 2166, 1, 'alarms', 'wvp/alarms/index', NULL, 'alarms', 1, 0, 'C', '0', '0', 'wvp:alarms:list', 'el-icon-bell', 'admin', '2026-11-23 10:00:00', 'admin', '2026-12-13 09:30:00', '');
+INSERT INTO `sys_menu` VALUES (2173, '报警管理', 2166, 1, 'alarms', 'wvp/alarms/index', NULL, 'alarms', 1, 0, 'C', '0', '0', 'wvp:alarms:list', '', 'admin', '2026-11-23 10:00:00', 'admin', '2026-12-13 09:30:00', '');
 INSERT INTO `sys_menu` VALUES (2174, '报警查询', 2173, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:query', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2175, '报警处理', 2173, 2, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:handle', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2176, '报警删除', 2173, 3, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:remove', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2177, '报警清理', 2173, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:clean', '#', 'admin', '2026-11-23 10:00:00', '', NULL, '');
+INSERT INTO `sys_menu` VALUES (2345, '本地录像', 2162, 100, 'localRecord', 'wvp/localRecord/index', NULL, 'localRecord', 1, 0, 'C', '0', '0', 'wvp:localRecord:list', '#', 'admin', '2026-12-20 09:50:00', '', NULL, '本地录像查询（按设备编码+通道编码，走统一录像接口）');
 INSERT INTO `sys_menu` VALUES (2225, '订阅目录', 2003, 10, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:subscribeCatalog', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2226, '订阅位置', 2003, 11, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:subscribeMobilePosition', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2227, '修改传输协议', 2015, 110, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:updateTransport', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '跨协议通用（原 2 条同名权限合并）');
 INSERT INTO `sys_menu` VALUES (2228, '通道流标识', 2015, 111, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:device:channelStreamIdentification', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '跨协议通用（原 6 条同名权限合并）');
 INSERT INTO `sys_menu` VALUES (2229, '录像查询', 2003, 14, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'gb:record:query', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '国标录像查询');
 INSERT INTO `sys_menu` VALUES (2230, '录像回放', 2003, 15, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'gb:playback:start', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '国标录像回放');
 INSERT INTO `sys_menu` VALUES (2231, '录像下载', 2003, 16, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'gb:record:download', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '国标录像下载');
 INSERT INTO `sys_menu` VALUES (2232, '配置下发', 2015, 112, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:config:cdownloadApi', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '跨协议通用（原 2 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2235, '连通检测', 2000, 4, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:server:check', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2236, '获取媒体配置', 2015, 100, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:server:configInfo', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '跨协议通用（原 3 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2237, '删除节点', 2000, 6, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:server:delete', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2238, 'SIP配置查询', 2000, 7, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:sip:config:query', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2239, 'SIP服务查询', 2000, 8, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:sip:server:query', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
-INSERT INTO `sys_menu` VALUES (2240, 'SIP服务控制', 2000, 9, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:sip:server:control', '#', 'admin', '2026-12-09 19:45:00', '', NULL, 'SIP 服务启停');
 INSERT INTO `sys_menu` VALUES (2241, '协议修改', 2170, 1, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:agreement:edit', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2242, '报警筛选', 2173, 5, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'wvp:alarms:filter', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
 INSERT INTO `sys_menu` VALUES (2245, '秘钥查询', 100, 8, '', NULL, NULL, '', 1, 0, 'F', '0', '0', 'system:apikey:query', '#', 'admin', '2026-12-09 19:45:00', '', NULL, '');
@@ -826,10 +809,7 @@ INSERT INTO `sys_menu` VALUES (2262, '查询设备列表', 2015, 116, '', '', ''
 INSERT INTO `sys_menu` VALUES (2277, '新增设备', 2015, 113, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:device:add', '#', 'admin', '2026-12-10 10:20:00', '', NULL, '跨协议通用（原 3 条同名权限合并）');
 INSERT INTO `sys_menu` VALUES (2287, '部门树', 2004, 13, '', '', '', '', 1, 0, 'F', '0', '0', 'system:user:list', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'deptTreeSelect 设备归属部门');
 INSERT INTO `sys_menu` VALUES (2301, '查询流媒体节点', 2015, 115, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:server:list', '#', 'admin', '2026-12-10 10:20:00', '', NULL, '跨协议通用（原 3 条同名权限合并）');
-INSERT INTO `sys_menu` VALUES (2340, '新增节点', 2000, 10, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:server:add', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'saveWvpMediaServer 新增流媒体节点（后端 hasAnyPermi）');
-INSERT INTO `sys_menu` VALUES (2341, '修改节点', 2000, 11, '', '', '', '', 1, 0, 'F', '0', '0', 'wvp:server:edit', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'saveWvpMediaServer 修改流媒体节点');
-INSERT INTO `sys_menu` VALUES (2342, '保存地图配置', 2000, 12, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:edit', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'saveMapConfig PUT /system/config/mapConfig');
-INSERT INTO `sys_menu` VALUES (2345, '本地录像', 2162, 100, 'localRecord', 'wvp/localRecord/index', NULL, 'localRecord', 1, 0, 'C', '0', '0', 'wvp:record:list', '#', 'admin', '2026-12-20 09:50:00', '', NULL, '本地录像查询（按设备编码+通道编码，走统一录像接口）');
+INSERT INTO `sys_menu` VALUES (2342, '保存地图配置', 2000, 13, '', '', '', '', 1, 0, 'F', '0', '0', 'system:config:edit', '#', 'admin', '2026-12-10 10:20:00', '', NULL, 'saveMapConfig PUT /system/config/mapConfig');
 
 -- ----------------------------
 -- Table structure for sys_notice
@@ -935,8 +915,6 @@ CREATE TABLE `sys_role`  (
 -- Records of sys_role
 -- ----------------------------
 INSERT INTO `sys_role` VALUES (1, '超级管理员', 'admin', 1, '1', 1, 1, '0', '0', 'admin', '2025-04-03 09:03:39', '', NULL, '超级管理员');
-INSERT INTO `sys_role` VALUES (2, '普通角色', 'common', 2, '2', 1, 1, '0', '0', 'admin', '2025-04-03 09:03:39', 'admin', '2025-09-19 16:35:21', '普通角色');
-INSERT INTO `sys_role` VALUES (3, '管理员', 'admin_wvp', 0, '1', 1, 1, '0', '0', 'admin', '2026-06-23 16:52:04', 'admin', '2026-11-08 21:55:29', NULL);
 INSERT INTO `sys_role` VALUES (4, '演示角色', 'wvp_yans', 4, '1', 1, 1, '0', '0', 'admin', '2026-07-30 20:23:04', 'admin', '2026-11-08 21:55:12', NULL);
 
 -- ----------------------------
@@ -952,9 +930,6 @@ CREATE TABLE `sys_role_dept`  (
 -- ----------------------------
 -- Records of sys_role_dept
 -- ----------------------------
-INSERT INTO `sys_role_dept` VALUES (2, 100);
-INSERT INTO `sys_role_dept` VALUES (2, 101);
-INSERT INTO `sys_role_dept` VALUES (2, 105);
 
 -- ----------------------------
 -- Table structure for sys_role_menu
@@ -969,272 +944,6 @@ CREATE TABLE `sys_role_menu`  (
 -- ----------------------------
 -- Records of sys_role_menu
 -- ----------------------------
-INSERT INTO `sys_role_menu` VALUES (2, 1);
-INSERT INTO `sys_role_menu` VALUES (2, 2);
-INSERT INTO `sys_role_menu` VALUES (2, 100);
-INSERT INTO `sys_role_menu` VALUES (2, 101);
-INSERT INTO `sys_role_menu` VALUES (2, 102);
-INSERT INTO `sys_role_menu` VALUES (2, 103);
-INSERT INTO `sys_role_menu` VALUES (2, 104);
-INSERT INTO `sys_role_menu` VALUES (2, 105);
-INSERT INTO `sys_role_menu` VALUES (2, 106);
-INSERT INTO `sys_role_menu` VALUES (2, 107);
-INSERT INTO `sys_role_menu` VALUES (2, 109);
-INSERT INTO `sys_role_menu` VALUES (2, 110);
-INSERT INTO `sys_role_menu` VALUES (2, 112);
-INSERT INTO `sys_role_menu` VALUES (2, 113);
-INSERT INTO `sys_role_menu` VALUES (2, 114);
-INSERT INTO `sys_role_menu` VALUES (2, 500);
-INSERT INTO `sys_role_menu` VALUES (2, 501);
-INSERT INTO `sys_role_menu` VALUES (2, 1000);
-INSERT INTO `sys_role_menu` VALUES (2, 1001);
-INSERT INTO `sys_role_menu` VALUES (2, 1002);
-INSERT INTO `sys_role_menu` VALUES (2, 1003);
-INSERT INTO `sys_role_menu` VALUES (2, 1004);
-INSERT INTO `sys_role_menu` VALUES (2, 1005);
-INSERT INTO `sys_role_menu` VALUES (2, 1006);
-INSERT INTO `sys_role_menu` VALUES (2, 1007);
-INSERT INTO `sys_role_menu` VALUES (2, 1008);
-INSERT INTO `sys_role_menu` VALUES (2, 1009);
-INSERT INTO `sys_role_menu` VALUES (2, 1010);
-INSERT INTO `sys_role_menu` VALUES (2, 1011);
-INSERT INTO `sys_role_menu` VALUES (2, 1012);
-INSERT INTO `sys_role_menu` VALUES (2, 1013);
-INSERT INTO `sys_role_menu` VALUES (2, 1014);
-INSERT INTO `sys_role_menu` VALUES (2, 1015);
-INSERT INTO `sys_role_menu` VALUES (2, 1016);
-INSERT INTO `sys_role_menu` VALUES (2, 1017);
-INSERT INTO `sys_role_menu` VALUES (2, 1018);
-INSERT INTO `sys_role_menu` VALUES (2, 1019);
-INSERT INTO `sys_role_menu` VALUES (2, 1020);
-INSERT INTO `sys_role_menu` VALUES (2, 1021);
-INSERT INTO `sys_role_menu` VALUES (2, 1022);
-INSERT INTO `sys_role_menu` VALUES (2, 1023);
-INSERT INTO `sys_role_menu` VALUES (2, 1024);
-INSERT INTO `sys_role_menu` VALUES (2, 1025);
-INSERT INTO `sys_role_menu` VALUES (2, 1026);
-INSERT INTO `sys_role_menu` VALUES (2, 1027);
-INSERT INTO `sys_role_menu` VALUES (2, 1028);
-INSERT INTO `sys_role_menu` VALUES (2, 1029);
-INSERT INTO `sys_role_menu` VALUES (2, 1030);
-INSERT INTO `sys_role_menu` VALUES (2, 1031);
-INSERT INTO `sys_role_menu` VALUES (2, 1032);
-INSERT INTO `sys_role_menu` VALUES (2, 1033);
-INSERT INTO `sys_role_menu` VALUES (2, 1034);
-INSERT INTO `sys_role_menu` VALUES (2, 1035);
-INSERT INTO `sys_role_menu` VALUES (2, 1036);
-INSERT INTO `sys_role_menu` VALUES (2, 1037);
-INSERT INTO `sys_role_menu` VALUES (2, 1038);
-INSERT INTO `sys_role_menu` VALUES (2, 1040);
-INSERT INTO `sys_role_menu` VALUES (2, 1043);
-INSERT INTO `sys_role_menu` VALUES (2, 1044);
-INSERT INTO `sys_role_menu` VALUES (2, 1045);
-INSERT INTO `sys_role_menu` VALUES (2, 1048);
-INSERT INTO `sys_role_menu` VALUES (2, 1049);
-INSERT INTO `sys_role_menu` VALUES (2, 1050);
-INSERT INTO `sys_role_menu` VALUES (2, 1051);
-INSERT INTO `sys_role_menu` VALUES (2, 1052);
-INSERT INTO `sys_role_menu` VALUES (2, 1053);
-INSERT INTO `sys_role_menu` VALUES (2, 1054);
-INSERT INTO `sys_role_menu` VALUES (3, 1);
-INSERT INTO `sys_role_menu` VALUES (3, 2);
-INSERT INTO `sys_role_menu` VALUES (3, 100);
-INSERT INTO `sys_role_menu` VALUES (3, 101);
-INSERT INTO `sys_role_menu` VALUES (3, 102);
-INSERT INTO `sys_role_menu` VALUES (3, 103);
-INSERT INTO `sys_role_menu` VALUES (3, 104);
-INSERT INTO `sys_role_menu` VALUES (3, 105);
-INSERT INTO `sys_role_menu` VALUES (3, 106);
-INSERT INTO `sys_role_menu` VALUES (3, 107);
-INSERT INTO `sys_role_menu` VALUES (3, 109);
-INSERT INTO `sys_role_menu` VALUES (3, 110);
-INSERT INTO `sys_role_menu` VALUES (3, 112);
-INSERT INTO `sys_role_menu` VALUES (3, 113);
-INSERT INTO `sys_role_menu` VALUES (3, 114);
-INSERT INTO `sys_role_menu` VALUES (3, 500);
-INSERT INTO `sys_role_menu` VALUES (3, 501);
-INSERT INTO `sys_role_menu` VALUES (3, 1000);
-INSERT INTO `sys_role_menu` VALUES (3, 1001);
-INSERT INTO `sys_role_menu` VALUES (3, 1002);
-INSERT INTO `sys_role_menu` VALUES (3, 1003);
-INSERT INTO `sys_role_menu` VALUES (3, 1004);
-INSERT INTO `sys_role_menu` VALUES (3, 1005);
-INSERT INTO `sys_role_menu` VALUES (3, 1006);
-INSERT INTO `sys_role_menu` VALUES (3, 1007);
-INSERT INTO `sys_role_menu` VALUES (3, 1008);
-INSERT INTO `sys_role_menu` VALUES (3, 1009);
-INSERT INTO `sys_role_menu` VALUES (3, 1010);
-INSERT INTO `sys_role_menu` VALUES (3, 1011);
-INSERT INTO `sys_role_menu` VALUES (3, 1012);
-INSERT INTO `sys_role_menu` VALUES (3, 1013);
-INSERT INTO `sys_role_menu` VALUES (3, 1014);
-INSERT INTO `sys_role_menu` VALUES (3, 1015);
-INSERT INTO `sys_role_menu` VALUES (3, 1016);
-INSERT INTO `sys_role_menu` VALUES (3, 1017);
-INSERT INTO `sys_role_menu` VALUES (3, 1018);
-INSERT INTO `sys_role_menu` VALUES (3, 1019);
-INSERT INTO `sys_role_menu` VALUES (3, 1020);
-INSERT INTO `sys_role_menu` VALUES (3, 1021);
-INSERT INTO `sys_role_menu` VALUES (3, 1022);
-INSERT INTO `sys_role_menu` VALUES (3, 1023);
-INSERT INTO `sys_role_menu` VALUES (3, 1024);
-INSERT INTO `sys_role_menu` VALUES (3, 1025);
-INSERT INTO `sys_role_menu` VALUES (3, 1026);
-INSERT INTO `sys_role_menu` VALUES (3, 1027);
-INSERT INTO `sys_role_menu` VALUES (3, 1028);
-INSERT INTO `sys_role_menu` VALUES (3, 1029);
-INSERT INTO `sys_role_menu` VALUES (3, 1030);
-INSERT INTO `sys_role_menu` VALUES (3, 1031);
-INSERT INTO `sys_role_menu` VALUES (3, 1032);
-INSERT INTO `sys_role_menu` VALUES (3, 1033);
-INSERT INTO `sys_role_menu` VALUES (3, 1034);
-INSERT INTO `sys_role_menu` VALUES (3, 1035);
-INSERT INTO `sys_role_menu` VALUES (3, 1036);
-INSERT INTO `sys_role_menu` VALUES (3, 1037);
-INSERT INTO `sys_role_menu` VALUES (3, 1038);
-INSERT INTO `sys_role_menu` VALUES (3, 1040);
-INSERT INTO `sys_role_menu` VALUES (3, 1043);
-INSERT INTO `sys_role_menu` VALUES (3, 1044);
-INSERT INTO `sys_role_menu` VALUES (3, 1045);
-INSERT INTO `sys_role_menu` VALUES (3, 1048);
-INSERT INTO `sys_role_menu` VALUES (3, 1049);
-INSERT INTO `sys_role_menu` VALUES (3, 1050);
-INSERT INTO `sys_role_menu` VALUES (3, 1051);
-INSERT INTO `sys_role_menu` VALUES (3, 1052);
-INSERT INTO `sys_role_menu` VALUES (3, 1053);
-INSERT INTO `sys_role_menu` VALUES (3, 1054);
-INSERT INTO `sys_role_menu` VALUES (3, 2000);
-INSERT INTO `sys_role_menu` VALUES (3, 2003);
-INSERT INTO `sys_role_menu` VALUES (3, 2004);
-INSERT INTO `sys_role_menu` VALUES (3, 2006);
-INSERT INTO `sys_role_menu` VALUES (3, 2007);
-INSERT INTO `sys_role_menu` VALUES (3, 2008);
-INSERT INTO `sys_role_menu` VALUES (3, 2012);
-INSERT INTO `sys_role_menu` VALUES (3, 2013);
-INSERT INTO `sys_role_menu` VALUES (3, 2014);
-INSERT INTO `sys_role_menu` VALUES (3, 2015);
-INSERT INTO `sys_role_menu` VALUES (3, 2016);
-INSERT INTO `sys_role_menu` VALUES (3, 2017);
-INSERT INTO `sys_role_menu` VALUES (3, 2018);
-INSERT INTO `sys_role_menu` VALUES (3, 2022);
-INSERT INTO `sys_role_menu` VALUES (3, 2030);
-INSERT INTO `sys_role_menu` VALUES (3, 2031);
-INSERT INTO `sys_role_menu` VALUES (3, 2032);
-INSERT INTO `sys_role_menu` VALUES (3, 2033);
-INSERT INTO `sys_role_menu` VALUES (3, 2035);
-INSERT INTO `sys_role_menu` VALUES (3, 2036);
-INSERT INTO `sys_role_menu` VALUES (3, 2040);
-INSERT INTO `sys_role_menu` VALUES (3, 2046);
-INSERT INTO `sys_role_menu` VALUES (3, 2047);
-INSERT INTO `sys_role_menu` VALUES (3, 2048);
-INSERT INTO `sys_role_menu` VALUES (3, 2053);
-INSERT INTO `sys_role_menu` VALUES (3, 2055);
-INSERT INTO `sys_role_menu` VALUES (3, 2057);
-INSERT INTO `sys_role_menu` VALUES (3, 2058);
-INSERT INTO `sys_role_menu` VALUES (3, 2060);
-INSERT INTO `sys_role_menu` VALUES (3, 2061);
-INSERT INTO `sys_role_menu` VALUES (3, 2062);
-INSERT INTO `sys_role_menu` VALUES (3, 2063);
-INSERT INTO `sys_role_menu` VALUES (3, 2064);
-INSERT INTO `sys_role_menu` VALUES (3, 2065);
-INSERT INTO `sys_role_menu` VALUES (3, 2079);
-INSERT INTO `sys_role_menu` VALUES (3, 2089);
-INSERT INTO `sys_role_menu` VALUES (3, 2161);
-INSERT INTO `sys_role_menu` VALUES (3, 2162);
-INSERT INTO `sys_role_menu` VALUES (3, 2163);
-INSERT INTO `sys_role_menu` VALUES (3, 2164);
-INSERT INTO `sys_role_menu` VALUES (3, 2165);
-INSERT INTO `sys_role_menu` VALUES (3, 2166);
-INSERT INTO `sys_role_menu` VALUES (3, 2170);
-INSERT INTO `sys_role_menu` VALUES (3, 2173);
-INSERT INTO `sys_role_menu` VALUES (3, 2345);
-INSERT INTO `sys_role_menu` VALUES (3, 2262);
-INSERT INTO `sys_role_menu` VALUES (4, 1);
-INSERT INTO `sys_role_menu` VALUES (4, 2);
-INSERT INTO `sys_role_menu` VALUES (4, 100);
-INSERT INTO `sys_role_menu` VALUES (4, 101);
-INSERT INTO `sys_role_menu` VALUES (4, 102);
-INSERT INTO `sys_role_menu` VALUES (4, 103);
-INSERT INTO `sys_role_menu` VALUES (4, 104);
-INSERT INTO `sys_role_menu` VALUES (4, 105);
-INSERT INTO `sys_role_menu` VALUES (4, 106);
-INSERT INTO `sys_role_menu` VALUES (4, 107);
-INSERT INTO `sys_role_menu` VALUES (4, 109);
-INSERT INTO `sys_role_menu` VALUES (4, 110);
-INSERT INTO `sys_role_menu` VALUES (4, 112);
-INSERT INTO `sys_role_menu` VALUES (4, 113);
-INSERT INTO `sys_role_menu` VALUES (4, 114);
-INSERT INTO `sys_role_menu` VALUES (4, 500);
-INSERT INTO `sys_role_menu` VALUES (4, 501);
-INSERT INTO `sys_role_menu` VALUES (4, 1000);
-INSERT INTO `sys_role_menu` VALUES (4, 1004);
-INSERT INTO `sys_role_menu` VALUES (4, 1007);
-INSERT INTO `sys_role_menu` VALUES (4, 1011);
-INSERT INTO `sys_role_menu` VALUES (4, 1012);
-INSERT INTO `sys_role_menu` VALUES (4, 1016);
-INSERT INTO `sys_role_menu` VALUES (4, 1020);
-INSERT INTO `sys_role_menu` VALUES (4, 1024);
-INSERT INTO `sys_role_menu` VALUES (4, 1025);
-INSERT INTO `sys_role_menu` VALUES (4, 1029);
-INSERT INTO `sys_role_menu` VALUES (4, 1030);
-INSERT INTO `sys_role_menu` VALUES (4, 1034);
-INSERT INTO `sys_role_menu` VALUES (4, 1035);
-INSERT INTO `sys_role_menu` VALUES (4, 1044);
-INSERT INTO `sys_role_menu` VALUES (4, 1049);
-INSERT INTO `sys_role_menu` VALUES (4, 1054);
-INSERT INTO `sys_role_menu` VALUES (4, 2000);
-INSERT INTO `sys_role_menu` VALUES (4, 2003);
-INSERT INTO `sys_role_menu` VALUES (4, 2004);
-INSERT INTO `sys_role_menu` VALUES (4, 2006);
-INSERT INTO `sys_role_menu` VALUES (4, 2007);
-INSERT INTO `sys_role_menu` VALUES (4, 2008);
-INSERT INTO `sys_role_menu` VALUES (4, 2012);
-INSERT INTO `sys_role_menu` VALUES (4, 2013);
-INSERT INTO `sys_role_menu` VALUES (4, 2014);
-INSERT INTO `sys_role_menu` VALUES (4, 2015);
-INSERT INTO `sys_role_menu` VALUES (4, 2017);
-INSERT INTO `sys_role_menu` VALUES (4, 2018);
-INSERT INTO `sys_role_menu` VALUES (4, 2030);
-INSERT INTO `sys_role_menu` VALUES (4, 2031);
-INSERT INTO `sys_role_menu` VALUES (4, 2032);
-INSERT INTO `sys_role_menu` VALUES (4, 2035);
-INSERT INTO `sys_role_menu` VALUES (4, 2036);
-INSERT INTO `sys_role_menu` VALUES (4, 2040);
-INSERT INTO `sys_role_menu` VALUES (4, 2055);
-INSERT INTO `sys_role_menu` VALUES (4, 2063);
-INSERT INTO `sys_role_menu` VALUES (4, 2079);
-INSERT INTO `sys_role_menu` VALUES (4, 2089);
-INSERT INTO `sys_role_menu` VALUES (4, 2161);
-INSERT INTO `sys_role_menu` VALUES (4, 2162);
-INSERT INTO `sys_role_menu` VALUES (4, 2163);
-INSERT INTO `sys_role_menu` VALUES (4, 2164);
-INSERT INTO `sys_role_menu` VALUES (4, 2166);
-INSERT INTO `sys_role_menu` VALUES (4, 2169);
-INSERT INTO `sys_role_menu` VALUES (4, 2170);
-INSERT INTO `sys_role_menu` VALUES (4, 2173);
-INSERT INTO `sys_role_menu` VALUES (4, 2174);
-INSERT INTO `sys_role_menu` VALUES (4, 2345);
-INSERT INTO `sys_role_menu` VALUES (4, 2228);
-INSERT INTO `sys_role_menu` VALUES (4, 2229);
-INSERT INTO `sys_role_menu` VALUES (4, 2230);
-INSERT INTO `sys_role_menu` VALUES (4, 2231);
-INSERT INTO `sys_role_menu` VALUES (4, 2235);
-INSERT INTO `sys_role_menu` VALUES (4, 2236);
-INSERT INTO `sys_role_menu` VALUES (4, 2238);
-INSERT INTO `sys_role_menu` VALUES (4, 2239);
-INSERT INTO `sys_role_menu` VALUES (4, 2245);
-INSERT INTO `sys_role_menu` VALUES (4, 2249);
-INSERT INTO `sys_role_menu` VALUES (4, 2254);
-INSERT INTO `sys_role_menu` VALUES (4, 2255);
-INSERT INTO `sys_role_menu` VALUES (4, 2256);
-INSERT INTO `sys_role_menu` VALUES (4, 2257);
-INSERT INTO `sys_role_menu` VALUES (4, 2258);
-INSERT INTO `sys_role_menu` VALUES (4, 2259);
-INSERT INTO `sys_role_menu` VALUES (4, 2260);
-INSERT INTO `sys_role_menu` VALUES (4, 2261);
-INSERT INTO `sys_role_menu` VALUES (4, 2262);
-INSERT INTO `sys_role_menu` VALUES (4, 2287);
-INSERT INTO `sys_role_menu` VALUES (4, 2301);
 
 -- ----------------------------
 -- Table structure for sys_user
@@ -1268,10 +977,9 @@ CREATE TABLE `sys_user`  (
 -- ----------------------------
 -- Records of sys_user
 -- ----------------------------
-INSERT INTO `sys_user` VALUES (1, 100, 'admin', '超级系统管理员', '00', 'ry@163.com', '', '1', '/profile/avatar/2025/06/17/透明底logo_20250617143004A001.png', '$2a$10$7hGDAACyoyJF9SFe5WHJg.3aqcJaSpQAY.7ar4tpuoPIf1su7zBne', '0', '0', '127.0.0.1', '2026-11-26 16:20:50', '2026-08-05 20:56:08', '3e80d1762a324d5b0ff636e0bd16f1e3', 'admin', '2025-04-03 09:03:39', '', '2026-11-26 16:20:50', '管理员');
-INSERT INTO `sys_user` VALUES (4, 100, 'admin_wvp', '系统管理员', '00', '', '', '0', '/profile/avatar/2025/06/17/透明底logo_20250617143004A001.png', '$2a$10$E46LV8OFOMFQDZ54X3mI2.FhDkmZ9xOQ4mdoByisRBP5fL8p2y5JC', '0', '0', '127.0.0.1', '2026-06-23 17:38:39', NULL, NULL, 'admin', '2026-06-23 16:52:55', '', '2026-06-23 17:38:39', NULL);
+INSERT INTO `sys_user` VALUES (1, 100, 'admin', '超级系统管理员', '00', 'ry@163.com', '', '1', '/profile/avatar/2025/06/17/透明底logo_20250617143004A001.png', '$2a$10$7hGDAACyoyJF9SFe5WHJg.3aqcJaSpQAY.7ar4tpuoPIf1su7zBne', '0', '0', '127.0.0.1', '2026-11-26 16:20:50', NULL, '3e80d1762a324d5b0ff636e0bd16f1e3', 'admin', '2025-04-03 09:03:39', '', '2026-11-26 16:20:50', '管理员');
 INSERT INTO `sys_user` VALUES (6, 100, 'wvp', '演示用户', '00', '', '', '0', '', '$2a$10$By7UFaalJO90qOvYYVPSaeM.HtffdqJQGdwykljAYos18uW8P3jSm', '0', '0', '127.0.0.1', '2026-08-04 23:04:37', NULL, NULL, 'admin', '2026-07-30 20:23:44', 'admin', '2026-08-04 23:04:37', NULL);
-INSERT INTO `sys_user` VALUES (7, NULL, 'test', 'test', '00', '', '', '0', '', '$2a$10$YdTLicqkwhEhhjOH..lkxuPOruetGzlEHap3AmBkMsTJKEXIAI9ca', '0', '0', '127.0.0.1', '2026-08-05 20:57:19', '2026-08-01 20:43:22', NULL, 'admin', '2026-08-05 17:01:53', 'admin', '2026-08-05 20:57:19', NULL);
+INSERT INTO `sys_user` VALUES (7, NULL, 'test', 'test', '00', '', '', '0', '', '$2a$10$YdTLicqkwhEhhjOH..lkxuPOruetGzlEHap3AmBkMsTJKEXIAI9ca', '0', '0', '127.0.0.1', '2026-08-05 20:57:19', NULL, NULL, 'admin', '2026-08-05 17:01:53', 'admin', '2026-08-05 20:57:19', NULL);
 
 -- ----------------------------
 -- Table structure for sys_user_channel
@@ -1313,7 +1021,6 @@ CREATE TABLE `sys_user_role`  (
 -- Records of sys_user_role
 -- ----------------------------
 INSERT INTO `sys_user_role` VALUES (1, 1);
-INSERT INTO `sys_user_role` VALUES (4, 3);
 INSERT INTO `sys_user_role` VALUES (6, 4);
 INSERT INTO `sys_user_role` VALUES (7, 4);
 
@@ -1713,6 +1420,7 @@ CREATE TABLE `wvp_mark_channel`  (
   PRIMARY KEY (`channel_id`)
 );
 
+
 -- ----------------------------
 -- Table structure for wvp_media_server
 -- ----------------------------
@@ -2037,7 +1745,510 @@ CREATE INDEX IF NOT EXISTS "idx_user_id" ON "wvp_user_api_key" ("user_id");
 -- Records of wvp_user_api_key
 -- ----------------------------
 INSERT INTO `wvp_user_api_key` VALUES (1, 2, 'ak_hOPw-NgBYpFijEzQFWUd6y4n', 'AobdttzX1MiYBNA9sRjvjozh5a8kr7CyttCiF0qSZrI02zjN7f85bZmcquPhgK18', 'test', NULL, 1, 'admin', '2026-07-19 17:30:40', 'admin', '2026-07-19 17:30:40', '');
-
---
-
 CREATE INDEX IF NOT EXISTS `idx_device_platform` ON `wvp_device` (`platform_id`);
+
+INSERT INTO `sys_dict_data` VALUES (153, 1, '国标', 'GB28181', 'protocol_type', NULL, 'primary', 'N', '0', 'admin', '2026-12-21 21:45:00', '', NULL, NULL);
+INSERT INTO `sys_dict_data` VALUES (154, 2, '海康ISUP', 'ISUP', 'protocol_type', NULL, 'primary', 'N', '0', 'admin', '2026-12-21 21:45:00', '', NULL, NULL);
+INSERT INTO `sys_dict_data` VALUES (155, 3, 'ONVIF', 'ONVIF', 'protocol_type', NULL, 'primary', 'N', '0', 'admin', '2026-12-21 21:45:00', '', NULL, NULL);
+INSERT INTO `sys_dict_data` VALUES (156, 4, '推流', 'PUSH', 'protocol_type', NULL, 'primary', 'N', '0', 'admin', '2026-12-21 21:45:00', '', NULL, NULL);
+INSERT INTO `sys_dict_data` VALUES (157, 5, '拉流', 'PULL', 'protocol_type', NULL, 'primary', 'N', '0', 'admin', '2026-12-21 21:45:00', '', NULL, NULL);
+INSERT INTO `sys_dict_data` VALUES (159, 8, '其它', 'OTHER', 'protocol_type', NULL, 'primary', 'N', '0', 'admin', '2026-12-21 21:45:00', '', NULL, NULL);
+
+-- >>> BUILTIN_ROLES_BEGIN
+-- 内置业务角色与账号：运维管理员(5/ops_admin) / 值班人员(6/duty) / 只读查看用户(7/viewer)
+-- 账号：ops_admin / duty / viewer（初始密码见 内置角色与账号说明_20261229.md，首次登录请修改）
+INSERT INTO `sys_role` (`role_id`, `role_name`, `role_key`, `role_sort`, `data_scope`, `menu_check_strictly`, `dept_check_strictly`, `status`, `del_flag`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES (5, '运维管理员', 'ops_admin', 5, '1', 1, 1, '0', '0', 'admin', '2026-12-29 10:00:00', '', NULL, '设备接入、录像管理、国标级联、基础配置、报警中心、系统监控；不含用户管理');
+INSERT INTO `sys_role` (`role_id`, `role_name`, `role_key`, `role_sort`, `data_scope`, `menu_check_strictly`, `dept_check_strictly`, `status`, `del_flag`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES (6, '值班人员', 'duty', 6, '1', 1, 1, '0', '0', 'admin', '2026-12-29 10:00:00', '', NULL, '分屏监控、电子地图、报警中心（查询与处理）；播放与云台按需开放');
+INSERT INTO `sys_role` (`role_id`, `role_name`, `role_key`, `role_sort`, `data_scope`, `menu_check_strictly`, `dept_check_strictly`, `status`, `del_flag`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES (7, '只读查看用户', 'viewer', 7, '1', 1, 1, '0', '0', 'admin', '2026-12-29 10:00:00', '', NULL, '分屏监控、电子地图、录像查询；仅查看授权通道，不开放写操作');
+INSERT INTO `sys_user` (`user_id`, `dept_id`, `user_name`, `nick_name`, `user_type`, `email`, `phonenumber`, `sex`, `avatar`, `password`, `status`, `del_flag`, `login_ip`, `login_date`, `pwd_update_date`, `push_key`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES (8, 100, 'ops_admin', '运维管理员', '00', '', '', '0', '', '$2a$10$qJuOio3gXjRU2FwVPckcDuURSJw66TbK1Pa/Hqb06uYbNDt5ag8C6', '0', '0', '', NULL, NULL, NULL, 'admin', '2026-12-29 10:00:00', '', NULL, '运维管理员（内置账号）');
+INSERT INTO `sys_user` (`user_id`, `dept_id`, `user_name`, `nick_name`, `user_type`, `email`, `phonenumber`, `sex`, `avatar`, `password`, `status`, `del_flag`, `login_ip`, `login_date`, `pwd_update_date`, `push_key`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES (9, 100, 'duty', '值班人员', '00', '', '', '0', '', '$2a$10$A4g6lqirk4qJtEkgmgyI2u8yzR2NjOShJWNHzOCJP9MN1/LEMV2mC', '0', '0', '', NULL, NULL, NULL, 'admin', '2026-12-29 10:00:00', '', NULL, '值班人员（内置账号）');
+INSERT INTO `sys_user` (`user_id`, `dept_id`, `user_name`, `nick_name`, `user_type`, `email`, `phonenumber`, `sex`, `avatar`, `password`, `status`, `del_flag`, `login_ip`, `login_date`, `pwd_update_date`, `push_key`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES (10, 100, 'viewer', '只读查看用户', '00', '', '', '0', '', '$2a$10$f15ZL19JtV0rIy8RozdIfO9YW3sOiy38t4gPRzguBO/9gE9ijjUnW', '0', '0', '', NULL, NULL, NULL, 'admin', '2026-12-29 10:00:00', '', NULL, '只读查看用户（内置账号）');
+INSERT INTO `sys_user_role` (`user_id`, `role_id`) VALUES (8, 5);
+INSERT INTO `sys_user_role` (`user_id`, `role_id`) VALUES (9, 6);
+INSERT INTO `sys_user_role` (`user_id`, `role_id`) VALUES (10, 7);
+-- <<< BUILTIN_ROLES_END
+
+-- >>> ALARM_AUDIT_BEGIN
+-- 20261229 报警审核：wvp_alarms 增加审核字段，新增审核事件记录表；存量报警默认已发布
+ALTER TABLE `wvp_alarms` ADD COLUMN `audit_status` INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE `wvp_alarms` ADD COLUMN `audit_by` TEXT NULL DEFAULT NULL;
+ALTER TABLE `wvp_alarms` ADD COLUMN `audit_time` TEXT NULL DEFAULT NULL;
+ALTER TABLE `wvp_alarms` ADD COLUMN `audit_remark` TEXT NULL DEFAULT NULL;
+CREATE INDEX IF NOT EXISTS "idx_alarms_audit" ON "wvp_alarms" ("audit_status");
+UPDATE `wvp_alarms` SET `audit_status` = 1 WHERE `audit_status` = 0;
+
+CREATE TABLE IF NOT EXISTS `wvp_alarm_audit_log` (
+  `id` INTEGER NOT NULL,
+  `alarm_id` INTEGER NOT NULL,
+  `audit_status` INTEGER NOT NULL,
+  `audit_by` TEXT NULL DEFAULT NULL,
+  `audit_time` TEXT NULL DEFAULT NULL,
+  `audit_remark` TEXT NULL DEFAULT NULL,
+  `create_time` TEXT NULL DEFAULT NULL,
+  PRIMARY KEY (`id`)
+);
+CREATE INDEX IF NOT EXISTS "idx_alarm_audit_alarm" ON "wvp_alarm_audit_log" ("alarm_id");
+CREATE INDEX IF NOT EXISTS "idx_alarm_audit_time" ON "wvp_alarm_audit_log" ("audit_time");
+
+INSERT INTO `sys_dict_type` VALUES (30, '报警审核状态', 'alarm_audit_status', '0', 'admin', '2026-12-29 16:30:00', '', NULL, '0待审核 1已发布 2已驳回');
+INSERT INTO `sys_dict_data` VALUES (161, 1, '待审核', '0', 'alarm_audit_status', NULL, 'warning', 'N', '0', 'admin', '2026-12-29 16:30:00', '', NULL, NULL);
+INSERT INTO `sys_dict_data` VALUES (162, 2, '已发布', '1', 'alarm_audit_status', NULL, 'success', 'N', '0', 'admin', '2026-12-29 16:30:00', '', NULL, NULL);
+INSERT INTO `sys_dict_data` VALUES (163, 3, '已驳回', '2', 'alarm_audit_status', NULL, 'danger', 'N', '0', 'admin', '2026-12-29 16:30:00', '', NULL, NULL);
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2362, '报警审核', 2166, 2, 'alarmAudit', 'wvp/alarmAudit/index', NULL, 'alarmAudit', 1, 0, 'C', '0', '0', 'wvp:alarms:audit:list', '', 'admin', '2026-12-29 16:30:00', '', NULL, '报警审核：通过并发布后才进入报警管理/移动端');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2363,'审核操作',2362,1,'',NULL,NULL,'',1,0,'F','0','0','wvp:alarms:audit','#','admin','2026-12-29 16:30:00','',NULL,'');
+-- <<< ALARM_AUDIT_END
+
+-- >>> ALARM_PUSH_BEGIN
+-- 20261229 报警推送：新增推送配置表（单行）与推送任务表；立即推送，失败按 1/5/15 分钟重试，最多重试 3 次
+CREATE TABLE IF NOT EXISTS `wvp_alarm_push_config` (
+  `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  `enabled` INTEGER NULL DEFAULT 0,
+  `timeout_ms` INTEGER NULL DEFAULT 5000,
+  `create_time` TEXT NULL DEFAULT NULL,
+  `update_time` TEXT NULL DEFAULT NULL
+);
+CREATE TABLE IF NOT EXISTS `wvp_alarm_push_addr` (
+  `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  `name` TEXT NULL DEFAULT NULL,
+  `enabled` INTEGER NOT NULL DEFAULT 1,
+  `push_url` TEXT NOT NULL,
+  `request_method` TEXT NOT NULL DEFAULT 'POST',
+  `headers` TEXT NULL DEFAULT NULL,
+  `create_time` TEXT NULL DEFAULT NULL,
+  `update_time` TEXT NULL DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS `wvp_alarm_push_task` (
+  `id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  `event_id` TEXT NOT NULL,
+  `alarm_id` INTEGER NULL DEFAULT NULL,
+  `payload` TEXT NULL DEFAULT NULL,
+  `push_url` TEXT NULL DEFAULT NULL,
+  `addr_id` INTEGER NULL DEFAULT NULL,
+  `status` INTEGER NOT NULL DEFAULT 0,
+  `retry_count` INTEGER NOT NULL DEFAULT 0,
+  `next_push_time` INTEGER NOT NULL DEFAULT 0,
+  `last_push_time` TEXT NULL DEFAULT NULL,
+  `last_http_status` INTEGER NULL DEFAULT NULL,
+  `last_response` TEXT NULL DEFAULT NULL,
+  `create_time` TEXT NULL DEFAULT NULL,
+  `update_time` TEXT NULL DEFAULT NULL
+);
+CREATE INDEX IF NOT EXISTS "idx_alarm_push_task_due" ON "wvp_alarm_push_task" ("status", "next_push_time");
+CREATE INDEX IF NOT EXISTS "idx_alarm_push_task_event" ON "wvp_alarm_push_task" ("event_id");
+-- <<< ALARM_PUSH_END
+-- >>> BASE_CONFIG_TAB_PERMS_BEGIN
+-- 20261230 基础配置页按Tab拆分权限：新增18个按钮权限并调整角色授权
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2364,'基础配置查询',2000,14,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:ssl:query','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-基础配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2365,'基础配置编辑',2000,15,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:ssl:edit','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-基础配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2366,'信令配置查询',2000,1,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:sip:query','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-信令配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2367,'信令配置编辑',2000,2,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:sip:edit','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-信令配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2368,'黑名单查询',2000,4,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:blacklist:query','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-信令配置-黑名单');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2369,'黑名单新增',2000,5,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:blacklist:add','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-信令配置-黑名单');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2370,'流媒体配置查询',2000,7,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:mediaserver:query','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-流媒体配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2371,'流媒体配置编辑',2000,8,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:mediaserver:edit','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-流媒体配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2372,'Logo配置查询',2000,9,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:logo:query','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-Logo配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2373,'Logo配置编辑',2000,10,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:logo:edit','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-Logo配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2374,'地图配置查询',2000,11,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:map:query','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-地图配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2375,'地图配置编辑',2000,12,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:map:edit','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-地图配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2380,'报警推送查询',2000,22,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:alarmpush:query','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-报警推送');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2381,'保存报警推送配置',2000,23,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:alarmpush:config','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-报警推送');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2386,'添加推送接口',2000,24,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:alarmpush:add','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-报警推送');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2387,'编辑推送接口',2000,25,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:alarmpush:edit','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-报警推送');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2388,'测试推送接口',2000,26,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:alarmpush:test','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-报警推送');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2389,'删除推送接口',2000,27,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:alarmpush:delete','#','admin','2026-12-30 10:50:00','',NULL,'基础配置页-报警推送');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2382,'重启信令服务',2000,3,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:sip:restart','#','admin','2026-12-30 11:25:00','',NULL,'基础配置页-信令配置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2385,'黑名单删除',2000,6,'',NULL,NULL,'',1,0,'F','0','0','system:baseconfig:blacklist:delete','#','admin','2026-12-30 11:25:00','',NULL,'基础配置页-信令配置-黑名单');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2390,'播放',2345,1,'',NULL,NULL,'',1,0,'F','0','0','wvp:localRecord:play','#','admin','2026-12-30 13:55:00','',NULL,'本地录像-播放');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2391,'下载',2345,2,'',NULL,NULL,'',1,0,'F','0','0','wvp:localRecord:download','#','admin','2026-12-30 13:55:00','',NULL,'本地录像-下载');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2392,'查询通道',2345,3,'',NULL,NULL,'',1,0,'F','0','0','wvp:localRecord:channel','#','admin','2026-12-30 14:40:00','',NULL,'本地录像-查询通道（选通道弹窗查设备和通道）');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2393,'分配通道查询',100,12,'',NULL,NULL,'',1,0,'F','0','0','user:channel:list','#','admin','2026-12-30 14:50:00','',NULL,'用户管理-分配通道查询');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2394,'分配通道保存',100,13,'',NULL,NULL,'',1,0,'F','0','0','user:channel:save','#','admin','2026-12-30 14:50:00','',NULL,'用户管理-分配通道保存');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2395,'删除通道',2015,117,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:delete','#','admin','2026-12-30 14:50:00','',NULL,'设备接入-删除通道');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2396,'通道地图定位',2015,118,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:map','#','admin','2026-12-30 14:50:00','',NULL,'设备接入-通道地图定位');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2397,'国标编码生成',2015,119,'',NULL,NULL,'',1,0,'F','0','0','wvp:region:list','#','admin','2026-12-30 14:50:00','',NULL,'设备接入-国标编码生成（行政区划树查询）');
+-- <<< BASE_CONFIG_TAB_PERMS_END
+-- >>> DEVICE_PROTO_PERMS_BEGIN
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2398,'国标设备查询',2003,1,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:gb:list','#','admin','2026-12-30 15:10:00','',NULL,'国标设备-设备列表查询');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2399,'国标通道查询',2003,2,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:gb:list','#','admin','2026-12-30 15:10:00','',NULL,'国标设备-通道列表查询');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2400,'ONVIF设备查询',2004,1,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:onvif:list','#','admin','2026-12-30 15:10:00','',NULL,'ONVIF设备-设备列表查询');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2401,'ONVIF通道查询',2004,2,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:onvif:list','#','admin','2026-12-30 15:10:00','',NULL,'ONVIF设备-通道列表查询');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2402,'推流设备查询',2007,1,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:push:list','#','admin','2026-12-30 15:10:00','',NULL,'推流设备-设备列表查询');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2403,'推流通道查询',2007,2,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:push:list','#','admin','2026-12-30 15:10:00','',NULL,'推流设备-通道列表查询');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2404,'拉流设备查询',2008,1,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:proxy:list','#','admin','2026-12-30 15:10:00','',NULL,'拉流设备-设备列表查询');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2405,'拉流通道查询',2008,2,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:proxy:list','#','admin','2026-12-30 15:10:00','',NULL,'拉流设备-通道列表查询');
+-- <<< DEVICE_PROTO_PERMS_END
+-- >>> DEVICE_PROTO_OPS_BEGIN
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2406,'修改国标设备',2003,3,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:gb:edit','#','admin','2026-12-30 15:40:00','',NULL,'国标设备-修改设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2407,'删除国标设备',2003,4,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:gb:remove','#','admin','2026-12-30 15:40:00','',NULL,'国标设备-删除设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2408,'刷新国标设备',2003,5,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:gb:sync','#','admin','2026-12-30 15:40:00','',NULL,'国标设备-刷新设备通道');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2409,'编辑国标通道',2003,6,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:gb:edit','#','admin','2026-12-30 15:40:00','',NULL,'国标设备-编辑通道');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2410,'新增ONVIF设备',2004,3,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:onvif:add','#','admin','2026-12-30 15:40:00','',NULL,'ONVIF设备-新增设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2411,'修改ONVIF设备',2004,4,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:onvif:edit','#','admin','2026-12-30 15:40:00','',NULL,'ONVIF设备-修改设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2412,'删除ONVIF设备',2004,5,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:onvif:remove','#','admin','2026-12-30 15:40:00','',NULL,'ONVIF设备-删除设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2413,'刷新ONVIF设备',2004,6,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:onvif:sync','#','admin','2026-12-30 15:40:00','',NULL,'ONVIF设备-刷新设备通道');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2414,'编辑ONVIF通道',2004,7,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:onvif:edit','#','admin','2026-12-30 15:40:00','',NULL,'ONVIF设备-编辑通道');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2415,'新增推流设备',2007,3,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:push:add','#','admin','2026-12-30 15:40:00','',NULL,'推流设备-新增设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2416,'修改推流设备',2007,4,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:push:edit','#','admin','2026-12-30 15:40:00','',NULL,'推流设备-修改设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2417,'删除推流设备',2007,5,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:push:remove','#','admin','2026-12-30 15:40:00','',NULL,'推流设备-删除设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2418,'编辑推流通道',2007,6,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:push:edit','#','admin','2026-12-30 15:40:00','',NULL,'推流设备-编辑通道');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2419,'新增拉流设备',2008,3,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:proxy:add','#','admin','2026-12-30 15:40:00','',NULL,'拉流设备-新增设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2420,'修改拉流设备',2008,4,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:proxy:edit','#','admin','2026-12-30 15:40:00','',NULL,'拉流设备-修改设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2421,'删除拉流设备',2008,5,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:proxy:remove','#','admin','2026-12-30 15:40:00','',NULL,'拉流设备-删除设备');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2422,'编辑拉流通道',2008,6,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:proxy:edit','#','admin','2026-12-30 15:40:00','',NULL,'拉流设备-编辑通道');
+-- <<< DEVICE_PROTO_OPS_END
+-- >>> DEVICE_REST_PERMS_BEGIN
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2423,'删除国标通道',2003,7,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:gb:delete','#','admin','2026-12-30 16:10:00','',NULL,'国标设备-删除通道');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2424,'国标通道地图定位',2003,8,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:gb:map','#','admin','2026-12-30 16:10:00','',NULL,'国标设备-通道地图定位');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2425,'国标云台控制',2003,9,'',NULL,NULL,'',1,0,'F','0','0','wvp:play:gb:ptz','#','admin','2026-12-30 16:10:00','',NULL,'国标设备-云台控制');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2426,'修改国标传输协议',2003,12,'',NULL,NULL,'',1,0,'F','0','0','wvp:device:gb:updateTransport','#','admin','2026-12-30 16:10:00','',NULL,'国标设备-修改流传输协议');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2427,'国标通道码流标识',2003,13,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:gb:stream','#','admin','2026-12-30 16:10:00','',NULL,'国标设备-通道码流类型');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2428,'删除ONVIF通道',2004,8,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:onvif:delete','#','admin','2026-12-30 16:10:00','',NULL,'ONVIF设备-删除通道');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2429,'ONVIF通道地图定位',2004,9,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:onvif:map','#','admin','2026-12-30 16:10:00','',NULL,'ONVIF设备-通道地图定位');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2430,'ONVIF云台控制',2004,10,'',NULL,NULL,'',1,0,'F','0','0','wvp:play:onvif:ptz','#','admin','2026-12-30 16:10:00','',NULL,'ONVIF设备-云台控制');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2431,'删除推流通道',2007,7,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:push:delete','#','admin','2026-12-30 16:10:00','',NULL,'推流设备-删除通道');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2432,'推流通道地图定位',2007,8,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:push:map','#','admin','2026-12-30 16:10:00','',NULL,'推流设备-通道地图定位');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2433,'推流云台控制',2007,9,'',NULL,NULL,'',1,0,'F','0','0','wvp:play:push:ptz','#','admin','2026-12-30 16:10:00','',NULL,'推流设备-云台控制');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2434,'删除拉流通道',2008,7,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:proxy:delete','#','admin','2026-12-30 16:10:00','',NULL,'拉流设备-删除通道');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2435,'拉流通道地图定位',2008,8,'',NULL,NULL,'',1,0,'F','0','0','wvp:channel:proxy:map','#','admin','2026-12-30 16:10:00','',NULL,'拉流设备-通道地图定位');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2436,'拉流云台控制',2008,9,'',NULL,NULL,'',1,0,'F','0','0','wvp:play:proxy:ptz','#','admin','2026-12-30 16:10:00','',NULL,'拉流设备-云台控制');
+-- <<< DEVICE_REST_PERMS_END
+-- >>> MAP_LIVE_PERMS_BEGIN
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2474,'电子地图查询',2161,1,'',NULL,NULL,'',1,0,'F','0','0','wvp:map:query','#','admin','2026-12-30 16:55:00','',NULL,'电子地图-查询地图点位');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2475,'电子地图播放',2161,2,'',NULL,NULL,'',1,0,'F','0','0','wvp:map:play','#','admin','2026-12-30 16:55:00','',NULL,'电子地图-点位播放视频');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2476,'电子地图云台控制',2161,3,'',NULL,NULL,'',1,0,'F','0','0','wvp:map:ptz','#','admin','2026-12-30 16:55:00','',NULL,'电子地图-云台控制');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2477,'查询',2013,1,'',NULL,NULL,'',1,0,'F','0','0','wvp:live:query','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-查询资源树');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2478,'播放',2013,2,'',NULL,NULL,'',1,0,'F','0','0','wvp:live:play','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-播放视频');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2479,'停止播放',2013,3,'',NULL,NULL,'',1,0,'F','0','0','wvp:live:stop','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-停止播放');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2480,'云台控制',2013,4,'',NULL,NULL,'',1,0,'F','0','0','wvp:live:ptz','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-云台控制');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2481,'编辑通道',2013,5,'',NULL,NULL,'',1,0,'F','0','0','wvp:live:channel:edit','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-编辑通道名称');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2482,'编辑设备',2013,6,'',NULL,NULL,'',1,0,'F','0','0','wvp:live:device:edit','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-编辑设备名称');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2483,'通道地图定位',2013,7,'',NULL,NULL,'',1,0,'F','0','0','wvp:live:map','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-编辑通道地图位置');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2484,'查询我的收藏',2013,8,'',NULL,NULL,'',1,0,'F','0','0','wvp:favorites:list','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-查询我的收藏');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2485,'添加收藏',2013,9,'',NULL,NULL,'',1,0,'F','0','0','wvp:favorites:add','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-添加收藏');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2486,'取消收藏',2013,10,'',NULL,NULL,'',1,0,'F','0','0','wvp:favorites:remove','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-取消收藏');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2487,'新建收藏夹',2013,11,'',NULL,NULL,'',1,0,'F','0','0','wvp:favorites:group:add','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-新建收藏夹');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2488,'重命名收藏夹',2013,12,'',NULL,NULL,'',1,0,'F','0','0','wvp:favorites:group:rename','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-重命名收藏夹');
+INSERT INTO `sys_menu` (`menu_id`,`menu_name`,`parent_id`,`order_num`,`path`,`component`,`query`,`route_name`,`is_frame`,`is_cache`,`menu_type`,`visible`,`status`,`perms`,`icon`,`create_by`,`create_time`,`update_by`,`update_time`,`remark`) VALUES (2489,'删除收藏夹',2013,13,'',NULL,NULL,'',1,0,'F','0','0','wvp:favorites:group:remove','#','admin','2026-12-30 16:55:00','',NULL,'分屏监控-删除收藏夹');
+-- <<< MAP_LIVE_PERMS_END
+
+-- >>> LEGACY_F_MENU_MIGRATE_BEGIN
+-- <<< LEGACY_F_MENU_MIGRATE_END
+-- >>> ROLE_REBUILD_BEGIN
+-- 内置角色菜单权限重新分配（2026-12-30）：4 演示角色只读 / 5 运维管理员全业务 / 6 值班人员 / 7 只读查看用户
+-- 原分散在各权限块中的 role 4/5/6/7 授权已统一收敛到本块，按当前 221 条菜单重排（开源版已排除三方平台、大华、大屏相关菜单；父页面与按钮一致，无孤立按钮）
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 100);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 101);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 102);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 103);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 104);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 105);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 106);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 107);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 109);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 110);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 112);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 113);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 114);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 500);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 501);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1000);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1004);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1007);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1011);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1012);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1016);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1020);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1024);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1025);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1029);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1030);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1034);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1035);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1044);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1049);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 1054);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2000);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2003);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2004);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2006);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2007);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2008);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2012);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2013);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2014);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2015);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2035);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2036);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2040);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2055);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2063);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2089);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2161);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2162);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2166);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2169);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2170);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2173);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2174);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2228);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2229);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2230);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2231);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2245);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2249);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2254);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2255);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2256);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2257);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2258);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2259);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2260);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2261);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2262);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2287);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2301);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2345);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2362);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2363);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2364);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2366);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2368);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2370);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2372);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2374);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2380);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2390);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2391);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2392);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2393);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2398);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2399);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2400);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2401);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2402);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2403);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2404);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2405);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2408);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2413);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2425);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2427);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2430);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2433);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2436);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2474);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2475);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2476);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2477);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2478);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2479);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2480);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2484);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2485);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2486);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2487);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2488);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (4, 2489);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 109);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 110);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 112);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 113);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 114);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 500);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 501);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1040);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1043);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1044);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1045);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1048);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1049);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1050);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1051);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1052);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1053);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 1054);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2000);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2003);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2004);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2006);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2007);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2008);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2012);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2013);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2014);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2015);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2035);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2036);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2040);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2046);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2047);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2048);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2053);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2055);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2057);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2058);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2060);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2061);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2062);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2063);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2064);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2065);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2089);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2161);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2162);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2166);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2169);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2173);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2174);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2175);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2176);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2177);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2225);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2226);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2228);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2229);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2230);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2231);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2232);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2242);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2251);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2252);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2253);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2254);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2255);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2256);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2257);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2258);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2259);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2260);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2261);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2262);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2277);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2287);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2301);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2342);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2345);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2362);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2363);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2364);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2365);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2366);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2367);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2368);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2369);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2370);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2371);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2372);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2373);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2374);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2375);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2380);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2381);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2382);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2385);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2386);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2387);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2388);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2389);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2390);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2391);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2392);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2395);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2396);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2397);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2398);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2399);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2400);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2401);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2402);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2403);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2404);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2405);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2406);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2407);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2408);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2409);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2410);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2411);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2412);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2413);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2414);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2415);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2416);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2417);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2418);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2419);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2420);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2421);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2422);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2423);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2424);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2425);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2426);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2427);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2428);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2429);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2430);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2431);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2432);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2433);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2434);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2435);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2436);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2474);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2475);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2476);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2477);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2478);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2479);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2480);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2481);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2482);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2483);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2484);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2485);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2486);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2487);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2488);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (5, 2489);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2013);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2161);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2166);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2173);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2174);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2175);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2362);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2363);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2474);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2475);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2476);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2477);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2478);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2479);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2480);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2484);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2485);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2486);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2487);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2488);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (6, 2489);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2006);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2013);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2035);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2161);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2162);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2474);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2475);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2477);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2478);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2479);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2484);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2485);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2486);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2487);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2488);
+INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES (7, 2489);

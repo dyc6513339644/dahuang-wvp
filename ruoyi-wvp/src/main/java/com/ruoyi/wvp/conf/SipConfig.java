@@ -4,6 +4,7 @@ package com.ruoyi.wvp.conf;
 import com.ruoyi.wvp.gb28181.bean.SipConfigEntity;
 import com.ruoyi.wvp.mapper.SipConfigMapper;
 import com.ruoyi.wvp.service.ISipConfigService;
+import com.ruoyi.wvp.utils.LocalIpUtils;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,9 +83,9 @@ public class SipConfig {
 	private boolean alarm = false;
 
 	/**
-	 * 超时时间（秒）
+	 * SIP 信令等待响应超时时间（毫秒）
 	 */
-	private long timeout = 15;
+	private long timeout = 5000;
 
 	/**
 	 * 确保已从数据库加载配置（延迟加载，首次调用时触发）。
@@ -121,10 +122,10 @@ public class SipConfig {
 		try {
 			SipConfigEntity dbConfig = sipConfigService.getSipConfig();
 			if (dbConfig != null) {
-				if (!ObjectUtils.isEmpty(dbConfig.getIp())) {
+				if (!LocalIpUtils.isPlaceholderIp(dbConfig.getIp())) {
 					this.ip = dbConfig.getIp();
 				}
-				if (!ObjectUtils.isEmpty(dbConfig.getShowIp())) {
+				if (!LocalIpUtils.isPlaceholderIp(dbConfig.getShowIp())) {
 					this.showIp = dbConfig.getShowIp();
 				}
 				if (dbConfig.getPort() != null) {
@@ -149,7 +150,9 @@ public class SipConfig {
 					this.alarm = dbConfig.getAlarm();
 				}
 				if (dbConfig.getTimeout() != null) {
-					this.timeout = dbConfig.getTimeout();
+					long dbTimeout = dbConfig.getTimeout();
+					// 存量库可能仍按“秒”存储（如 15），统一换算为毫秒
+					this.timeout = (dbTimeout > 0 && dbTimeout < 1000) ? dbTimeout * 1000 : dbTimeout;
 				}
 			}
 		} catch (Exception e) {

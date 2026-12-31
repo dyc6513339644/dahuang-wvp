@@ -56,6 +56,7 @@ public class DeviceConfigController extends BaseController {
      * @param heartBeatCount    心跳计数
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:config:cdownloadApi')")
     @GetMapping("/basicParam/{deviceId}")
     public DeferredResult<String> homePositionApi(@PathVariable String deviceId,
                                                   @RequestParam(required = false) String channelId,

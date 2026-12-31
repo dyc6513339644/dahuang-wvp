@@ -7,10 +7,13 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ruoyi.alarms.constant.AlarmConstants;
 import com.ruoyi.alarms.constant.AlarmDictType;
 import com.ruoyi.alarms.constant.AlarmType;
+import com.ruoyi.alarms.domain.AlarmAuditLog;
 import com.ruoyi.alarms.domain.AlarmRecord;
+import com.ruoyi.alarms.domain.bo.AlarmAuditBo;
 import com.ruoyi.alarms.domain.bo.AlarmCleanBo;
 import com.ruoyi.alarms.domain.bo.AlarmHandleBo;
 import com.ruoyi.alarms.domain.vo.AlarmQueryVo;
+import com.ruoyi.alarms.mapper.AlarmAuditLogMapper;
 import com.ruoyi.alarms.mapper.AlarmRecordMapper;
 import com.ruoyi.alarms.service.IAlarmRecordService;
 import com.ruoyi.alarms.support.AlarmDictUtils;
@@ -38,14 +41,28 @@ public class AlarmRecordServiceImpl implements IAlarmRecordService {
     private static final String TIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
 
     private final AlarmRecordMapper alarmRecordMapper;
+    private final AlarmAuditLogMapper alarmAuditLogMapper;
 
     @Override
     public IPage<AlarmRecord> selectPage(AlarmQueryVo queryVo) {
+        // 报警管理、移动端、大屏共用 /list：只展示审核通过并发布的报警
+        return doSelectPage(queryVo, AlarmConstants.AUDIT_APPROVED);
+    }
+
+    @Override
+    public IPage<AlarmRecord> selectAuditPage(AlarmQueryVo queryVo) {
+        AlarmQueryVo vo = queryVo == null ? new AlarmQueryVo() : queryVo;
+        return doSelectPage(vo, vo.getAuditStatus());
+    }
+
+    /** 分页查询公共实现：auditStatus 非空时按其过滤 */
+    private IPage<AlarmRecord> doSelectPage(AlarmQueryVo queryVo, Integer auditStatus) {
         AlarmQueryVo vo = queryVo == null ? new AlarmQueryVo() : queryVo;
         long pageNum = vo.getPageNum() == null || vo.getPageNum() < 1 ? 1 : vo.getPageNum();
         long pageSize = vo.getPageSize() == null || vo.getPageSize() < 1 ? 15 : vo.getPageSize();
 
         LambdaQueryWrapper<AlarmRecord> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(auditStatus != null, AlarmRecord::getAuditStatus, auditStatus);
         wrapper.eq(StringUtils.isNotBlank(vo.getProtocolType()), AlarmRecord::getProtocolType, vo.getProtocolType());
         wrapper.eq(StringUtils.isNotBlank(vo.getDeviceId()), AlarmRecord::getDeviceId, vo.getDeviceId());
         wrapper.eq(StringUtils.isNotBlank(vo.getChannelId()), AlarmRecord::getChannelId, vo.getChannelId());
@@ -109,6 +126,9 @@ public class AlarmRecordServiceImpl implements IAlarmRecordService {
         if (record.getHandleStatus() == null) {
             record.setHandleStatus(AlarmConstants.HANDLE_UNHANDLED);
         }
+        if (record.getAuditStatus() == null) {
+            record.setAuditStatus(AlarmConstants.AUDIT_PENDING);
+        }
         return alarmRecordMapper.insert(record);
     }
 
@@ -143,11 +163,65 @@ public class AlarmRecordServiceImpl implements IAlarmRecordService {
         }
         LambdaUpdateWrapper<AlarmRecord> wrapper = new LambdaUpdateWrapper<>();
         wrapper.in(AlarmRecord::getId, bo.getIds())
+                .eq(AlarmRecord::getAuditStatus, AlarmConstants.AUDIT_APPROVED)
                 .set(AlarmRecord::getHandleStatus, status)
                 .set(AlarmRecord::getHandleBy, username)
                 .set(AlarmRecord::getHandleTime, DateUtils.getTime())
                 .set(AlarmRecord::getHandleRemark, StringUtils.substring(bo.getHandleRemark(), 0, 500));
         return alarmRecordMapper.update(null, wrapper);
+    }
+
+    @Override
+    public int audit(AlarmAuditBo bo, String username) {
+        if (bo == null || bo.getIds() == null || bo.getIds().isEmpty()) {
+            throw new ServiceException("请选择要审核的报警");
+        }
+        Integer status = bo.getAuditStatus();
+        if (status == null || (status != AlarmConstants.AUDIT_APPROVED && status != AlarmConstants.AUDIT_REJECTED)) {
+            throw new ServiceException("审核结果只能为通过并发布或驳回");
+        }
+        String remark = bo.getAuditRemark() == null ? null : bo.getAuditRemark().trim();
+        remark = StringUtils.substring(remark, 0, 500);
+        if (status == AlarmConstants.AUDIT_REJECTED && StringUtils.isBlank(remark)) {
+            throw new ServiceException("驳回时请填写审核备注");
+        }
+        List<AlarmRecord> records = alarmRecordMapper.selectBatchIds(bo.getIds());
+        if (records == null || records.isEmpty()) {
+            throw new ServiceException("报警记录不存在");
+        }
+        String now = DateUtils.getTime();
+        int rows = 0;
+        for (AlarmRecord record : records) {
+            LambdaUpdateWrapper<AlarmRecord> wrapper = new LambdaUpdateWrapper<>();
+            wrapper.eq(AlarmRecord::getId, record.getId())
+                    .set(AlarmRecord::getAuditStatus, status)
+                    .set(AlarmRecord::getAuditBy, username)
+                    .set(AlarmRecord::getAuditTime, now)
+                    .set(AlarmRecord::getAuditRemark, remark)
+                    .set(AlarmRecord::getUpdateBy, username)
+                    .set(AlarmRecord::getUpdateTime, now);
+            rows += alarmRecordMapper.update(null, wrapper);
+
+            AlarmAuditLog log = new AlarmAuditLog();
+            log.setAlarmId(record.getId());
+            log.setAuditStatus(status);
+            log.setAuditBy(username);
+            log.setAuditTime(now);
+            log.setAuditRemark(remark);
+            log.setCreateTime(now);
+            alarmAuditLogMapper.insert(log);
+        }
+        return rows;
+    }
+
+    @Override
+    public List<AlarmAuditLog> listAuditLogs(Long alarmId) {
+        if (alarmId == null) {
+            throw new ServiceException("报警ID不能为空");
+        }
+        LambdaQueryWrapper<AlarmAuditLog> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(AlarmAuditLog::getAlarmId, alarmId).orderByDesc(AlarmAuditLog::getId);
+        return alarmAuditLogMapper.selectList(wrapper);
     }
 
     @Override
@@ -168,6 +242,8 @@ public class AlarmRecordServiceImpl implements IAlarmRecordService {
         checkTime(bo.getBeforeTime());
         LambdaQueryWrapper<AlarmRecord> wrapper = new LambdaQueryWrapper<>();
         wrapper.le(AlarmRecord::getAlarmTime, bo.getBeforeTime());
+        // 只清理已发布的报警，避免待审核/已驳回记录被误删
+        wrapper.eq(AlarmRecord::getAuditStatus, AlarmConstants.AUDIT_APPROVED);
         wrapper.eq(StringUtils.isNotBlank(bo.getProtocolType()), AlarmRecord::getProtocolType, bo.getProtocolType());
         wrapper.eq(bo.getHandleStatus() != null, AlarmRecord::getHandleStatus, bo.getHandleStatus());
         wrapper.eq(StringUtils.isNotBlank(bo.getAlarmType()), AlarmRecord::getAlarmType, bo.getAlarmType());

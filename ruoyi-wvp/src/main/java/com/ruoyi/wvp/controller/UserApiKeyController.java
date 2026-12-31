@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import com.ruoyi.wvp.utils.DateUtil;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * 用户ApiKey管理
@@ -31,6 +32,7 @@ public class UserApiKeyController {
      * @param expiresAt 过期时间（不传代表永不过期）
      * @param enable
      */
+    @PreAuthorize("@ss.hasPermi('system:apikey:create')")
     @PostMapping("/add")
     @Transactional
     public synchronized void add(
@@ -91,6 +93,7 @@ public class UserApiKeyController {
      * @param count 每页查询数量
      * @return 分页ApiKey列表
      */
+    @PreAuthorize("@ss.hasPermi('system:apikey:query')")
     @GetMapping("/userApiKeys")
     @Transactional
     public PageInfo<UserApiKey> userApiKeys(@RequestParam(required = true) int page, @RequestParam(required = true) int count) {
@@ -101,6 +104,7 @@ public class UserApiKeyController {
      *
      * @param id 用户ApiKeyId
      */
+    @PreAuthorize("@ss.hasPermi('system:apikey:edit')")
     @PostMapping("/enable")
     @Transactional
     public void enable(@RequestParam(required = true) Integer id) {
@@ -126,6 +130,7 @@ public class UserApiKeyController {
      *
      * @param id 用户ApiKeyId
      */
+    @PreAuthorize("@ss.hasPermi('system:apikey:edit')")
     @PostMapping("/disable")
     @Transactional
     public void disable(@RequestParam(required = true) Integer id) {
@@ -151,6 +156,7 @@ public class UserApiKeyController {
      *
      * @param id 用户ApiKeyId
      */
+    @PreAuthorize("@ss.hasPermi('system:apikey:edit')")
     @PostMapping("/reset")
     @Transactional
     public void reset(@RequestParam(required = true) Integer id) {
@@ -195,6 +201,7 @@ public class UserApiKeyController {
      * @param id 用户ApiKeyId
      * @param remark 用户ApiKey备注
      */
+    @PreAuthorize("@ss.hasPermi('system:apikey:edit')")
     @PostMapping("/remark")
     @Transactional
     public void remark(@RequestParam(required = true) Integer id, @RequestParam(required = false) String remark) {
@@ -219,6 +226,7 @@ public class UserApiKeyController {
      *
      * @param id 用户ApiKeyId
      */
+    @PreAuthorize("@ss.hasPermi('system:apikey:remove')")
     @DeleteMapping("/delete")
     @Transactional
     public void delete(@RequestParam(required = true) Integer id) {

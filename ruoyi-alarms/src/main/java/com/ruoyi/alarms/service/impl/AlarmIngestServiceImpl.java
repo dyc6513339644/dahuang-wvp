@@ -13,6 +13,7 @@ import com.ruoyi.alarms.mapper.AlarmChannelRefMapper;
 import com.ruoyi.alarms.mapper.AlarmDeviceRefMapper;
 import com.ruoyi.alarms.mapper.AlarmRecordMapper;
 import com.ruoyi.alarms.service.IAlarmIngestService;
+import com.ruoyi.alarms.service.IAlarmPushService;
 import com.ruoyi.alarms.service.IAlarmQueueService;
 import com.ruoyi.alarms.support.AlarmDictUtils;
 import com.ruoyi.alarms.support.AlarmFilterMatcher;
@@ -45,6 +46,7 @@ public class AlarmIngestServiceImpl implements IAlarmIngestService {
     private final IAlarmQueueService alarmQueueService;
     private final AlarmFilterMatcher alarmFilterMatcher;
     private final StringRedisTemplate stringRedisTemplate;
+    private final IAlarmPushService alarmPushService;
 
     @Override
     public Long ingest(AlarmMsg msg) {
@@ -123,18 +125,24 @@ public class AlarmIngestServiceImpl implements IAlarmIngestService {
             }
         }
 
+        boolean batchInserted = false;
         try {
             alarmRecordMapper.insertBatch(records);
+            batchInserted = true;
+        } catch (Exception e) {
+            // 整批失败时回退逐条，定位并跳过单条脏数据，避免一条报警拖垮整批
+            log.error("[统一报警] 批量入库失败，回退逐条写入 count={}", records.size(), e);
+        }
+        if (batchInserted) {
             for (int position : positions) {
                 results[position] = true;
             }
+            // 入库成功后生成第三方推送任务（内部吞异常，不影响报警入库，也不能触发下面的逐条回退）
+            alarmPushService.enqueueBatch(records);
             if (log.isDebugEnabled()) {
                 log.debug("[统一报警] 批量入库成功 {} 条", records.size());
             }
             return results;
-        } catch (Exception e) {
-            // 整批失败时回退逐条，定位并跳过单条脏数据，避免一条报警拖垮整批
-            log.error("[统一报警] 批量入库失败，回退逐条写入 count={}", records.size(), e);
         }
 
         for (int k = 0; k < records.size(); k++) {
@@ -143,6 +151,7 @@ public class AlarmIngestServiceImpl implements IAlarmIngestService {
             try {
                 alarmRecordMapper.insert(record);
                 results[position] = true;
+                alarmPushService.enqueue(record);
             } catch (Exception e) {
                 log.error("[统一报警] 单条入库失败 deviceId={}, channelId={}, type={}",
                         record.getDeviceId(), record.getChannelId(), record.getAlarmType(), e);
@@ -197,6 +206,7 @@ public class AlarmIngestServiceImpl implements IAlarmIngestService {
     private Long doInsert(AlarmMsg msg, String protocolType) {
         AlarmRecord record = buildRecord(msg, protocolType);
         alarmRecordMapper.insert(record);
+        alarmPushService.enqueue(record);
         if (log.isDebugEnabled()) {
             log.debug("[统一报警] 入库成功 id={}, protocol={}, deviceId={}, type={}",
                     record.getId(), protocolType, record.getDeviceId(), record.getAlarmType());
@@ -234,6 +244,7 @@ public class AlarmIngestServiceImpl implements IAlarmIngestService {
         record.setLatitude(msg.getLatitude());
         record.setImageUrl(truncate(msg.getImageUrl(), 500));
         record.setHandleStatus(AlarmConstants.HANDLE_UNHANDLED);
+        record.setAuditStatus(AlarmConstants.AUDIT_PENDING);
         return record;
     }
 

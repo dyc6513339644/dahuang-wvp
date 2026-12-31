@@ -50,6 +50,7 @@ public class RegionController extends BaseController {
      * @param count 每页查询数量
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:region:list')")
     @ResponseBody
     @GetMapping("/page/list")
     public PageInfo<Region> query(
@@ -118,6 +119,7 @@ public class RegionController extends BaseController {
      * @param regionDeviceId 行政区划节点编号
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:region:list')")
     @ResponseBody
     @GetMapping("/one")
     public Region queryRegionByDeviceId(
@@ -135,6 +137,7 @@ public class RegionController extends BaseController {
      * @param parent
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:region:list')")
     @ResponseBody
     @GetMapping("/base/child/list")
     public AjaxResult getAllChild(@RequestParam(required = false) String parent) {
@@ -150,6 +153,7 @@ public class RegionController extends BaseController {
      * @param deviceId 当前的行政区划
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:region:list')")
     @ResponseBody
     @GetMapping("/path")
     public List<Region> getPath(String deviceId) {
@@ -159,6 +163,7 @@ public class RegionController extends BaseController {
     /**
      * 从通道中同步行政区划
      */
+    @PreAuthorize("@ss.hasPermi('wvp:region:edit')")
     @ResponseBody
     @GetMapping("/sync")
     public void sync() {

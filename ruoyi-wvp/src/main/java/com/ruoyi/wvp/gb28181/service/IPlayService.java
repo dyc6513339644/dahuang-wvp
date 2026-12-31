@@ -63,6 +63,9 @@ public interface IPlayService {
 
     void stop(InviteSessionType type, Device device, DeviceChannel channel, String stream);
 
+    /** 点播等待超时：清理旧会话并通知等待中的请求 */
+    void playTimeout(Device device, DeviceChannel channel);
+
     void stop(InviteInfo inviteInfo);
 
     void play(CommonGBChannel channel, Boolean record, ErrorCallback<StreamInfo> callback);

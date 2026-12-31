@@ -337,15 +337,15 @@ public interface DeviceMapper {
 
     // ========== 推流设备 (STREAM_PUSH) ==========
 
-    @Insert("INSERT INTO wvp_device (device_id, name, media_server_id, on_line, start_offline_push, protocol_type, create_time, update_time, push_time) " +
-            "VALUES (#{deviceId}, #{name}, 'auto', #{onLine}, #{startOfflinePush}, 'STREAM_PUSH', #{createTime}, #{updateTime}, #{pushTime})")
+    @Insert("INSERT INTO wvp_device (device_id, name, media_server_id, on_line, pushing, start_offline_push, protocol_type, create_time, update_time, push_time, password) " +
+            "VALUES (#{deviceId}, #{name}, 'auto', #{onLine}, #{onLine}, #{startOfflinePush}, 'STREAM_PUSH', #{createTime}, #{updateTime}, #{pushTime}, #{password})")
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int addPushDevice(Device device);
 
-    @Update("UPDATE wvp_device SET on_line=#{onLine}, media_server_id=#{mediaServerId}, push_time=#{pushTime}, update_time=#{updateTime} WHERE device_id=#{deviceId} AND protocol_type='STREAM_PUSH'")
+    @Update("UPDATE wvp_device SET on_line=#{onLine}, pushing=#{onLine}, media_server_id=#{mediaServerId}, push_time=#{pushTime}, update_time=#{updateTime} WHERE device_id=#{deviceId} AND protocol_type='STREAM_PUSH'")
     int updatePushDevice(Device device);
 
-    @Update("UPDATE wvp_device SET on_line=#{onLine}, update_time=#{updateTime}, start_offline_push=#{startOfflinePush} WHERE device_id=#{deviceId} AND protocol_type='STREAM_PUSH'")
+    @Update("UPDATE wvp_device SET on_line=#{onLine}, pushing=#{onLine}, update_time=#{updateTime}, start_offline_push=#{startOfflinePush} WHERE device_id=#{deviceId} AND protocol_type='STREAM_PUSH'")
     int updatePushDeviceStatus(Device device);
 
     @Select("SELECT * FROM wvp_device WHERE device_id=#{deviceId} AND protocol_type='STREAM_PUSH'")

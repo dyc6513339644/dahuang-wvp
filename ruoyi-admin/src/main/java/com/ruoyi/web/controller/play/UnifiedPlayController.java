@@ -3,10 +3,13 @@ package com.ruoyi.web.controller.play;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.R;
+import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.core.domain.RtpServerParam;
 import com.ruoyi.common.enums.ErrorCode;
 import com.ruoyi.common.exception.ControllerException;
 import com.ruoyi.common.exception.ServiceException;
+import com.ruoyi.common.utils.StringUtils;
+import com.ruoyi.common.utils.sign.Md5Utils;
 import com.ruoyi.isup.domain.HaiKangIsupPresetInfo;
 import com.ruoyi.isup.service.IDeviceIsupService;
 import com.ruoyi.isup.service.IDeviceIsupStreamService;
@@ -17,6 +20,7 @@ import com.ruoyi.onvif.service.IDeviceOnvifService;
 import com.ruoyi.onvif.utils.OnvifUtils;
 import com.ruoyi.wvp.common.InviteSessionType;
 import com.ruoyi.media.domain.StreamInfo;
+import com.ruoyi.media.domain.StreamURL;
 import com.ruoyi.wvp.common.StreamUrlHelper;
 import com.ruoyi.wvp.common.enums.ChannelDataType;
 import com.ruoyi.wvp.conf.UserSetting;
@@ -58,6 +62,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -145,13 +150,77 @@ public class UnifiedPlayController extends BaseController {
         return onvifChannelId;
     }
 
-    /**
-     * 检查设备是否支持云台/预置位/聚焦控制（拉流代理不支持）
-     */
+    /** 检查设备是否支持云台控制并校验当前用户协议权限 */
     private void assertPtzSupported(Device device) {
         if ("STREAM_PROXY".equals(device.getProtocolType())) {
             throw new ControllerException(ErrorCode.ERROR100.getCode(), "拉流代理设备不支持云台控制");
         }
+        if (!canPtz(device.getProtocolType())) {
+            throw new ControllerException(ErrorCode.ERROR100.getCode(), "无权限控制该协议云台");
+        }
+    }
+
+    /** 判断当前用户是否具备指定权限（含超管通配） */
+    private boolean hasPermi(String permission) {
+        LoginUser loginUser = getLoginUser();
+        Set<String> permissions = loginUser == null ? null : loginUser.getPermissions();
+        return permissions != null && (permissions.contains("*:*:*") || permissions.contains(permission));
+    }
+
+    /** 协议简称映射，支持四类协议，其他接入协议返回 null */
+    private String protocolShortName(String protocolType) {
+        if ("GB28181".equals(protocolType)) {
+            return "gb";
+        }
+        if ("ONVIF".equals(protocolType)) {
+            return "onvif";
+        }
+        if ("STREAM_PUSH".equals(protocolType)) {
+            return "push";
+        }
+        if ("STREAM_PROXY".equals(protocolType)) {
+            return "proxy";
+        }
+        return null;
+    }
+
+    /** 通道数据类型（1 国标 / 2 推流 / 3 拉流 / 4 ONVIF）转协议简称，其他返回 null */
+    private String channelShortName(Integer dataType) {
+        if (dataType == null) {
+            return null;
+        }
+        switch (dataType) {
+            case 1:
+                return "gb";
+            case 2:
+                return "push";
+            case 3:
+                return "proxy";
+            case 4:
+                return "onvif";
+            default:
+                return null;
+        }
+    }
+
+    /** 判断当前用户是否具备指定协议的云台控制权限（旧权限优先放行） */
+    private boolean canPtz(String protocolType) {
+        if (hasPermi("wvp:play:ptz") || hasPermi("wvp:map:ptz") || hasPermi("wvp:live:ptz")) {
+            return true;
+        }
+        String shortName = protocolShortName(protocolType);
+        return shortName != null && hasPermi("wvp:play:" + shortName + ":ptz");
+    }
+
+    /** 判断当前用户是否具备指定数据类型通道的操作权限（旧权限优先放行） */
+    private boolean canOperateChannelDataType(Integer dataType, String action, String... legacyPerms) {
+        for (String legacy : legacyPerms) {
+            if (hasPermi(legacy)) {
+                return true;
+            }
+        }
+        String shortName = channelShortName(dataType);
+        return shortName != null && hasPermi("wvp:channel:" + shortName + ":" + action);
     }
 
     // ==================== ISUP 辅助 ====================
@@ -231,7 +300,7 @@ public class UnifiedPlayController extends BaseController {
      * @param channelId 通道编号
      * @return 流信息 (DeferredResult)
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:start')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:map:play,wvp:live:play')")
     @GetMapping("/play/start/{deviceId}/{channelId}")
     public DeferredResult<WVPResult<StreamContent>> play(HttpServletRequest request,
                                                           @PathVariable String deviceId,
@@ -263,14 +332,62 @@ public class UnifiedPlayController extends BaseController {
             return playIsup(request, device, channelId);
         }
 
+
+
+
+
         // ---- GB28181 ----
         return playGb(request, device, channelId);
     }
 
     /**
+     * 推流设备播放地址：按流媒体节点配置生成各协议地址，无需流在线
+     */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:push:play,wvp:live:play')")
+    @GetMapping("/play/pushUrls/{deviceId}/{channelId}")
+    public AjaxResult pushPlayUrls(HttpServletRequest request,
+                                   @PathVariable String deviceId,
+                                   @PathVariable String channelId) {
+        Device device = deviceService.getDeviceByDeviceId(deviceId);
+        Assert.notNull(device, "设备不存在");
+        if (!"STREAM_PUSH".equals(device.getProtocolType())) {
+            return error("仅推流设备支持查看播放地址");
+        }
+        String app = device.getDeviceId();
+        String stream = StringUtils.isNotBlank(channelId) ? channelId : app + "_01";
+
+        MediaServer mediaServer = mediaServerService.getOne(device.getMediaServerId());
+        if (mediaServer == null) {
+            mediaServer = mediaServerService.getDefaultMediaServer();
+        }
+        if (mediaServer == null) {
+            List<MediaServer> onlineServers = mediaServerService.getAllOnline();
+            if (onlineServers != null && !onlineServers.isEmpty()) {
+                mediaServer = onlineServers.get(0);
+            }
+        }
+        Assert.notNull(mediaServer, "未配置可用的流媒体节点");
+
+        String addr = StringUtils.isNotBlank(mediaServer.getStreamIp()) ? mediaServer.getStreamIp() : mediaServer.getIp();
+        StreamInfo streamInfo = mediaServerService.getStreamInfoByAppAndStream(mediaServer, app, stream, null, addr, null, true);
+        streamInfo = streamUrlHelper.applyNginxProxy(streamInfo, mediaServer);
+        if (userSetting.getUseSourceIpAsStreamIp() && !mediaServer.isNginxProxyEnabled()) {
+            streamInfo = streamInfo.clone();
+            streamInfo.channgeStreamIp(resolveRequestHost(request));
+        }
+        // ZLM 推流鉴权（on_publish）要求地址带 sign=md5(设备密码)
+        StreamURL rtmp = streamInfo.getRtmp();
+        if (rtmp != null && StringUtils.isNotBlank(rtmp.getFile())) {
+            String pushPassword = StringUtils.isNotBlank(device.getPassword()) ? device.getPassword() : device.getDeviceId();
+            rtmp.setFile(rtmp.getFile() + (rtmp.getFile().contains("?") ? "&" : "?") + "sign=" + Md5Utils.hash(pushPassword));
+        }
+        return success(new StreamContent(streamInfo));
+    }
+
+    /**
      * 统一停止播放 —— 兼容 GB28181 / ONVIF / STREAM_PROXY / STREAM_PUSH
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:stop')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:stop,wvp:map:play,wvp:live:play')")
     @GetMapping("/play/stop/{deviceId}/{channelId}")
     public AjaxResult playStop(@PathVariable String deviceId, @PathVariable String channelId) {
         log.info("[统一停止播放] deviceId: {}, channelId: {}", deviceId, channelId);
@@ -310,6 +427,10 @@ public class UnifiedPlayController extends BaseController {
             return success();
         }
 
+
+
+
+
         // GB28181
         DeviceChannel channel = deviceChannelService.getOneForSource(deviceId, channelId);
         Assert.notNull(channel, "通道不存在");
@@ -341,8 +462,7 @@ public class UnifiedPlayController extends BaseController {
             wvpResult.setMsg("点播超时");
             requestMessage.setData(wvpResult);
             resultHolder.invokeAllResult(requestMessage);
-            inviteStreamService.removeInviteInfoByDeviceAndChannel(InviteSessionType.PLAY, channel.getId());
-            deviceChannelService.stopPlay(channel.getId());
+            playService.playTimeout(device, channel);
         });
 
         resultHolder.put(key, uuid, result);
@@ -510,6 +630,20 @@ public class UnifiedPlayController extends BaseController {
         return result;
     }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     /** 构建流信息异步回调 WVPResult（GB / 代理 / 推流 共用） */
     private WVPResult<StreamContent> buildStreamWvpResult(HttpServletRequest request, int code, String msg,
                                                            StreamInfo streamInfo, MediaServer mediaServerItem) {
@@ -589,7 +723,7 @@ public class UnifiedPlayController extends BaseController {
      * @param verticalSpeed 垂直速度(0-255)，默认100
      * @param zoomSpeed     缩放速度(0-15 for GB / 0-255 for ONVIF 统一入口，ONVIF内部归一化)，默认16
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/ptz/{deviceId}/{channelId}")
     public AjaxResult ptz(@PathVariable String deviceId, @PathVariable String channelId,
                           String command, Integer horizonSpeed, Integer verticalSpeed, Integer zoomSpeed) {
@@ -615,6 +749,10 @@ public class UnifiedPlayController extends BaseController {
         if ("ISUP".equals(protocolType)) {
             return ptzIsup(device, channelId, command, horizonSpeed, verticalSpeed, zoomSpeed);
         }
+
+
+
+
 
         // ---- GB28181 / STREAM_PUSH ----
         return ptzGb(deviceId, channelId, command, horizonSpeed, verticalSpeed, zoomSpeed);
@@ -694,6 +832,7 @@ public class UnifiedPlayController extends BaseController {
         return success();
     }
 
+
     /** ONVIF 云台控制（SOAP ContinuousMove，自动归一化速度） */
     private AjaxResult ptzOnvif(String channelId, String command,
                                 int horizonSpeed, int verticalSpeed, int zoomSpeed) {
@@ -743,7 +882,7 @@ public class UnifiedPlayController extends BaseController {
      * @param command   控制指令: near(近焦), far(远焦), stop(停止)
      * @param speed     聚焦速度(0-255)，默认100
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/focus/{deviceId}/{channelId}")
     public AjaxResult focus(@PathVariable String deviceId, @PathVariable String channelId,
                             String command, Integer speed) {
@@ -766,8 +905,12 @@ public class UnifiedPlayController extends BaseController {
             return success();
         }
 
+
+
+
         return focusGb(deviceId, channelId, command, speed);
     }
+
 
     /** GB 聚焦控制（SIP 命令） */
     private AjaxResult focusGb(String deviceId, String channelId, String command, int speed) {
@@ -824,7 +967,7 @@ public class UnifiedPlayController extends BaseController {
      * @param command   控制指令: in(缩小), out(放大), stop(停止)
      * @param speed     光圈速度(0-255 GB连续 / ONVIF绝对值映射)，默认100
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/iris/{deviceId}/{channelId}")
     public AjaxResult iris(@PathVariable String deviceId, @PathVariable String channelId,
                            String command, Integer speed) {
@@ -847,8 +990,12 @@ public class UnifiedPlayController extends BaseController {
             return success();
         }
 
+
+
+
         return irisGb(deviceId, channelId, command, speed);
     }
+
 
     /** GB 光圈控制（SIP 命令） */
     private AjaxResult irisGb(String deviceId, String channelId, String command, int speed) {
@@ -907,7 +1054,7 @@ public class UnifiedPlayController extends BaseController {
      * @param deviceId  设备国标编号
      * @param channelId 通道国标编号
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/preset/query/{deviceId}/{channelId}")
     public DeferredResult<AjaxResult> presetQuery(@PathVariable String deviceId, @PathVariable String channelId) {
         log.info("[统一预置位查询] deviceId: {}, channelId: {}", deviceId, channelId);
@@ -960,6 +1107,10 @@ public class UnifiedPlayController extends BaseController {
             result.setResult(AjaxResult.success(presetList));
             return result;
         }
+
+
+
+
 
         // ---- GB28181 ----
         // 说明：部分国标设备不支持预置位查询或响应很慢，此处统一"静默降级"为返回空列表，
@@ -1015,7 +1166,7 @@ public class UnifiedPlayController extends BaseController {
      * @param channelId 通道国标编号
      * @param presetId  预置位编号(GB: 1-255) 或 名称(ONVIF: 字符串)
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/preset/add/{deviceId}/{channelId}")
     public AjaxResult presetAdd(@PathVariable String deviceId, @PathVariable String channelId,
                                 String presetId) {
@@ -1044,6 +1195,10 @@ public class UnifiedPlayController extends BaseController {
             return success();
         }
 
+
+
+
+
         // GB: presetId 必须为 1-255 的数字
         int gbPresetId;
         try {
@@ -1069,7 +1224,7 @@ public class UnifiedPlayController extends BaseController {
      * @param channelId 通道国标编号
      * @param presetId  预置位编号(GB: 1-255) 或 token(ONVIF: 字符串)
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/preset/call/{deviceId}/{channelId}")
     public AjaxResult presetCall(@PathVariable String deviceId, @PathVariable String channelId,
                                  String presetId) {
@@ -1098,6 +1253,10 @@ public class UnifiedPlayController extends BaseController {
             return success();
         }
 
+
+
+
+
         // GB: presetId 必须为 1-255 的数字
         int gbPresetId;
         try {
@@ -1123,7 +1282,7 @@ public class UnifiedPlayController extends BaseController {
      * @param channelId 通道国标编号
      * @param presetId  预置位编号(GB: 1-255) 或 token(ONVIF: 字符串)
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/preset/delete/{deviceId}/{channelId}")
     public AjaxResult presetDelete(@PathVariable String deviceId, @PathVariable String channelId,
                                    String presetId) {
@@ -1151,6 +1310,10 @@ public class UnifiedPlayController extends BaseController {
             deviceIsupService.clearPreset(isupDeviceDbId(device, channel), isupChannelNo(channel), isupPresetId(presetId));
             return success();
         }
+
+
+
+
 
         // GB: presetId 必须为 1-255 的数字
         int gbPresetId;
@@ -1184,7 +1347,7 @@ public class UnifiedPlayController extends BaseController {
      * @param presetId 预置位编号（add/remove 使用）
      * @param value    速度或停留时间（set_cruise_* 使用）
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/cruise/{deviceId}/{channelId}")
     public AjaxResult cruise(@PathVariable String deviceId, @PathVariable String channelId,
                              String operation, Integer route, Integer presetId, Integer value) {
@@ -1206,6 +1369,8 @@ public class UnifiedPlayController extends BaseController {
         if ("ONVIF".equals(protocolType)) {
             return success();
         }
+
+
 
         // ---- ISUP ----
         if ("ISUP".equals(protocolType)) {
@@ -1275,7 +1440,7 @@ public class UnifiedPlayController extends BaseController {
      * <p>
      * ISUP 的边界与速度由设备本地配置，平台侧只支持开始/停止，其余操作静默成功。
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/scan/{deviceId}/{channelId}")
     public AjaxResult scan(@PathVariable String deviceId, @PathVariable String channelId,
                            String operation, Integer scanId, Integer speed) {
@@ -1297,6 +1462,7 @@ public class UnifiedPlayController extends BaseController {
         if ("ONVIF".equals(protocolType)) {
             return success();
         }
+
 
         // ---- ISUP ----
         if ("ISUP".equals(protocolType)) {
@@ -1350,7 +1516,7 @@ public class UnifiedPlayController extends BaseController {
      *
      * @param command on / off
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/wiper/{deviceId}/{channelId}")
     public AjaxResult wiper(@PathVariable String deviceId, @PathVariable String channelId, String command) {
         log.info("[统一雨刷] deviceId: {}, channelId: {}, command: {}", deviceId, channelId, command);
@@ -1391,7 +1557,7 @@ public class UnifiedPlayController extends BaseController {
      * @param switchId  GB 开关编号（默认 1）
      * @param operation ISUP 辅助设备类型：light / fan / heater / aux1 / aux2 / wiper（默认 light）
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:ptz')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz,wvp:play:onvif:ptz,wvp:play:push:ptz,wvp:play:proxy:ptz,wvp:map:ptz,wvp:live:ptz')")
     @GetMapping("/auxiliary/{deviceId}/{channelId}")
     public AjaxResult auxiliary(@PathVariable String deviceId, @PathVariable String channelId,
                                 String command, Integer switchId, String operation) {
@@ -1446,7 +1612,7 @@ public class UnifiedPlayController extends BaseController {
      * {@code haikang-isup.ports.voice} 端口，平台侧音频随后通过 {@link #voiceAudio} 下发。
      * 现场声音由实时预览的音频轨提供，避免双路音频造成回声。
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:start')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:map:play,wvp:live:play')")
     @GetMapping("/voice/start/{deviceId}/{channelId}")
     public AjaxResult voiceStart(@PathVariable String deviceId, @PathVariable String channelId) {
         log.info("[统一语音对讲-开始] deviceId: {}, channelId: {}", deviceId, channelId);
@@ -1469,7 +1635,7 @@ public class UnifiedPlayController extends BaseController {
      * 请求体 {@code {"data": "<base64 PCM16LE 8000Hz 单声道>"}}，服务端转 G.711A 后下发设备；
      * 设备尚未回连对讲端口时返回 sent=false，数据丢弃，前端持续发送即可。
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:start')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:map:play,wvp:live:play')")
     @PostMapping("/voice/audio/{deviceId}/{channelId}")
     public AjaxResult voiceAudio(@PathVariable String deviceId, @PathVariable String channelId,
                                  @RequestBody Map<String, String> body) {
@@ -1500,7 +1666,7 @@ public class UnifiedPlayController extends BaseController {
     /**
      * 停止语音对讲（幂等）
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:start')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:map:play,wvp:live:play')")
     @GetMapping("/voice/stop/{deviceId}/{channelId}")
     public AjaxResult voiceStop(@PathVariable String deviceId, @PathVariable String channelId) {
         log.info("[统一语音对讲-停止] deviceId: {}, channelId: {}", deviceId, channelId);
@@ -1518,7 +1684,7 @@ public class UnifiedPlayController extends BaseController {
     /**
      * 对讲链路状态：前端用来区分“等待设备回连”和“已连接”，也方便排查音频是否真的下发
      */
-    @PreAuthorize("@ss.hasPermi('wvp:play:start')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:map:play,wvp:live:play')")
     @GetMapping("/voice/status/{deviceId}/{channelId}")
     public AjaxResult voiceStatus(@PathVariable String deviceId, @PathVariable String channelId) {
         Device device = deviceService.getDeviceByDeviceId(deviceId);
@@ -1536,7 +1702,7 @@ public class UnifiedPlayController extends BaseController {
      * 统一通道删除（兼容国标 / ONVIF / 推流 / 拉流代理）
      * @param id CommonGBChannel.gbId
      */
-    @PreAuthorize("@ss.hasPermi('wvp:channel:edit')")
+    @PreAuthorize("@ss.hasAnyPermi('wvp:channel:edit,wvp:channel:delete,wvp:channel:gb:delete,wvp:channel:onvif:delete,wvp:channel:push:delete,wvp:channel:proxy:delete')")
     @PostMapping("/channel/delete/{id}")
     public AjaxResult deleteChannel(@PathVariable Integer id) {
         CommonGBChannel channel = gbChannelService.getOne(id);
@@ -1545,6 +1711,9 @@ public class UnifiedPlayController extends BaseController {
         }
 
         int dataType = channel.getDataType() != null ? channel.getDataType() : 0;
+        if (!canOperateChannelDataType(dataType, "delete", "wvp:channel:delete", "wvp:channel:edit")) {
+            return error("无权限删除该协议通道");
+        }
         Integer dataDeviceId = channel.getDataDeviceId();
 
         if (dataType == ChannelDataType.ONVIF.value) {

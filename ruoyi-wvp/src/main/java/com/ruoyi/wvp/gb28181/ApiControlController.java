@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.sip.InvalidArgumentException;
 import javax.sip.SipException;
 import java.text.ParseException;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * API兼容：设备控制
@@ -39,8 +40,9 @@ public class ApiControlController {
      * @param speed 速度(0~255) 默认值: 129
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
     @GetMapping(value = "/ptz")
-    private void list(String serial,String command,
+    public void list(String serial,String command,
                             @RequestParam(required = false)Integer channel,
                             @RequestParam(required = false)String code,
                             @RequestParam(required = false)Integer speed){
@@ -112,8 +114,9 @@ public class ApiControlController {
      * @param name 预置位名称, command=set 时有效
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:ptz,wvp:play:gb:ptz')")
     @GetMapping(value = "/preset")
-    private void list(String serial,String command,
+    public void list(String serial,String command,
                             @RequestParam(required = false)Integer channel,
                             @RequestParam(required = false)String code,
                             @RequestParam(required = false)String name,

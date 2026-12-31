@@ -38,6 +38,9 @@ public class InviteInfo {
 
     private Boolean record;
 
+    /** 最早可回收时间（绝对毫秒），非空时由定时任务按该时间回收 */
+    private Long cleanTime;
+
 
     public static InviteInfo getInviteInfo(String deviceId, Integer channelId, String stream, SSRCInfo ssrcInfo, String mediaServerId,
                                            String receiveIp, Integer receivePort, String streamMode,

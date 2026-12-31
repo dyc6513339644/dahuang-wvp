@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.alarms.mapper.AlarmPushTaskMapper">
+
+    <!-- 批量插入推送任务：create_time / update_time 为字符串时间，多库通用 -->
+    <insert id="insertBatch">
+        INSERT INTO wvp_alarm_push_task
+        (event_id, alarm_id, payload, push_url, addr_id, status, retry_count, next_push_time, create_time, update_time)
+        VALUES
+        <foreach collection="list" item="it" separator=",">
+            (#{it.eventId}, #{it.alarmId,jdbcType=BIGINT}, #{it.payload}, #{it.pushUrl},
+             #{it.addrId,jdbcType=BIGINT}, #{it.status},
+             #{it.retryCount}, #{it.nextPushTime}, #{it.createTime}, #{it.updateTime})
+        </foreach>
+    </insert>
+
+</mapper>

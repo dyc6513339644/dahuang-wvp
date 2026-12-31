@@ -23,6 +23,7 @@ import org.springframework.web.context.request.async.DeferredResult;
 import javax.sip.InvalidArgumentException;
 import javax.sip.SipException;
 import java.text.ParseException;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * API兼容：实时直播
@@ -65,8 +66,9 @@ public class ApiStreamController {
      * @param timeout 拉流超时(秒),
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:live:play')")
     @GetMapping("/start")
-    private DeferredResult<JSONObject> start(String serial ,
+    public DeferredResult<JSONObject> start(String serial ,
                                              @RequestParam(required = false)Integer channel ,
                                              @RequestParam(required = false)String code,
                                              @RequestParam(required = false)String cdn,
@@ -110,9 +112,7 @@ public class ApiStreamController {
             JSONObject resultJSON = new JSONObject();
             resultJSON.put("error","timeout");
             result.setResult(resultJSON);
-            inviteStreamService.removeInviteInfoByDeviceAndChannel(InviteSessionType.PLAY, deviceChannel.getId());
-            deviceChannelService.stopPlay(deviceChannel.getId());
-            // 清理RTP server
+            playService.playTimeout(device, deviceChannel);
         });
 
         MediaServer newMediaServerItem = playService.getNewMediaServerItem(device);
@@ -214,9 +214,10 @@ public class ApiStreamController {
      * @param check_outputs
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:stop,wvp:live:stop')")
     @GetMapping("/stop")
     @ResponseBody
-    private JSONObject stop(String serial ,
+    public JSONObject stop(String serial ,
                              @RequestParam(required = false)Integer channel ,
                              @RequestParam(required = false)String code,
                              @RequestParam(required = false)String check_outputs
@@ -262,9 +263,10 @@ public class ApiStreamController {
      * @param code 通道国标编号
      * @return
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:live:play')")
     @GetMapping("/touch")
     @ResponseBody
-    private JSONObject touch(String serial ,String t,
+    public JSONObject touch(String serial ,String t,
                             @RequestParam(required = false)Integer channel ,
                             @RequestParam(required = false)String code,
                             @RequestParam(required = false)String autorestart,

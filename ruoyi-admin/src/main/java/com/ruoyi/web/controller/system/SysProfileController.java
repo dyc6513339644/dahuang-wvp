@@ -17,6 +17,7 @@ import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.domain.entity.SysUser;
 import com.ruoyi.common.core.domain.model.LoginUser;
 import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.common.utils.PasswordPolicy;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.common.utils.sign.RsaUtils;
@@ -100,6 +101,11 @@ public class SysProfileController extends BaseController
         catch (Exception e)
         {
             return error("密码解析失败，请刷新页面后重试");
+        }
+        String pwdError = PasswordPolicy.validate(newPassword);
+        if (pwdError != null)
+        {
+            return error(pwdError);
         }
         LoginUser loginUser = getLoginUser();
         String userName = loginUser.getUsername();

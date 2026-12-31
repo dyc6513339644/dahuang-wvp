@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.List;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * 日志文件查询接口
@@ -39,6 +40,7 @@ public class LogController {
      * @param endTime 结束时间(yyyy-MM-dd HH:mm:ss)
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('monitor:operlog:list')")
     @ResponseBody
     @GetMapping("/list")
     public List<LogFileInfo> queryList(@RequestParam(required = false) String query, @RequestParam(required = false) String startTime, @RequestParam(required = false) String endTime
@@ -59,6 +61,7 @@ public class LogController {
     /**
      * 下载指定日志文件
      */
+    @PreAuthorize("@ss.hasPermi('monitor:operlog:export')")
     @ResponseBody
     @GetMapping("/file/{fileName}")
     public void downloadFile(HttpServletResponse response, @PathVariable  String fileName) {

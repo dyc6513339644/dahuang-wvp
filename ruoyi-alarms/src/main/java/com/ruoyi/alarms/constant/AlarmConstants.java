@@ -31,6 +31,13 @@ public class AlarmConstants {
     /** 处理状态：已忽略 */
     public static final int HANDLE_IGNORED = 2;
 
+    /** 审核状态：待审核 */
+    public static final int AUDIT_PENDING = 0;
+    /** 审核状态：已发布（审核通过） */
+    public static final int AUDIT_APPROVED = 1;
+    /** 审核状态：已驳回 */
+    public static final int AUDIT_REJECTED = 2;
+
     /** 报警级别：紧急 */
     public static final int LEVEL_CRITICAL = 1;
     /** 报警级别：重要 */

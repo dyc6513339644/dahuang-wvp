@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 
 /**
@@ -46,6 +47,7 @@ public class MediaController {
      * @param useSourceIpAsStreamIp 是否使用请求IP作为返回的地址IP
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:server:query')")
     @GetMapping(value = "/stream_info_by_app_and_stream")
     @ResponseBody
     public StreamContent getStreamInfoByAppAndStream(HttpServletRequest request, @RequestParam String app,
@@ -116,6 +118,7 @@ public class MediaController {
      * @param mediaServerId 媒体服务器id
      * @return
      */
+    @PreAuthorize("@ss.hasPermi('wvp:server:query')")
     @GetMapping(value = "/getPlayUrl")
     @ResponseBody
     public StreamContent getPlayUrl(@RequestParam String app, @RequestParam String stream,

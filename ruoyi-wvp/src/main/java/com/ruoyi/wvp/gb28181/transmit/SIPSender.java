@@ -74,6 +74,14 @@ public class SIPSender {
             CallIdHeader callIdHeader = (CallIdHeader) message.getHeader(CallIdHeader.NAME);
             CSeqHeader cSeqHeader = (CSeqHeader) message.getHeader(CSeqHeader.NAME);
             String key = callIdHeader.getCallId() + cSeqHeader.getSeqNumber();
+            long timeoutMs = timeout != null ? timeout : sipConfig.getTimeout();
+            if (timeout == null && timeoutMs > 0 && timeoutMs < 1000) {
+                // 兼容旧版按“秒”存储的配置（如 15 秒）
+                timeoutMs = timeoutMs * 1000;
+            }
+            if (timeoutMs < 300) {
+                timeoutMs = 1000;
+            }
             // 订阅是按 callId+cseq 存的，删除必须用同一个 key，否则删不掉，
             // 对端重传的失败响应会反复回调，把后续已经成功的点播又打回失败
             SipEvent sipEvent = SipEvent.getInstance(key, eventResult -> {
@@ -86,7 +94,7 @@ public class SIPSender {
                 if (errorEvent != null) {
                     errorEvent.response(eventResult);
                 }
-            }), timeout == null ? sipConfig.getTimeout() : timeout);
+            }), timeoutMs);
             sipSubscribe.addSubscribe(key, sipEvent);
         }
 

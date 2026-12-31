@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 /**
  * curl http://localhost:18080/api/jt1078/start/live/18864197066/1
@@ -29,6 +30,7 @@ public class JT1078Controller {
     /**
      * jt1078Template 调用示例
      */
+    @PreAuthorize("@ss.hasAnyPermi('wvp:play:start,wvp:live:play')")
     @GetMapping("/start/live/{deviceId}/{channelId}")
     public WVPResult<?> startLive(@PathVariable String deviceId, @PathVariable String channelId) {
         J9101 j9101 = new J9101();
